@@ -40,6 +40,7 @@
       "subcategory": "0x00"
     }
   ],
+  "radio": "powerline",
   "groups": [
     {
       "number": "0x01",
@@ -271,5 +272,9 @@
     "Dimmer Module 2456D3 Quick Start Guide",
     "Insteon Device Categories and Product Keys (October 2008)",
     "Insteon Developer's Guide (2009)"
-  ]
+  ],
+  "verification": {
+    "status": "inferred",
+    "note": "Radio: the Dimmer Module 2456D3 Owner's Manual (revision of June 25, 2009) lists only a powerline frequency in its specifications, so the catalog reads it as powerline."
+  }
 }
