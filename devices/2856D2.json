@@ -18,6 +18,7 @@
       "subcategory": "0x07"
     }
   ],
+  "radio": "powerline",
   "groups": [
     {
       "number": "0x01",
@@ -165,6 +166,11 @@
     "HouseLinc Device Definitions (version 2.9.87)",
     "Insteon Device Categories (January 2014)",
     "Insteon Device Categories and Product Keys (October 2008)",
-    "Insteon Developer's Guide (2009)"
-  ]
+    "Insteon Developer's Guide (2009)",
+    "ICON Dimmer Module 2856D2 Owner's Manual"
+  ],
+  "verification": {
+    "status": "inferred",
+    "note": "Radio: the ICON Dimmer Module 2856D2 Owner's Manual, which covers the 2856D2 and 2856D2B (revision of June 24, 2009), lists only a powerline frequency in its specifications, so the catalog reads it as powerline."
+  }
 }

@@ -14,6 +14,7 @@
       "subcategory": "0x17"
     }
   ],
+  "radio": "powerline",
   "groups": [
     {
       "number": "0x01",
@@ -160,6 +161,11 @@
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "Insteon Device Categories (January 2014)",
-    "Insteon Developer's Guide (2009)"
-  ]
+    "Insteon Developer's Guide (2009)",
+    "ICON Appliance Module 2856S3 Owner's Manual"
+  ],
+  "verification": {
+    "status": "inferred",
+    "note": "Radio: the ICON Appliance Module 2856S3 Owner's Manual, which covers the 2856S3 and 2856S3B (revision of June 25, 2009), lists only a powerline frequency in its specifications, so the catalog reads it as powerline."
+  }
 }
