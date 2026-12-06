@@ -30,6 +30,8 @@
       "subcategory": "0x22"
     }
   ],
+  "radio": "dual",
+  "role": "both",
   "groups": [
     {
       "number": "0x01",
@@ -288,5 +290,9 @@
     "Dimmer Plug 2457D2 Owner's Manual",
     "Dimmer Plug 2457D2 Quick Start Guide",
     "Insteon Developer's Guide (2009)"
-  ]
+  ],
+  "verification": {
+    "status": "inferred",
+    "note": "Radio and role: no document read covers this model. Read from the similar 2457D2, whose Dimmer Plug 2457D2 Owner's Manual the catalog already follows for this product's setup."
+  }
 }
