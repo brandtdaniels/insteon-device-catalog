@@ -24,6 +24,8 @@
       "subcategory": "0x16"
     }
   ],
+  "radio": "powerline",
+  "role": "both",
   "groups": [
     {
       "number": "0x01",
@@ -167,6 +169,11 @@
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "Insteon Device Categories and Product Keys (October 2008)",
-    "Insteon Developer's Guide (2009)"
-  ]
+    "Insteon Developer's Guide (2009)",
+    "ICON On/Off Switch 2876S Quick Start Guide"
+  ],
+  "verification": {
+    "status": "inferred",
+    "note": "Radio: the ICON On/Off Switch 2876S Quick Start Guide (revision 121905) says the switches communicate using Insteon networking on the powerline and mentions no RF, so the catalog reads it as powerline. Role: the same guide links the switch to an Insteon controller and sets up switches to control one another, so it is both; only the radio is inferred."
+  }
 }

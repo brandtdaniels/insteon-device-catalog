@@ -40,6 +40,7 @@
       "subcategory": "0x09"
     }
   ],
+  "radio": "powerline",
   "groups": [
     {
       "number": "0x01",
@@ -277,5 +278,9 @@
     "On/Off Module 2456S3 Owner's Manual",
     "Insteon Device Categories and Product Keys (October 2008)",
     "Insteon Developer's Guide (2009)"
-  ]
+  ],
+  "verification": {
+    "status": "inferred",
+    "note": "Radio: the On/Off Module 2456S3 Owner's Manual for the ApplianceLinc V2 (revision 050805) lists only a powerline frequency in its specifications, so the catalog reads it as powerline. The 2011 revision of the manual gives no specifications of its own."
+  }
 }

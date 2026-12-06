@@ -18,6 +18,7 @@
       "subcategory": "0x06"
     }
   ],
+  "radio": "powerline",
   "groups": [
     {
       "number": "0x01",
@@ -193,6 +194,11 @@
     "HouseLinc Device Definitions (version 2.9.87)",
     "Lamp Dimmer Module 2456D2 Quick Start Guide",
     "Insteon Device Categories and Product Keys (October 2008)",
-    "Insteon Developer's Guide (2009)"
-  ]
+    "Insteon Developer's Guide (2009)",
+    "Dimmer Module 2456D3 Owner's Manual"
+  ],
+  "verification": {
+    "status": "inferred",
+    "note": "Radio: the Dimmer Module 2456D3 Owner's Manual, which covers the 2456D2 and 2456D3 (revision of June 25, 2009), lists only a powerline frequency in its specifications, so the catalog reads it as powerline."
+  }
 }
