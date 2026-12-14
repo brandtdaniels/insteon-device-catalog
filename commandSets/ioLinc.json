@@ -353,6 +353,22 @@
       }
     },
     {
+      "name": "readSensor",
+      "description": "Reads whether the sensor input is on. The acknowledgment's cmd1 carries the ALL-Link database delta.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x19",
+      "command2": "0x01",
+      "reply": {
+        "name": "sensorState",
+        "description": "0x00 when the sensor input is off."
+      },
+      "verification": {
+        "status": "inferred",
+        "note": "No Insteon document gives the I/O Linc's direct commands. The madreporite.com Insteon Device List, a hobbyist's list built from its author's tests and forum reports, says Light Status Request with cmd2 0x01 reads the sensor and cmd2 0x00 the relay, on firmware 0x32 and later, and that firmware 0x31 answers with the relay's state whatever cmd2 holds. No run has checked it."
+      }
+    },
+    {
       "name": "beep",
       "description": "Asks the device to beep once.",
       "effect": "actuation",
@@ -496,7 +512,8 @@
   ],
   "sources": [
     "Insteon Developer's Guide (2009)",
-    "I/O Module 2450 Owner's Manual"
+    "I/O Module 2450 Owner's Manual",
+    "madreporite.com Insteon Device List"
   ],
   "valueTables": [
     {
