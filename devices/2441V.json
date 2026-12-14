@@ -327,13 +327,15 @@
     }
   },
   "notes": [
-    "It links to group 1 while cooling, group 2 while heating and group 3 while its fan runs; devices linked to group 239 (0xEF) get its status reports."
+    "It links to group 1 while cooling, group 2 while heating and group 3 while its fan runs; devices linked to group 239 (0xEF) get its status reports.",
+    "The madreporite.com Insteon Device List, a hobbyist's list built from its author's tests and forum reports, says firmware 0x95 sometimes answers Get Insteon Engine Version (cmd1 0x0D) with i1 instead of i2CS. No run has checked it; software that asks the device should prefer this profile's engine entry for firmware 0x95."
   ],
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "Insteon Developer's Guide (2009)",
     "Thermostat Adapter 2441V Owner's Manual",
     "Thermostat Adapter 2441V Quick Start Guide",
-    "Insteon Device Categories and Product Keys (October 2008)"
+    "Insteon Device Categories and Product Keys (October 2008)",
+    "madreporite.com Insteon Device List"
   ]
 }

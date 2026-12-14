@@ -165,11 +165,15 @@
       "settings"
     ]
   },
+  "notes": [
+    "The madreporite.com Insteon Device List, a hobbyist's list built from its author's tests and forum reports, says modem firmware 0x9E and later no longer support All On and All Off, where every linked responder answers group 255. No run has checked it."
+  ],
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "Serial Modem 2413S Quick Start Guide",
     "HouseLinc Owner's Manual",
     "Insteon Modem Developer's Guide",
-    "Insteon Device Categories and Product Keys (October 2008)"
+    "Insteon Device Categories and Product Keys (October 2008)",
+    "madreporite.com Insteon Device List"
   ]
 }

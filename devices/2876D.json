@@ -165,12 +165,14 @@
     }
   },
   "notes": [
-    "Insteon Device Categories (January 2014) lists 0x01/0x03 and 0x01/0x1E as model 2876DB; Insteon Device Categories and Product Keys (October 2008) gives 0x01/0x03 as 2876D."
+    "Insteon Device Categories (January 2014) lists 0x01/0x03 and 0x01/0x1E as model 2876DB; Insteon Device Categories and Product Keys (October 2008) gives 0x01/0x03 as 2876D.",
+    "The madreporite.com Insteon Device List, a hobbyist's list built from its author's tests and forum reports, says the first ALL-Link record of a 2876DB with subcategory 0x1E and firmware 0x39 is at 0x00FF, not 0x0FFF. No run has checked it; until one does, software that writes this product's database should read where its records are first."
   ],
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "Insteon Device Categories (January 2014)",
     "Insteon Device Categories and Product Keys (October 2008)",
-    "Insteon Developer's Guide (2009)"
+    "Insteon Developer's Guide (2009)",
+    "madreporite.com Insteon Device List"
   ]
 }
