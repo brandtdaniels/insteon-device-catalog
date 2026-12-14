@@ -788,11 +788,6 @@
     {
       "title": "insteon.com product catalog",
       "kind": "productCatalog"
-    },
-    {
-      "title": "madreporite.com Insteon Device List",
-      "kind": "other",
-      "url": "https://madreporite.com/insteon/Insteon_device_list.htm"
     }
   ]
 }

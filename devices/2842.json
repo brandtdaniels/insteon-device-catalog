@@ -62,15 +62,6 @@
       "role": "controller"
     },
     {
-      "number": "0x03",
-      "name": "Low battery",
-      "role": "controller",
-      "verification": {
-        "status": "inferred",
-        "note": "The catalog's Insteon sources don't give this group. The madreporite.com Insteon Device List, a hobbyist's list built from its author's tests and forum reports, says the 2420M and 2842 signal a low battery with an On to group 3. No run has checked it."
-      }
-    },
-    {
       "number": "0x04",
       "name": "Heartbeat",
       "role": "controller"
@@ -349,8 +340,7 @@
     "HouseLinc Device Definitions (version 2.9.87)",
     "Motion Sensor 2842 Owner's Manual",
     "Motion Sensor 2842 Quick Start Guide",
-    "Insteon Device Categories and Product Keys (October 2008)",
-    "madreporite.com Insteon Device List"
+    "Insteon Device Categories and Product Keys (October 2008)"
   ],
   "notes": [
     "HouseLinc also lists its US identity under the 2420M.",

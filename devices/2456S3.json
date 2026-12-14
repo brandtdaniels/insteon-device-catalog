@@ -272,14 +272,10 @@
       ]
     }
   },
-  "notes": [
-    "The madreporite.com Insteon Device List, a hobbyist's list built from its author's tests and forum reports, says V4.15 and V4.2 turn the load off when power returns, while V4.1 and V1.3 return to the state they were in, and that firmware 0x27 and 0x28 answer with a NAK when load sensing is on and nothing is plugged in. No run has checked either."
-  ],
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "On/Off Module 2456S3 Owner's Manual",
     "Insteon Device Categories and Product Keys (October 2008)",
-    "Insteon Developer's Guide (2009)",
-    "madreporite.com Insteon Device List"
+    "Insteon Developer's Guide (2009)"
   ]
 }

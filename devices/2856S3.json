@@ -160,14 +160,12 @@
   },
   "notes": [
     "Insteon Device Categories and Product Keys (October 2008) names it the Icon Appliance Adapter.",
-    "HouseLinc lists 0x02/0x0C under 2856S3B.",
-    "The madreporite.com Insteon Device List, a hobbyist's list built from its author's tests and forum reports, says the first ALL-Link record of a V4.6 unit is at 0x00FF, not 0x0FFF. No run has checked it; until one does, software that writes this product's database should read where its records are first."
+    "HouseLinc lists 0x02/0x0C under 2856S3B."
   ],
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "Insteon Device Categories (January 2014)",
     "Insteon Device Categories and Product Keys (October 2008)",
-    "Insteon Developer's Guide (2009)",
-    "madreporite.com Insteon Device List"
+    "Insteon Developer's Guide (2009)"
   ]
 }
