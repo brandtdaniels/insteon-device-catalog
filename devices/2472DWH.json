@@ -8,7 +8,12 @@
   "identities": [
     {
       "category": "0x01",
-      "subcategory": "0x21"
+      "subcategory": "0x21",
+      "productKey": "0x000068",
+      "productKeyVerification": {
+        "status": "inferred",
+        "note": "No Insteon document in the catalog's sources gives this product's key. The madreporite.com Insteon Device List, a hobbyist's list built from its author's tests and forum reports, gives 0x000068. No run has checked it."
+      }
     }
   ],
   "engines": [
@@ -352,6 +357,7 @@
     "2472D Developer Notes",
     "OutletLinc Dimmer 2472D Owner's Manual",
     "OutletLinc Dimmer 2472D Quick Start Guide",
-    "Insteon Developer's Guide (2009)"
+    "Insteon Developer's Guide (2009)",
+    "madreporite.com Insteon Device List"
   ]
 }
