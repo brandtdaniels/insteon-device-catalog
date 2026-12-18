@@ -44,6 +44,18 @@ wrong without it. CI fails a description that names none.
 5. Open a pull request. CI must pass on the head commit.
 6. A change to data that software acts on needs a hardware test on the head before it is marked
    ready, with the report in the pull request.
+7. Run `/code-review` before marking ready: low for data cited from a document, medium for a rule
+   or tool, high for a schema change. Check each finding against the head before acting on it.
+
+The `catalog-change` skill (`.claude/skills`) is the checklist for each kind of change.
+
+## After merging
+
+A push to main publishes the catalog. swift-insteon bundles a copy and reads one MAJOR.MINOR:
+
+- A data change: refresh the bundled copy in swift-insteon with `Scripts/update-device-catalog.sh`.
+- A `VERSION` change: swift-insteon needs a change that reads the new MAJOR.MINOR before it can
+  use the catalog. Say so in the pull request and open that change.
 
 ## Before pushing
 
