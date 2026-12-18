@@ -4,6 +4,16 @@ Read [CONVENTIONS.md](CONVENTIONS.md), [README.md](README.md) and [API.md](API.m
 conventions set names, spelling and style; the README describes a profile and how sure a value is;
 API.md describes what software reads.
 
+## Objectives
+
+Every change serves one of these, and its pull request's Why section says which and what goes
+wrong without it. CI fails a description that names none.
+
+1. The most robust Insteon device catalog.
+2. Very thin interfaces: the app and the `insteon` command call libraries and present results.
+3. A core that knows the protocol and no device.
+4. Remote monitoring and notifications.
+
 ## What the catalog is
 
 - **The schema is the Insteon protocol as data.** A profile says what a product is. A command set
