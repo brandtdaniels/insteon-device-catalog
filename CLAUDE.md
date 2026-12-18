@@ -15,6 +15,11 @@ API.md describes what software reads.
   Mark every value that isn't simply documented with `verification`: `inferred`, `conflicting` or
   `observed`. An observation names the firmware it was seen on, in the form "Seen on a device
   running firmware 0x41: ...". A value nobody has checked is marked unverified.
+- **What counts as a source.** A document from the product's maker, registered by its exact
+  title in `documents/registry.json`, a bench observation, or a value read from firmware. A
+  third-party page, such as a forum post, a hobbyist site or another project's code, is a lead:
+  confirm the value in one of those sources before it goes in, and never register or cite the
+  page. A value only a lead gives stays out.
 - **A field's meaning changes only with a version.** `VERSION` holds the MAJOR.MINOR that software
   matches. A change to a file under `schema/` needs a VERSION bump, and a change that only adds
   data does not. `swift run catalog version-check BASE_SHA` enforces it against a pull request's base.
