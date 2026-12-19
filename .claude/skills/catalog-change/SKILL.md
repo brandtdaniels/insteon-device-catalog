@@ -48,7 +48,8 @@ steps and the "Before pushing" list; run that list, don't copy it here.
 
 ## Pull request
 
-- Fill in the template: Why, What changes with its source, Checks, Hardware test.
+- Fill in the template, its five sections in order and no others: Why, What changes with its
+  source, Checks, Hardware test ("Needed: yes", or "Needed: no" and why not), Open decisions.
 - Draft until CI passes on the head and, for data software acts on, the hardware test is filled
   in. Run `/code-review` at the level CLAUDE.md gives.
 - After merging, do the swift-insteon follow-up CLAUDE.md names.
