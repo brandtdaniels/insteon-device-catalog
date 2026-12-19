@@ -79,7 +79,9 @@ the catalog and treat downloading a newer one as optional.
    own script, [`templates/detail.js`](templates/detail.js), is tested there too: the tests run it
    on every profile with JavaScriptCore on macOS, and with Node.js, which must be installed,
    elsewhere.
-   `swift run catalog version-check BASE_SHA` checks the version rule, and
+   `swift run catalog version-check BASE_SHA` checks the version rule,
+   `swift run catalog workflows` checks that the workflows pin each action and image and limit
+   each job, and
    `swift run catalog build --output site --patch N --built ISO` writes the site CI publishes.
 3. Follow [CONVENTIONS.md](CONVENTIONS.md) for names, terms and citations; the build fails on
    the forms it rules out.
