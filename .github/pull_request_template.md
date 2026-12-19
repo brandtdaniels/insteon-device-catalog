@@ -1,3 +1,8 @@
+## Why
+
+<!-- Which objective this serves, written as "Objective N" (CLAUDE.md lists them), and what goes
+wrong without it. CI fails a description without it. -->
+
 ## What changes
 
 <!-- The data or schema change, and the source that backs it: a hardware observation (device and

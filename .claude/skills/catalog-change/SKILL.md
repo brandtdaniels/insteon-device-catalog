@@ -1,0 +1,54 @@
+---
+name: catalog-change
+description: Make a change in insteon-device-catalog: add or correct a profile from a document, record a bench observation, add a command set, or grow the schema. Use for any change to devices, commandSets, documents or schema.
+---
+
+# Changing the catalog
+
+Read CLAUDE.md, CONVENTIONS.md, README.md and API.md first. CLAUDE.md has the sources rule, the
+steps and the "Before pushing" list; run that list, don't copy it here.
+
+## Before anything
+
+- Name the objective the change serves and what goes wrong without it. It opens the pull
+  request's Why section, and CI fails a description that names none.
+- Name the source of every value: a document from the product's maker by exact title, a bench
+  observation, or a firmware read. A third-party page is a lead only. If a value has no such
+  source, it stays out; record the lead in the pull request, not in the data.
+
+## Checklists
+
+### (a) A profile or value from a document
+- The document is registered in `documents/registry.json` by its exact title, kind and edition
+  before a profile cites it. Two titles that look alike are one document until both are read.
+- Each value the document states carries no `verification`. A value read from a similar product
+  or from behavior is `inferred`, with what it was read from. Documents that disagree make it
+  `conflicting`, naming each and the value used.
+- `swift run catalog check` passes and the profile's file is named for its model.
+
+### (b) A bench observation
+- The observation comes through `insteon observe` and `swift run catalog ingest check`, `draft`,
+  then `apply` (README, "Recording what a device did"). Read the report before applying.
+- An observation only marks a value `observed`, with the firmware: "Seen on a device running
+  firmware 0x41: ...". It never changes a value. A disagreement goes in the pull request for a
+  person to decide.
+- The file holds no address, host, path or account data.
+
+### (c) A command set
+- Flags, settings and commands are protocol terms. No two flags share a bit and no two commands
+  share a command. A flag linking may change on its own is on the command set's allowlist,
+  never one with a guard; a linking flow changes and restores no other.
+- Each value has a source as in (a). Software acts on command sets, so the hardware test applies.
+
+### (d) A schema field
+- Ask first whether an existing field states it. A field describes the protocol, never a product.
+- A change under `schema/` bumps `VERSION`; `swift run catalog version-check BASE_SHA` passes.
+- API.md describes the field for software. The pull request says which swift-insteon change
+  will read it (CLAUDE.md, "After merging").
+
+## Pull request
+
+- Fill in the template: Why, What changes with its source, Checks, Hardware test.
+- Draft until CI passes on the head and, for data software acts on, the hardware test is filled
+  in. Run `/code-review` at the level CLAUDE.md gives.
+- After merging, do the swift-insteon follow-up CLAUDE.md names.
