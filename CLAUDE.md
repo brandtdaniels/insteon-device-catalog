@@ -62,7 +62,8 @@ A push to main publishes the catalog. swift-insteon bundles a copy and reads one
 - `swift build -Xswiftc -warnings-as-errors`, `swift test` and `swift run catalog check` pass, and
   `swift run catalog version-check BASE_SHA` passes against the base.
 - A change to a workflow passes `swift run catalog workflows`, which wants each action pinned to a
-  commit, each image to a digest and each job a time limit.
+  commit, each image to a digest and each job a time limit. CI also lints the workflows with
+  actionlint.
 - No em dash or en dash anywhere, in data, docs, commits or pull request text.
 - Check `git log -1 --format=%ae` against the identity the repository is configured with before
   every push.
