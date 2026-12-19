@@ -36,6 +36,8 @@ jobs:
         run: swift test --skip-build
       - name: Check the profiles and command sets
         run: swift run catalog check
+      - name: Check that the workflows pin their actions and images and limit their jobs
+        run: swift run catalog workflows
       - name: Check that schema changes bump VERSION
         if: github.event_name == 'pull_request'
         env:
