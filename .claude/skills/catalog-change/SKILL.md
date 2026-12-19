@@ -35,8 +35,9 @@ steps and the "Before pushing" list; run that list, don't copy it here.
 - The file holds no address, host, path or account data.
 
 ### (c) A command set
-- Flags, settings and commands are protocol terms. No two flags share a bit, no two commands
-  share a command number, and every flag a linking flow changes it also restores.
+- Flags, settings and commands are protocol terms. No two flags share a bit and no two commands
+  share a command. A flag linking may change on its own is on the command set's allowlist,
+  never one with a guard; a linking flow changes and restores no other.
 - Each value has a source as in (a). Software acts on command sets, so the hardware test applies.
 
 ### (d) A schema field
