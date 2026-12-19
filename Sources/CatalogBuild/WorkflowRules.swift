@@ -10,13 +10,15 @@ import Foundation
 /// - each `docker://` action, `container:` or `image:` names its image by digest,
 ///   `name:tag@sha256:<64 digits>`;
 /// - and each job sets `timeout-minutes`, so a job that hangs fails in minutes rather than after
-///   GitHub's six-hour limit.
+///   GitHub's six-hour limit; a job that calls a reusable workflow can't, and the workflow it
+///   calls limits its own jobs.
 ///
 /// A workflow is read line by line rather than as YAML, and each problem names its file and line.
 public enum WorkflowRules {
   /// Each line of the workflow that breaks a rule, as `path:line: problem`.
   public static func problems(path: String, text: String) -> [String] {
-    let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+    // A CRLF ending is one Character in Swift, so split on any newline rather than on "\n".
+    let lines = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
     var found: [String] = []
 
     for (offset, line) in lines.enumerated() {
@@ -54,15 +56,16 @@ public enum WorkflowRules {
     return found + jobsWithoutTimeouts(path: path, lines: lines)
   }
 
-  /// Each job in the workflow's `jobs:` map that doesn't set its own `timeout-minutes`.
+  /// Each job in the workflow's `jobs:` map that doesn't set its own `timeout-minutes`, leaving
+  /// out a job that calls a reusable workflow with its own `uses:`.
   static func jobsWithoutTimeouts(path: String, lines: [String]) -> [String] {
     var found: [String] = []
     var inJobs = false
     var jobIndent: Int?
-    var job: (name: String, line: Int, keyIndent: Int?, hasTimeout: Bool)?
+    var job: (name: String, line: Int, keyIndent: Int?, hasTimeout: Bool, callsWorkflow: Bool)?
 
     func finish() {
-      if let job, !job.hasTimeout {
+      if let job, !job.hasTimeout, !job.callsWorkflow {
         found.append("\(path):\(job.line): job \(job.name) has no timeout-minutes")
       }
     }
@@ -77,7 +80,7 @@ public enum WorkflowRules {
       if indent == 0 {
         finish()
         job = nil
-        inJobs = stripped == "jobs:"
+        inJobs = stripped.wholeMatch(of: jobsKey) != nil
         continue
       }
       guard inJobs else { continue }
@@ -87,7 +90,7 @@ public enum WorkflowRules {
       }
       if indent == jobIndent {
         finish()
-        job = (String(stripped.dropLast(stripped.hasSuffix(":") ? 1 : 0)), offset + 1, nil, false)
+        job = (String(stripped.dropLast(stripped.hasSuffix(":") ? 1 : 0)), offset + 1, nil, false, false)
         continue
       }
       guard var current = job else { continue }
@@ -98,6 +101,9 @@ public enum WorkflowRules {
       }
       if indent == current.keyIndent, stripped.prefixMatch(of: timeoutKey) != nil {
         current.hasTimeout = true
+      }
+      if indent == current.keyIndent, stripped.prefixMatch(of: usesKey) != nil {
+        current.callsWorkflow = true
       }
       job = current
     }
@@ -118,6 +124,8 @@ public enum WorkflowRules {
   nonisolated(unsafe) private static let versionComment = #/#\s*v?\d+(?:\.\d+)*(?!\w)/#
   nonisolated(unsafe) private static let pinnedImage = #/@sha256:[0-9a-f]{64}$/#
   nonisolated(unsafe) private static let timeoutKey = #/timeout-minutes:\s*\S/#
+  nonisolated(unsafe) private static let usesKey = #/uses:\s*\S/#
+  nonisolated(unsafe) private static let jobsKey = #/["']?jobs["']?:\s*(?:#.*)?/#
 }
 
 extension RepositoryRoot {

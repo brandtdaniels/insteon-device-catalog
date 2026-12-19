@@ -102,6 +102,36 @@ struct WorkflowRulesTests {
     ])
   }
 
+  @Test func readsAJobsKeyWithACommentOrQuotes() {
+    for key in ["jobs: # build and publish", "\"jobs\":", "'jobs': # quoted"] {
+      let text = "\(key)\n  build:\n    runs-on: x\n"
+
+      #expect(WorkflowRules.problems(path: "w.yml", text: text) == ["w.yml:2: job build has no timeout-minutes"])
+    }
+  }
+
+  @Test func readsAWorkflowWithWindowsLineEndings() {
+    let text = "jobs:\r\n  build:\r\n    runs-on: x\r\n    steps:\r\n      - uses: actions/checkout@v4\r\n"
+
+    #expect(WorkflowRules.problems(path: "w.yml", text: text) == [
+      "w.yml:5: actions/checkout@v4: pin the action to a full commit SHA, with its version in a comment",
+      "w.yml:2: job build has no timeout-minutes",
+    ])
+  }
+
+  @Test func leavesAJobThatCallsAReusableWorkflowWithoutATimeLimit() {
+    // GitHub refuses timeout-minutes on a job that calls a reusable workflow; the workflow it
+    // calls limits its own jobs.
+    let text = """
+      jobs:
+        publish:
+          uses: ./.github/workflows/publish.yml
+          secrets: inherit
+      """
+
+    #expect(WorkflowRules.problems(path: "w.yml", text: text) == [])
+  }
+
   @Test func leavesCommentsAndOtherMapsAlone() {
     let text = """
       # uses: actions/checkout@v4
