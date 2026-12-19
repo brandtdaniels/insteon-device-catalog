@@ -40,7 +40,9 @@ wrong without it. CI fails a description that names none.
 2. Write the failing test or the failing profile check first (`SwiftTests/`, `swift run catalog check`).
 3. Add the data or the schema field, then run `swift run catalog check` and
    `swift test`.
-4. One logical change per commit; commit messages carry no attribution lines.
+4. One logical change per commit; commit messages and pull request text carry no attribution
+   lines: no "Generated with Claude Code" line and no claude.ai session link, which the Why job
+   fails.
 5. Open a draft pull request from `.github/pull_request_template.md`, keeping its five sections in order:
    Why, What changes, Checks, Hardware test, Open decisions. Put detail under `###` headings. The
    Why job fails a description that drops, renames, reorders or adds a section, whose Why names no
