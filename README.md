@@ -96,7 +96,7 @@ which says nothing about it: a battery-powered device that is asleep answers not
 with the device awake.
 
 1. Run `insteon observe` for the device and read the file it writes. A `--note` is optional.
-2. Send the file to the catalog's maintainer by opening an issue and pasting its contents. Don't
+2. Send the file to the catalog's maintainer by opening a Device observation issue and pasting its contents. Don't
    edit the file; if it holds an address, a host or a path, `swift run catalog ingest check` says which
    field and what kind of data, never the data, and you run the observation again.
 3. The maintainer runs `swift run catalog ingest check FILE...` and

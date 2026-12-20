@@ -1,0 +1,29 @@
+name: Device observation
+description: Share what a device answered, so the catalog can mark its values observed.
+title: "Observation: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Run `insteon observe` for the device, with the device awake if it runs on a battery, and paste the file it writes below. Any modem the `insteon` command supports works: a Hub, a Hub Pro or a USB or serial PLM. Don't edit the file. The tool asks read-only questions and records no address, host or account data.
+  - type: textarea
+    id: observation
+    attributes:
+      label: The observation file
+      description: Paste the whole JSON file.
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: product
+    attributes:
+      label: The product's name and model number
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Which modem you used, or what the device did that you didn't expect.
+    validations:
+      required: false
