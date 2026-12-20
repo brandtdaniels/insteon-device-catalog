@@ -34,7 +34,14 @@
           "description": "The modem's firmware version.",
           "byte": 6
         }
-      ]
+      ],
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running modem firmware 0x9E: a USB Modem 2413U, driven over its USB serial port, answered Get IM Info with its Insteon ID, category 0x03, subcategory 0x15 and firmware 0x9E.",
+        "firmware": [
+          "0x9E"
+        ]
+      }
     },
     {
       "name": "sendX10",
@@ -192,14 +199,28 @@
       "description": "Starts a scan of the modem's ALL-Link database. An ACK means an ALL-Link Record Response follows; a NAK means the database is empty.",
       "effect": "readOnly",
       "idempotent": true,
-      "number": "0x69"
+      "number": "0x69",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running modem firmware 0x9E: a USB Modem 2413U, driven over its USB serial port, answered Get First ALL-Link Record with its first ALL-Link record, as the start of a listing of its database.",
+        "firmware": [
+          "0x9E"
+        ]
+      }
     },
     {
       "name": "getNextAllLinkRecord",
       "description": "Returns the next record in the modem's ALL-Link database. An ACK means an ALL-Link Record Response follows; a NAK means there are no more records.",
       "effect": "readOnly",
       "idempotent": true,
-      "number": "0x6A"
+      "number": "0x6A",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running modem firmware 0x9E: a USB Modem 2413U, driven over its USB serial port, answered Get Next ALL-Link Record with its following ALL-Link records, to list its database, 146 records in all.",
+        "firmware": [
+          "0x9E"
+        ]
+      }
     },
     {
       "name": "setImConfiguration",
@@ -243,7 +264,14 @@
       "description": "Returns the ALL-Link database record for the sender of the last Insteon message the modem received. A NAK means the sender is not in the database.",
       "effect": "readOnly",
       "idempotent": true,
-      "number": "0x6C"
+      "number": "0x6C",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running modem firmware 0x9E: a USB Modem 2413U, driven over its USB serial port, echoed Get ALL-Link Record for Sender as 02 6C 15, ending in a NAK, so it returned no record. Whether it had received an Insteon message since it was powered was not checked.",
+        "firmware": [
+          "0x9E"
+        ]
+      }
     },
     {
       "name": "ledOn",
@@ -746,7 +774,14 @@
           "description": "Reserved; 0x00.",
           "byte": 3
         }
-      ]
+      ],
+      "verification": {
+        "status": "conflicting",
+        "note": "This entry gives bytes 2 and 3 of the reply as reserved, 0x00. Seen on a device running modem firmware 0x9E: a USB Modem 2413U, driven over its USB serial port, answered Get IM Configuration, and the configuration flags byte read 0x40, byte 2 read 0x00 and byte 3 read 0x01. The catalog keeps the entry as it is.",
+        "firmware": [
+          "0x9E"
+        ]
+      }
     }
   ],
   "notes": [

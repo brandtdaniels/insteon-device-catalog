@@ -79,7 +79,9 @@ the catalog and treat downloading a newer one as optional.
    own script, [`templates/detail.js`](templates/detail.js), is tested there too: the tests run it
    on every profile with JavaScriptCore on macOS, and with Node.js, which must be installed,
    elsewhere.
-   `swift run catalog version-check BASE_SHA` checks the version rule, and
+   `swift run catalog version-check BASE_SHA` checks the version rule,
+   `swift run catalog workflows` checks that the workflows pin each action and image and limit
+   each job, and
    `swift run catalog build --output site --patch N --built ISO` writes the site CI publishes.
 3. Follow [CONVENTIONS.md](CONVENTIONS.md) for names, terms and citations; the build fails on
    the forms it rules out.
@@ -94,7 +96,7 @@ which says nothing about it: a battery-powered device that is asleep answers not
 with the device awake.
 
 1. Run `insteon observe` for the device and read the file it writes. A `--note` is optional.
-2. Send the file to the catalog's maintainer by opening an issue and pasting its contents. Don't
+2. Send the file to the catalog's maintainer by opening a Device observation issue and pasting its contents. Don't
    edit the file; if it holds an address, a host or a path, `swift run catalog ingest check` says which
    field and what kind of data, never the data, and you run the observation again.
 3. The maintainer runs `swift run catalog ingest check FILE...` and
