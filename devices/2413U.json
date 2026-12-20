@@ -8,7 +8,14 @@
   "identities": [
     {
       "category": "0x03",
-      "subcategory": "0x15"
+      "subcategory": "0x15",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running modem firmware 0x9E: a USB Modem 2413U, driven over its USB serial port, answered Get IM Info with category 0x03, subcategory 0x15 and firmware 0x9E. The engine could not be asked, so the i2CS engine entry still covers only firmware 0x9A and 0x9B.",
+        "firmware": [
+          "0x9E"
+        ]
+      }
     }
   ],
   "engines": [
