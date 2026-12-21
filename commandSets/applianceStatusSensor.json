@@ -2,6 +2,41 @@
   "id": "applianceStatusSensor",
   "name": "Appliance Status Sensor",
   "description": "The Appliance Status Sensor (SynchroLinc), which triggers when the power its appliance draws crosses a threshold.",
+  "standardCommands": [
+    {
+      "name": "readStatus",
+      "description": "Reads whether the load is over the trigger threshold. The acknowledgment's cmd1 carries the ALL-Link database delta.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x19",
+      "command2": "0x00",
+      "reply": {
+        "name": "loadState",
+        "description": "0x00 when the load is below the trigger threshold, 0xFF when it's over it."
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: the acknowledgment's cmd2 was 0xFF with the threshold below what a lamp was drawing and 0x00 with it above. This was not read from a document.",
+        "firmware": [
+          "0x30"
+        ]
+      }
+    },
+    {
+      "name": "beep",
+      "description": "Asks the device to beep once.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x30",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: the device acknowledged Beep (cmd1 0x30), sent from a USB Modem 2413U. This was not read from a document, and whether it sounded wasn't noted.",
+        "firmware": [
+          "0x30"
+        ]
+      }
+    }
+  ],
   "extendedCommands": [
     {
       "name": "readSettings",
@@ -62,6 +97,13 @@
             }
           }
         ]
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: it answered with a trigger threshold of 11, a holdoff of 20 and a hysteresis of 5, and read back each setting written to it.",
+        "firmware": [
+          "0x30"
+        ]
       }
     },
     {
@@ -110,7 +152,14 @@
             "through": 255
           }
         }
-      ]
+      ],
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: it stored and read back thresholds of 0, 1800 and 3600, though the SynchroLinc Developer Notes give 1800 as the highest. With a hysteresis of 1, a lamp marked 13 W kept the sensor on at a threshold of 9 and off at 12, which fits a threshold in watts and not in half watts. The holdoff was written and read back, but its scale wasn't measured, and what the hysteresis does wasn't tested.",
+        "firmware": [
+          "0x30"
+        ]
+      }
     }
   ],
   "notes": [
