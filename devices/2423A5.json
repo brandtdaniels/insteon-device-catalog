@@ -202,7 +202,7 @@
   ],
   "verification": {
     "status": "observed",
-    "note": "Role: seen on a device running firmware 0x30: linked with its SET button to a Hub 2245's modem that was ready to be either the controller or the responder, it became the controller of group 1 and the modem the responder. It didn't answer Enter Linking Mode for a link in which the modem would control it. The Appliance Status Sensor 2423A5 Owner's Manual also calls it a controller and describes linking it only to responders; no document read says it can't respond.",
+    "note": "Role: seen on a device running firmware 0x30: linked with its SET button while a Hub 2245's modem was joining as the responder, it became the controller of group 1. Linked with its SET button while the modem was ready for either role, it once became the controller of group 1 and once the responder in the modem's group 0, and wrote a responder record. What it does when it receives a group command wasn't tested, so the role stays controller. It didn't answer Enter Linking Mode from the modem. The Appliance Status Sensor 2423A5 Owner's Manual also calls it a controller and describes linking it only to responders.",
     "firmware": [
       "0x30"
     ]
