@@ -30,8 +30,7 @@
       "subcategory": "0x22"
     }
   ],
-  "radio": "dual",
-  "role": "both",
+  "radio": "powerline",
   "groups": [
     {
       "number": "0x01",
@@ -67,7 +66,7 @@
       ],
       "verification": {
         "status": "inferred",
-        "note": "Read from the Dimmer Plug 2457D2 Owner's Manual; no 2457D2X document was found."
+        "note": "Read from the Dimmer Plug 2457D2 Owner's Manual. Its revision of May 2, 2011 also covers the 2457D2X; these steps haven't been checked against that revision."
       }
     },
     "linking": {
@@ -199,7 +198,7 @@
       ],
       "verification": {
         "status": "inferred",
-        "note": "Read from the Dimmer Plug 2457D2 Owner's Manual; no 2457D2X document was found."
+        "note": "Read from the Dimmer Plug 2457D2 Owner's Manual. Its revision of May 2, 2011 also covers the 2457D2X; these steps haven't been checked against that revision."
       }
     },
     "reset": {
@@ -228,7 +227,7 @@
       ],
       "verification": {
         "status": "inferred",
-        "note": "Read from the Dimmer Plug 2457D2 Owner's Manual; no 2457D2X document was found."
+        "note": "Read from the Dimmer Plug 2457D2 Owner's Manual. Its revision of May 2, 2011 also covers the 2457D2X; these steps haven't been checked against that revision."
       }
     },
     "resetErases": [
@@ -293,6 +292,6 @@
   ],
   "verification": {
     "status": "inferred",
-    "note": "Radio and role: no document read covers this model. Read from the similar 2457D2, whose Dimmer Plug 2457D2 Owner's Manual the catalog already follows for this product's setup."
+    "note": "Radio: the Dimmer Plug 2457D2 Owner's Manual (revision of May 2, 2011) covers this model as the single-band one beside the dual-band 2457D2, gives phase bridging to the dual-band model only, and describes single-band devices as powerline devices, so the catalog reads it as powerline."
   }
 }
