@@ -25,7 +25,6 @@
     }
   ],
   "radio": "powerline",
-  "role": "both",
   "groups": [
     {
       "number": "0x01",
@@ -174,6 +173,6 @@
   ],
   "verification": {
     "status": "inferred",
-    "note": "Radio: the ICON On/Off Switch 2876S Quick Start Guide (revision 121905) says the switches communicate using Insteon networking on the powerline and mentions no RF, so the catalog reads it as powerline. Role: the same guide links the switch to an Insteon controller and sets up switches to control one another, so it is both; only the radio is inferred."
+    "note": "Radio: the ICON On/Off Switch 2876S Quick Start Guide (revision 121905) says the switches communicate using Insteon networking on the powerline and mentions no RF, so the catalog reads it as powerline."
   }
 }
