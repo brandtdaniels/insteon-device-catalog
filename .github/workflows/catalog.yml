@@ -38,6 +38,8 @@ jobs:
         run: swift run catalog check
       - name: Check that the workflows pin their actions and images and limit their jobs
         run: swift run catalog workflows
+      - name: Check that the instructions for agents live in AGENTS.md and .agents/skills
+        run: swift run catalog instructions
       # The workflows' syntax, expressions and the shell in their run steps, which the check above
       # doesn't read. The image by digest, as for the job's container.
       - name: Lint the workflows
