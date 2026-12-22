@@ -7,7 +7,33 @@
   "identities": [
     {
       "category": "0x07",
-      "subcategory": "0x09"
+      "subcategory": "0x09",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: the device's ID Request broadcast gave category 0x07, subcategory 0x09 and firmware 0x30. It acknowledged Product Data Request (cmd1 0x03) but sent no product data.",
+        "firmware": [
+          "0x30"
+        ]
+      }
+    }
+  ],
+  "engines": [
+    {
+      "engine": "i2",
+      "category": "0x07",
+      "subcategory": "0x09",
+      "firmware": {
+        "only": [
+          "0x30"
+        ]
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: Get Insteon Engine Version (cmd1 0x0D) was acknowledged with cmd2 0x01, i2.",
+        "firmware": [
+          "0x30"
+        ]
+      }
     }
   ],
   "commandSets": [
@@ -15,6 +41,21 @@
       "commandSet": "applianceStatusSensor",
       "category": "0x07",
       "subcategory": "0x09"
+    }
+  ],
+  "role": "controller",
+  "groups": [
+    {
+      "number": "0x01",
+      "name": "Load state",
+      "role": "controller",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: linked to a Hub 2245 with its SET button, the device wrote its controller record for group 1, to the Hub. It sent a group 1 broadcast, then an ALL-Link cleanup to the Hub: Light On (cmd1 0x11) when its trigger threshold was lowered below what a lamp was drawing, and Light Off (cmd1 0x13) when the lamp was switched off by hand and when the threshold was raised above it. Group 2, for the low energy state, wasn't linked.",
+        "firmware": [
+          "0x30"
+        ]
+      }
     }
   ],
   "capabilities": [],
@@ -158,5 +199,12 @@
     "HouseLinc Device Definitions (version 2.9.87)",
     "SynchroLinc Developer Notes",
     "Appliance Status Sensor 2423A5 Owner's Manual"
-  ]
+  ],
+  "verification": {
+    "status": "observed",
+    "note": "Role: seen on a device running firmware 0x30: linked with its SET button while a Hub 2245's modem was joining as the responder, it became the controller of group 1. Linked with its SET button while the modem was ready for either role, it once became the controller of group 1 and once the responder in the modem's group 0, and wrote a responder record. What it does when it receives a group command wasn't tested, so the role stays controller. It didn't answer Enter Linking Mode from the modem. The Appliance Status Sensor 2423A5 Owner's Manual also calls it a controller and describes linking it only to responders.",
+    "firmware": [
+      "0x30"
+    ]
+  }
 }

@@ -2,6 +2,41 @@
   "id": "applianceStatusSensor",
   "name": "Appliance Status Sensor",
   "description": "The Appliance Status Sensor (SynchroLinc), which triggers when the power its appliance draws crosses a threshold.",
+  "standardCommands": [
+    {
+      "name": "readStatus",
+      "description": "Asks for the sensor's state. The acknowledgment's cmd2 doesn't reliably say whether the load is over the trigger threshold. Its cmd1 carries the ALL-Link database delta.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x19",
+      "command2": "0x00",
+      "reply": {
+        "name": "loadState",
+        "description": "0x00 or 0xFF, and once 0x01. Not a reliable load state."
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: the acknowledgment's cmd2 was 0xFF and 0x00 as the trigger threshold was moved below and above what a lamp was drawing, but was often 0x00 just after the sensor sent Light On, and once 0x01. What it means isn't known. This was not read from a document.",
+        "firmware": [
+          "0x30"
+        ]
+      }
+    },
+    {
+      "name": "beep",
+      "description": "Asks the device to beep once.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x30",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: the device acknowledged Beep (cmd1 0x30), sent from a USB Modem 2413U. This was not read from a document, and whether it sounded wasn't noted.",
+        "firmware": [
+          "0x30"
+        ]
+      }
+    }
+  ],
   "extendedCommands": [
     {
       "name": "readSettings",
@@ -47,7 +82,7 @@
           },
           {
             "name": "holdoff",
-            "description": "How long the sensor waits before sending, in steps of about 0.067 second, up to about 17 seconds.",
+            "description": "The shortest time between one group command the sensor sends and the next, in steps of about 0.067 second, up to about 17 seconds.",
             "byte": 5,
             "scale": 0.067,
             "unit": "seconds"
@@ -61,6 +96,13 @@
               "through": 255
             }
           }
+        ]
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: it answered with a trigger threshold of 11, a holdoff of 20 and a hysteresis of 5, and read back each setting written to it.",
+        "firmware": [
+          "0x30"
         ]
       }
     },
@@ -96,7 +138,7 @@
         },
         {
           "name": "holdoff",
-          "description": "How long the sensor waits before sending, in steps of about 0.067 second, up to about 17 seconds.",
+          "description": "The shortest time between one group command the sensor sends and the next, in steps of about 0.067 second, up to about 17 seconds.",
           "byte": 5,
           "scale": 0.067,
           "unit": "seconds"
@@ -110,7 +152,14 @@
             "through": 255
           }
         }
-      ]
+      ],
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x30: it stored and read back thresholds of 0, 1800 and 3600, though the SynchroLinc Developer Notes give 1800 as the highest. With a hysteresis of 1, a lamp marked 13 W kept the sensor on at a threshold of 9 and off at 12, which fits a threshold in watts and not in half watts. With a holdoff of 255, Light Off followed Light On by about 18 seconds whether the load dropped 0, 5 or 12 seconds after the Light On, while Light On came about 1 second after the load rose: the holdoff is a minimum time between commands, and the scale of about 0.067 second a step fits. With a threshold of 4, the same lamp, on a Dimmer Plug 2457D2, always triggered the sensor at a hysteresis of 8 or less and never at 15 or more.",
+        "firmware": [
+          "0x30"
+        ]
+      }
     }
   ],
   "notes": [
