@@ -81,7 +81,8 @@ the catalog and treat downloading a newer one as optional.
    elsewhere.
    `swift run catalog version-check BASE_SHA` checks the version rule,
    `swift run catalog workflows` checks that the workflows pin each action and image and limit
-   each job, and
+   each job, `swift run catalog instructions` checks that the instructions for agents live in
+   [AGENTS.md](AGENTS.md) and `.agents/skills`, and
    `swift run catalog build --output site --patch N --built ISO` writes the site CI publishes.
 3. Follow [CONVENTIONS.md](CONVENTIONS.md) for names, terms and citations; the build fails on
    the forms it rules out.

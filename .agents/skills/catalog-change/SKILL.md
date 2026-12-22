@@ -1,11 +1,11 @@
 ---
 name: catalog-change
-description: Make a change in insteon-device-catalog: add or correct a profile from a document, record a bench observation, add a command set, or grow the schema. Use for any change to devices, commandSets, documents or schema.
+description: Make a change in insteon-device-catalog, such as adding or correcting a profile from a document, recording a bench observation, adding a command set or growing the schema. Use for any change to devices, commandSets, documents or schema.
 ---
 
 # Changing the catalog
 
-Read CLAUDE.md, CONVENTIONS.md, README.md and API.md first. CLAUDE.md has the sources rule, the
+Read AGENTS.md, CONVENTIONS.md, README.md and API.md first. AGENTS.md has the sources rule, the
 steps and the "Before pushing" list; run that list, don't copy it here.
 
 ## Before anything
@@ -44,12 +44,12 @@ steps and the "Before pushing" list; run that list, don't copy it here.
 - Ask first whether an existing field states it. A field describes the protocol, never a product.
 - A change under `schema/` bumps `VERSION`; `swift run catalog version-check BASE_SHA` passes.
 - API.md describes the field for software. The pull request says which swift-insteon change
-  will read it (CLAUDE.md, "After merging").
+  will read it (AGENTS.md, "After merging").
 
 ## Pull request
 
 - Fill in the template, its five sections in order and no others: Why, What changes with its
   source, Checks, Hardware test ("Needed: yes", or "Needed: no" and why not), Open decisions.
 - Draft until CI passes on the head and, for data software acts on, the hardware test is filled
-  in. Run `/code-review` at the level CLAUDE.md gives.
-- After merging, do the swift-insteon follow-up CLAUDE.md names.
+  in. Run `/code-review` at the level AGENTS.md gives.
+- After merging, do the swift-insteon follow-up AGENTS.md names.
