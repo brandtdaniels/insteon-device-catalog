@@ -463,6 +463,11 @@
       "kind": "quickStart"
     },
     {
+      "title": "Motion Sensor II Developer Notes",
+      "kind": "developerNotes",
+      "edition": "v2"
+    },
+    {
       "title": "Mutually Exclusive Buttons for KeypadLinc",
       "kind": "other"
     },

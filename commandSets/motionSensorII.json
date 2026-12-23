@@ -1,0 +1,1144 @@
+{
+  "id": "motionSensorII",
+  "name": "Motion Sensor II",
+  "description": "The Motion Sensor II on firmware 0x46, as its Developer Notes describe it.",
+  "operatingFlags": [
+    {
+      "name": "cleanupReport",
+      "label": "Send cleanup reports",
+      "section": "Communication",
+      "advanced": true,
+      "description": "The sensor broadcasts a cleanup report after each group broadcast.",
+      "query": "0x02",
+      "bit": "0x01",
+      "on": "0x17",
+      "off": "0x16",
+      "default": true,
+      "verification": {
+        "status": "conflicting",
+        "note": "The Motion Sensor II Developer Notes' Global Bit Flags table says bit 0 prevents the cleanup report; their 0x1F 0x02 reply and their Set Extended Property 0x0A table say it enables it. The catalog uses the enable, which Set Operating Flags 0x17 turns on."
+      }
+    },
+    {
+      "name": "alternateHeartbeat",
+      "label": "Alternate heartbeat",
+      "section": "Battery",
+      "advanced": true,
+      "description": "The sensor sends its alternate heartbeat to group 11.",
+      "query": "0x02",
+      "bit": "0x02",
+      "on": "0x0A",
+      "off": "0x0B",
+      "default": false
+    },
+    {
+      "name": "errorBlink",
+      "label": "Blink on error",
+      "section": "LEDs",
+      "description": "The LED flashes red after a communication error.",
+      "query": "0x02",
+      "bit": "0x04",
+      "default": true,
+      "verification": {
+        "status": "conflicting",
+        "note": "The Motion Sensor II Developer Notes' Global Bit Flags table says bit 2 stops the sensor showing cleanup errors; their 0x1F 0x02 reply and their Set Extended Property 0x0A table say it shows them. The catalog uses the latter. No Set Operating Flags command is given for it."
+      }
+    },
+    {
+      "name": "beeperOff",
+      "label": "Beeper off",
+      "section": "LEDs",
+      "description": "The sensor doesn't beep.",
+      "query": "0x02",
+      "bit": "0x08",
+      "on": "0x04",
+      "off": "0x05",
+      "default": false
+    },
+    {
+      "name": "lowBatteryGroup",
+      "label": "Send low battery",
+      "section": "Battery",
+      "description": "The sensor broadcasts to group 3 when its battery is low.",
+      "query": "0x02",
+      "bit": "0x10",
+      "on": "0x06",
+      "off": "0x07",
+      "default": false
+    },
+    {
+      "name": "ledOff",
+      "label": "LED off",
+      "section": "LEDs",
+      "description": "The LED is off.",
+      "query": "0x02",
+      "bit": "0x20",
+      "on": "0x02",
+      "off": "0x03",
+      "default": false
+    },
+    {
+      "name": "heartbeatGroup",
+      "label": "Send heartbeat",
+      "section": "Battery",
+      "description": "The sensor broadcasts its heartbeat to group 4.",
+      "query": "0x02",
+      "bit": "0x40",
+      "on": "0x08",
+      "off": "0x09",
+      "default": false,
+      "verification": {
+        "status": "conflicting",
+        "note": "The Motion Sensor II Developer Notes' Global Bit Flags table says bit 6 disables the heartbeat; their 0x1F 0x02 reply and their Set Extended Property 0x0A table say it enables it. The catalog uses the enable, which Set Operating Flags 0x08 turns on."
+      }
+    },
+    {
+      "name": "programmingLock",
+      "label": "Programming lock",
+      "section": "Linking",
+      "description": "Linking from the sensor's SET button is locked out.",
+      "query": "0x02",
+      "bit": "0x80",
+      "on": "0x00",
+      "off": "0x01",
+      "default": false,
+      "guard": "neverSet"
+    }
+  ],
+  "readings": [
+    {
+      "name": "databaseDelta",
+      "label": "ALL-Link database changes",
+      "section": "Diagnostics",
+      "advanced": true,
+      "description": "A count that goes up whenever the ALL-Link database or a property changes.",
+      "query": "0x01"
+    }
+  ],
+  "flagCommands": [
+    {
+      "name": "successBlinkOff",
+      "description": "The LED doesn't blink after a success report.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command2": "0x14"
+    },
+    {
+      "name": "successBlinkOn",
+      "description": "The LED blinks after a success report.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command2": "0x15"
+    },
+    {
+      "name": "stayAwakeOn",
+      "description": "Keeps the sensor awake for 255 seconds.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command2": "0x18"
+    },
+    {
+      "name": "stayAwakeOff",
+      "description": "Lets the sensor sleep again.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command2": "0x19"
+    },
+    {
+      "name": "disableMotion",
+      "description": "Stops the sensor acting on motion for 12 hours, as its enable and disable button does.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command2": "0x1C"
+    },
+    {
+      "name": "enableMotion",
+      "description": "Lets the sensor act on motion again.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command2": "0x1D"
+    }
+  ],
+  "standardCommands": [
+    {
+      "name": "readStatus",
+      "description": "Reads the sensor's state.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x19",
+      "command2": "0x00",
+      "reply": {
+        "name": "status",
+        "description": "The sensor's state.",
+        "kind": "flags",
+        "bits": [
+          {
+            "mask": "0x01",
+            "name": "motionDisabled",
+            "description": "Motion detection is disabled."
+          },
+          {
+            "mask": "0x02",
+            "name": "usbPowered",
+            "description": "It's powered over USB."
+          },
+          {
+            "mask": "0x04",
+            "name": "cold",
+            "description": "It's cold."
+          },
+          {
+            "mask": "0x08",
+            "name": "hot",
+            "description": "It's hot."
+          },
+          {
+            "mask": "0x10",
+            "name": "day",
+            "description": "It's day."
+          },
+          {
+            "mask": "0x20",
+            "name": "night",
+            "description": "It's night."
+          },
+          {
+            "mask": "0x40",
+            "name": "motionHold",
+            "description": "Motion was sensed and the timeout is running."
+          },
+          {
+            "mask": "0x80",
+            "name": "batteryGood",
+            "description": "The battery is good."
+          }
+        ]
+      }
+    },
+    {
+      "name": "readTemperature",
+      "description": "Reads the temperature.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x19",
+      "command2": "0x01",
+      "reply": {
+        "name": "temperature",
+        "description": "The Motion Sensor II Developer Notes give temperatures as raw values, which convert differently on battery and on USB power."
+      }
+    },
+    {
+      "name": "readLightLevel",
+      "description": "Reads the light level.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x19",
+      "command2": "0x02",
+      "reply": {
+        "name": "lightLevel",
+        "description": "The light level."
+      }
+    },
+    {
+      "name": "readBatteryLevel",
+      "description": "Reads the battery level.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x19",
+      "command2": "0x03",
+      "reply": {
+        "name": "batteryLevel",
+        "description": "The battery level."
+      }
+    }
+  ],
+  "extendedCommands": [
+    {
+      "name": "readMotionSettings",
+      "description": "Reads the motion, temperature, battery and heartbeat settings.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x2E",
+      "command2": "0x01",
+      "reply": {
+        "command2": "0x01",
+        "match": [
+          {
+            "position": 2,
+            "value": "0x01"
+          }
+        ],
+        "integrity": "checksum",
+        "values": [
+          {
+            "name": "motionFlags",
+            "description": "What the sensor does on motion.",
+            "byte": 3,
+            "kind": "flags",
+            "bits": [
+              {
+                "mask": "0x01",
+                "name": "nightOnly",
+                "description": "Only when it's dark."
+              },
+              {
+                "mask": "0x02",
+                "name": "dayOnly",
+                "description": "Only when it's light."
+              },
+              {
+                "mask": "0x04",
+                "name": "hotOnly",
+                "description": "Only above the hot setpoint."
+              },
+              {
+                "mask": "0x08",
+                "name": "coldOnly",
+                "description": "Only below the cold setpoint."
+              },
+              {
+                "mask": "0x10",
+                "name": "twoGroups",
+                "description": "On to group 5 when motion stops."
+              },
+              {
+                "mask": "0x20",
+                "name": "onOnly",
+                "description": "No off when motion stops."
+              },
+              {
+                "mask": "0x40",
+                "name": "lightHarvest",
+                "description": "Harvest mode."
+              },
+              {
+                "mask": "0x80",
+                "name": "motionOff",
+                "description": "Nothing is sent to group 1."
+              }
+            ]
+          },
+          {
+            "name": "motionSensitivity",
+            "description": "How sensitive the motion detector is.",
+            "byte": 4,
+            "range": {
+              "from": 0,
+              "through": 15
+            }
+          },
+          {
+            "name": "motionTimeout",
+            "description": "How long without motion before the sensor sends off.",
+            "byte": 5,
+            "scale": 10,
+            "unit": "seconds",
+            "range": {
+              "from": 10,
+              "through": 2550
+            }
+          },
+          {
+            "name": "coldSetpoint",
+            "description": "The cold setpoint, as a raw temperature.",
+            "byte": 6
+          },
+          {
+            "name": "coldFlags",
+            "description": "What the sensor does when cold, and its tamper groups.",
+            "byte": 7,
+            "kind": "flags",
+            "bits": [
+              {
+                "mask": "0x01",
+                "name": "nightOnly",
+                "description": "Only when it's dark."
+              },
+              {
+                "mask": "0x02",
+                "name": "dayOnly",
+                "description": "Only when it's light."
+              },
+              {
+                "mask": "0x04",
+                "name": "tamperGroup",
+                "description": "Sends to group 16 on tampering."
+              },
+              {
+                "mask": "0x08",
+                "name": "movedGroup",
+                "description": "Sends to group 15 when the sensor is moved."
+              },
+              {
+                "mask": "0x10",
+                "name": "twoGroups",
+                "description": "On to group 10 when no longer cold."
+              },
+              {
+                "mask": "0x20",
+                "name": "onOnly",
+                "description": "No off when no longer cold."
+              },
+              {
+                "mask": "0x40",
+                "name": "tamperTwoGroups",
+                "description": "Also sends to group 17 on tampering."
+              },
+              {
+                "mask": "0x80",
+                "name": "coldOff",
+                "description": "Nothing is sent to group 8."
+              }
+            ]
+          },
+          {
+            "name": "notColdSetpoint",
+            "description": "The setpoint at which it's no longer cold.",
+            "byte": 8,
+            "verification": {
+              "status": "conflicting",
+              "note": "The Motion Sensor II Developer Notes call this byte the cold hysteresis in the reply and the not cold setpoint in the message that writes it."
+            }
+          },
+          {
+            "name": "hotSetpoint",
+            "description": "The hot setpoint, as a raw temperature.",
+            "byte": 9
+          },
+          {
+            "name": "hotFlags",
+            "description": "What the sensor does when hot.",
+            "byte": 10,
+            "kind": "flags",
+            "bits": [
+              {
+                "mask": "0x01",
+                "name": "nightOnly",
+                "description": "Only when it's dark."
+              },
+              {
+                "mask": "0x02",
+                "name": "dayOnly",
+                "description": "Only when it's light."
+              },
+              {
+                "mask": "0x10",
+                "name": "twoGroups",
+                "description": "On to group 9 when no longer hot."
+              },
+              {
+                "mask": "0x20",
+                "name": "onOnly",
+                "description": "No off when no longer hot."
+              },
+              {
+                "mask": "0x40",
+                "name": "temperatureChangeOff",
+                "description": "Nothing is sent to group 238."
+              },
+              {
+                "mask": "0x80",
+                "name": "hotOff",
+                "description": "Nothing is sent to group 7."
+              }
+            ]
+          },
+          {
+            "name": "notHotSetpoint",
+            "description": "The setpoint at which it's no longer hot.",
+            "byte": 11,
+            "verification": {
+              "status": "conflicting",
+              "note": "The Motion Sensor II Developer Notes call this byte the hot hysteresis in the reply and the not hot setpoint in the message that writes it."
+            }
+          },
+          {
+            "name": "lowBatteryLevel",
+            "description": "The battery level below which the sensor sends low battery.",
+            "byte": 12
+          },
+          {
+            "name": "heartbeatInterval",
+            "description": "The time between heartbeats.",
+            "byte": 13,
+            "scale": 23,
+            "unit": "minutes",
+            "range": {
+              "from": 0,
+              "through": 5865
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "readLightSettings",
+      "description": "Reads the light and dark settings.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x2E",
+      "command2": "0x02",
+      "reply": {
+        "command2": "0x02",
+        "match": [
+          {
+            "position": 2,
+            "value": "0x01"
+          }
+        ],
+        "integrity": "checksum",
+        "values": [
+          {
+            "name": "nightThreshold",
+            "description": "The light level below which it's dark.",
+            "byte": 3
+          },
+          {
+            "name": "dayThreshold",
+            "description": "The light level above which it's light.",
+            "byte": 4
+          },
+          {
+            "name": "lightFlags",
+            "description": "What the sensor does at dawn.",
+            "byte": 5,
+            "kind": "flags",
+            "bits": [
+              {
+                "mask": "0x02",
+                "name": "targetHarvest",
+                "description": "Harvests toward a light level."
+              },
+              {
+                "mask": "0x04",
+                "name": "hotOnly",
+                "description": "Only above the hot setpoint."
+              },
+              {
+                "mask": "0x08",
+                "name": "coldOnly",
+                "description": "Only below the cold setpoint."
+              },
+              {
+                "mask": "0x10",
+                "name": "twoGroups",
+                "description": "Also uses group 6."
+              },
+              {
+                "mask": "0x20",
+                "name": "onOnly",
+                "description": "Only the dawn command."
+              },
+              {
+                "mask": "0x40",
+                "name": "lightChangeOff",
+                "description": "Nothing is sent to group 239."
+              },
+              {
+                "mask": "0x80",
+                "name": "lightOff",
+                "description": "Nothing is sent on dawn."
+              }
+            ]
+          },
+          {
+            "name": "darkFlags",
+            "description": "What the sensor does at dusk.",
+            "byte": 6,
+            "kind": "flags",
+            "bits": [
+              {
+                "mask": "0x04",
+                "name": "hotOnly",
+                "description": "Only above the hot setpoint."
+              },
+              {
+                "mask": "0x08",
+                "name": "coldOnly",
+                "description": "Only below the cold setpoint."
+              },
+              {
+                "mask": "0x10",
+                "name": "twoGroups",
+                "description": "Two groups."
+              },
+              {
+                "mask": "0x20",
+                "name": "onOnly",
+                "description": "Only the dusk command."
+              },
+              {
+                "mask": "0x40",
+                "name": "offTwoGroups",
+                "description": "Uses group 14."
+              },
+              {
+                "mask": "0x80",
+                "name": "darkOff",
+                "description": "Nothing is sent on dusk."
+              }
+            ],
+            "verification": {
+              "status": "conflicting",
+              "note": "The Motion Sensor II Developer Notes' Dark Flags table and their light and dark settings messages disagree on bits 0x01 and 0x02, so those bits have no name, and on whether 0x10 is used."
+            }
+          },
+          {
+            "name": "lightPollIntervalLow",
+            "description": "The low byte of the light poll interval, in seconds.",
+            "byte": 7
+          },
+          {
+            "name": "lightPollIntervalHigh",
+            "description": "The high byte of the light poll interval.",
+            "byte": 8
+          },
+          {
+            "name": "lightHysteresis",
+            "description": "How far the light level must cross back to count.",
+            "byte": 9
+          },
+          {
+            "name": "lightHarvestConstant",
+            "description": "The light harvest constant.",
+            "byte": 10
+          },
+          {
+            "name": "offButtonTimeout",
+            "description": "The off button timeout.",
+            "byte": 11
+          }
+        ]
+      }
+    },
+    {
+      "name": "readSensorValues",
+      "description": "Reads the last recorded and current battery, light and temperature values.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x2E",
+      "command2": "0x03",
+      "reply": {
+        "command2": "0x03",
+        "match": [
+          {
+            "position": 2,
+            "value": "0x01"
+          }
+        ],
+        "integrity": "checksum",
+        "values": [
+          {
+            "name": "recordedBatteryLevel",
+            "description": "The last recorded battery level.",
+            "byte": 3
+          },
+          {
+            "name": "recordedLightLevel",
+            "description": "The last recorded light level.",
+            "byte": 4
+          },
+          {
+            "name": "recordedTemperature",
+            "description": "The last recorded temperature, raw.",
+            "byte": 5
+          },
+          {
+            "name": "batteryLevel",
+            "description": "The battery level now.",
+            "byte": 6
+          },
+          {
+            "name": "lightLevel",
+            "description": "The light level now.",
+            "byte": 7
+          },
+          {
+            "name": "temperature",
+            "description": "The temperature now, raw.",
+            "byte": 8
+          },
+          {
+            "name": "temperatureOffset",
+            "description": "The temperature calibration value.",
+            "byte": 9
+          }
+        ]
+      }
+    },
+    {
+      "name": "readAccelerometerSettings",
+      "description": "Reads the accelerometer's settings and the very hot and very cold thresholds.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x2E",
+      "command2": "0x04",
+      "reply": {
+        "command2": "0x04",
+        "match": [
+          {
+            "position": 2,
+            "value": "0x01"
+          }
+        ],
+        "integrity": "checksum",
+        "values": [
+          {
+            "name": "accelerometerThreshold",
+            "description": "The accelerometer's threshold.",
+            "byte": 6
+          },
+          {
+            "name": "accelerometerSensitivity",
+            "description": "The accelerometer's sensitivity.",
+            "byte": 7
+          },
+          {
+            "name": "accelerometerTriggerPoint",
+            "description": "The accelerometer's trigger point.",
+            "byte": 8
+          },
+          {
+            "name": "veryHotSetpoint",
+            "description": "The very hot threshold, raw.",
+            "byte": 10
+          },
+          {
+            "name": "veryColdSetpoint",
+            "description": "The very cold threshold, raw.",
+            "byte": 11
+          }
+        ]
+      }
+    },
+    {
+      "name": "setMotionSettings",
+      "description": "Sets the motion flags, sensitivity and timeout.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command1": "0x2E",
+      "command2": "0x00",
+      "fixed": [
+        {
+          "position": 2,
+          "value": "0x06"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "motionFlags",
+          "description": "What the sensor does on motion.",
+          "byte": 3,
+          "kind": "flags",
+          "bits": [
+            {
+              "mask": "0x01",
+              "name": "nightOnly",
+              "description": "Only when it's dark."
+            },
+            {
+              "mask": "0x02",
+              "name": "dayOnly",
+              "description": "Only when it's light."
+            },
+            {
+              "mask": "0x04",
+              "name": "hotOnly",
+              "description": "Only above the hot setpoint."
+            },
+            {
+              "mask": "0x08",
+              "name": "coldOnly",
+              "description": "Only below the cold setpoint."
+            },
+            {
+              "mask": "0x10",
+              "name": "twoGroups",
+              "description": "On to group 5 when motion stops."
+            },
+            {
+              "mask": "0x20",
+              "name": "onOnly",
+              "description": "No off when motion stops."
+            },
+            {
+              "mask": "0x40",
+              "name": "lightHarvest",
+              "description": "Harvest mode."
+            },
+            {
+              "mask": "0x80",
+              "name": "motionOff",
+              "description": "Nothing is sent to group 1."
+            }
+          ]
+        },
+        {
+          "name": "motionSensitivity",
+          "description": "How sensitive the motion detector is.",
+          "byte": 4,
+          "range": {
+            "from": 0,
+            "through": 15
+          }
+        },
+        {
+          "name": "motionTimeout",
+          "description": "How long without motion before the sensor sends off.",
+          "byte": 5,
+          "scale": 10,
+          "unit": "seconds",
+          "range": {
+            "from": 10,
+            "through": 2550
+          }
+        }
+      ],
+      "integrity": "checksum"
+    },
+    {
+      "name": "setTemperatureSettings",
+      "description": "Sets the cold and hot setpoints and flags.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command1": "0x2E",
+      "command2": "0x00",
+      "fixed": [
+        {
+          "position": 2,
+          "value": "0x07"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "coldSetpoint",
+          "description": "The cold setpoint, raw.",
+          "byte": 3
+        },
+        {
+          "name": "coldFlags",
+          "description": "What the sensor does when cold, and its tamper groups.",
+          "byte": 4,
+          "kind": "flags",
+          "bits": [
+            {
+              "mask": "0x01",
+              "name": "nightOnly",
+              "description": "Only when it's dark."
+            },
+            {
+              "mask": "0x02",
+              "name": "dayOnly",
+              "description": "Only when it's light."
+            },
+            {
+              "mask": "0x04",
+              "name": "tamperGroup",
+              "description": "Sends to group 16 on tampering."
+            },
+            {
+              "mask": "0x08",
+              "name": "movedGroup",
+              "description": "Sends to group 15 when the sensor is moved."
+            },
+            {
+              "mask": "0x10",
+              "name": "twoGroups",
+              "description": "On to group 10 when no longer cold."
+            },
+            {
+              "mask": "0x20",
+              "name": "onOnly",
+              "description": "No off when no longer cold."
+            },
+            {
+              "mask": "0x40",
+              "name": "tamperTwoGroups",
+              "description": "Also sends to group 17 on tampering."
+            },
+            {
+              "mask": "0x80",
+              "name": "coldOff",
+              "description": "Nothing is sent to group 8."
+            }
+          ]
+        },
+        {
+          "name": "notColdSetpoint",
+          "description": "The setpoint at which it's no longer cold.",
+          "byte": 5
+        },
+        {
+          "name": "hotSetpoint",
+          "description": "The hot setpoint, raw.",
+          "byte": 6
+        },
+        {
+          "name": "hotFlags",
+          "description": "What the sensor does when hot.",
+          "byte": 7,
+          "kind": "flags",
+          "bits": [
+            {
+              "mask": "0x01",
+              "name": "nightOnly",
+              "description": "Only when it's dark."
+            },
+            {
+              "mask": "0x02",
+              "name": "dayOnly",
+              "description": "Only when it's light."
+            },
+            {
+              "mask": "0x10",
+              "name": "twoGroups",
+              "description": "On to group 9 when no longer hot."
+            },
+            {
+              "mask": "0x20",
+              "name": "onOnly",
+              "description": "No off when no longer hot."
+            },
+            {
+              "mask": "0x40",
+              "name": "temperatureChangeOff",
+              "description": "Nothing is sent to group 238."
+            },
+            {
+              "mask": "0x80",
+              "name": "hotOff",
+              "description": "Nothing is sent to group 7."
+            }
+          ]
+        },
+        {
+          "name": "notHotSetpoint",
+          "description": "The setpoint at which it's no longer hot.",
+          "byte": 8
+        },
+        {
+          "name": "veryHotSetpoint",
+          "description": "The very hot threshold, raw.",
+          "byte": 9
+        },
+        {
+          "name": "veryColdSetpoint",
+          "description": "The very cold threshold, raw.",
+          "byte": 10
+        }
+      ],
+      "integrity": "checksum"
+    },
+    {
+      "name": "setLightSettings",
+      "description": "Sets the light and dark settings.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command1": "0x2E",
+      "command2": "0x00",
+      "fixed": [
+        {
+          "position": 2,
+          "value": "0x08"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "nightThreshold",
+          "description": "The light level below which it's dark.",
+          "byte": 3
+        },
+        {
+          "name": "dayThreshold",
+          "description": "The light level above which it's light.",
+          "byte": 4
+        },
+        {
+          "name": "lightFlags",
+          "description": "What the sensor does at dawn.",
+          "byte": 5,
+          "kind": "flags",
+          "bits": [
+            {
+              "mask": "0x02",
+              "name": "targetHarvest",
+              "description": "Harvests toward a light level."
+            },
+            {
+              "mask": "0x04",
+              "name": "hotOnly",
+              "description": "Only above the hot setpoint."
+            },
+            {
+              "mask": "0x08",
+              "name": "coldOnly",
+              "description": "Only below the cold setpoint."
+            },
+            {
+              "mask": "0x10",
+              "name": "twoGroups",
+              "description": "Also uses group 6."
+            },
+            {
+              "mask": "0x20",
+              "name": "onOnly",
+              "description": "Only the dawn command."
+            },
+            {
+              "mask": "0x40",
+              "name": "lightChangeOff",
+              "description": "Nothing is sent to group 239."
+            },
+            {
+              "mask": "0x80",
+              "name": "lightOff",
+              "description": "Nothing is sent on dawn."
+            }
+          ]
+        },
+        {
+          "name": "darkFlags",
+          "description": "What the sensor does at dusk.",
+          "byte": 6,
+          "kind": "flags",
+          "bits": [
+            {
+              "mask": "0x04",
+              "name": "hotOnly",
+              "description": "Only above the hot setpoint."
+            },
+            {
+              "mask": "0x08",
+              "name": "coldOnly",
+              "description": "Only below the cold setpoint."
+            },
+            {
+              "mask": "0x10",
+              "name": "twoGroups",
+              "description": "Two groups."
+            },
+            {
+              "mask": "0x20",
+              "name": "onOnly",
+              "description": "Only the dusk command."
+            },
+            {
+              "mask": "0x40",
+              "name": "offTwoGroups",
+              "description": "Uses group 14."
+            },
+            {
+              "mask": "0x80",
+              "name": "darkOff",
+              "description": "Nothing is sent on dusk."
+            }
+          ],
+          "verification": {
+            "status": "conflicting",
+            "note": "The Motion Sensor II Developer Notes' Dark Flags table and their light and dark settings messages disagree on bits 0x01 and 0x02, so those bits have no name, and on whether 0x10 is used."
+          }
+        },
+        {
+          "name": "lightPollIntervalLow",
+          "description": "The low byte of the light poll interval, in seconds.",
+          "byte": 7
+        },
+        {
+          "name": "lightPollIntervalHigh",
+          "description": "The high byte of the light poll interval.",
+          "byte": 8
+        },
+        {
+          "name": "lightHysteresis",
+          "description": "How far the light level must cross back to count.",
+          "byte": 9
+        },
+        {
+          "name": "lightHarvestConstant",
+          "description": "The light harvest constant.",
+          "byte": 10
+        },
+        {
+          "name": "offButtonTimeout",
+          "description": "The off button timeout.",
+          "byte": 11
+        }
+      ],
+      "integrity": "checksum"
+    },
+    {
+      "name": "setBatteryAndHeartbeat",
+      "description": "Sets the low battery level and the heartbeat interval.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command1": "0x2E",
+      "command2": "0x00",
+      "fixed": [
+        {
+          "position": 2,
+          "value": "0x09"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "lowBatteryLevel",
+          "description": "The battery level below which the sensor sends low battery.",
+          "byte": 3
+        },
+        {
+          "name": "heartbeatInterval",
+          "description": "The time between heartbeats.",
+          "byte": 4,
+          "scale": 23,
+          "unit": "minutes",
+          "range": {
+            "from": 0,
+            "through": 5865
+          }
+        }
+      ],
+      "integrity": "checksum"
+    },
+    {
+      "name": "setTemperatureOffset",
+      "description": "Sets the temperature calibration value.",
+      "effect": "configuration",
+      "idempotent": true,
+      "command1": "0x2E",
+      "command2": "0x00",
+      "fixed": [
+        {
+          "position": 2,
+          "value": "0x0D"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "temperatureOffset",
+          "description": "The temperature calibration value.",
+          "byte": 3
+        }
+      ],
+      "integrity": "checksum"
+    },
+    {
+      "name": "factoryReset",
+      "description": "Returns the sensor to its factory state. The sensor sends no reply.",
+      "effect": "destructive",
+      "idempotent": true,
+      "command1": "0x36",
+      "command2": "0x00",
+      "integrity": "checksum"
+    }
+  ],
+  "notes": [
+    "The sensor sleeps to save its battery, and hears commands only while awake or powered over USB.",
+    "The Motion Sensor II Developer Notes send Set Operating Flags as extended messages with a checksum in D14.",
+    "The Motion Sensor II Developer Notes also give occupancy mode II commands (0x1A, 0x1B) and a 0x1F 0x00 reading for firmware 0x47 and later, which this command set, for 0x46, leaves out.",
+    "Temperature calibration (cmd1 0x37, the current temperature in cmd2) is left out: the command set format has no extended command whose cmd2 the caller gives.",
+    "The LED brightness property is left out: the Developer Notes say firmware 0x46 doesn't use it."
+  ],
+  "sources": [
+    "Motion Sensor II Developer Notes"
+  ]
+}
