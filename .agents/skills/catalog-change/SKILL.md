@@ -10,8 +10,7 @@ steps and the "Before pushing" list; run that list, don't copy it here.
 
 ## Before anything
 
-- Name the objective the change serves and what goes wrong without it. It opens the pull
-  request's Why section, and CI fails a description that names none.
+- Say what goes wrong without the change. It opens the pull request's Why section.
 - Name the source of every value: a document from the product's maker by exact title, a bench
   observation, or a firmware read. A third-party page is a lead only. If a value has no such
   source, it stays out; record the lead in the pull request, not in the data.
