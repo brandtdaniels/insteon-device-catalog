@@ -8,6 +8,9 @@ These instructions are for any agent. `CLAUDE.md` holds only the line `@AGENTS.m
 in `.claude/skills` links to a skill in `.agents/skills`. `swift run catalog instructions` fails on
 anything else.
 
+A decision that outlives its pull request gets a record in [docs/adr](docs/adr/README.md), in the
+same pull request.
+
 ## What the catalog is
 
 - **The schema is the Insteon protocol as data.** A profile says what a product is. A command set
