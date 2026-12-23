@@ -8,14 +8,6 @@ These instructions are for any agent. `CLAUDE.md` holds only the line `@AGENTS.m
 in `.claude/skills` links to a skill in `.agents/skills`. `swift run catalog instructions` fails on
 anything else.
 
-## Objectives
-
-Every change serves one of these, and its pull request's Why section says which and what goes
-wrong without it. CI fails a description that names none.
-
-1. The most robust Insteon device catalog.
-2. Remote control, monitoring and notifications.
-
 ## What the catalog is
 
 - **The schema is the Insteon protocol as data.** A profile says what a product is. A command set
@@ -47,8 +39,8 @@ wrong without it. CI fails a description that names none.
    project link, which the Why job fails.
 5. Open a draft pull request from `.github/pull_request_template.md`, keeping its five sections in order:
    Why, What changes, Checks, Hardware test, Open decisions. Put detail under `###` headings. The
-   Why job fails a description that drops, renames, reorders or adds a section, whose Why names no
-   objective, or whose Hardware test doesn't open with "Needed: yes" or "Needed: no" and why not.
+   Why job fails a description that drops, renames, reorders or adds a section, leaves one empty,
+   or whose Hardware test doesn't open with "Needed: yes" or "Needed: no" and why not.
    CI must pass on the head commit.
 6. A change to data that software acts on needs a hardware test on the head before it is marked
    ready, with the report in the pull request. Its Hardware test section says "Needed: yes", and
