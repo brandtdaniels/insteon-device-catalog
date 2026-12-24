@@ -198,7 +198,14 @@
       "query": "0x05",
       "bit": "0x40",
       "on": "0x1C",
-      "off": "0x1D"
+      "off": "0x1D",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x48: asked to turn on, the device kept reporting the flag off, in three bench runs.",
+        "firmware": [
+          "0x48"
+        ]
+      }
     }
   ],
   "readings": [
@@ -412,6 +419,13 @@
       "command1": "0x30",
       "command2": "0x00",
       "perButton": true,
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x48: the command was acknowledged in three bench runs, but the load did not do what was asked. In two the load stayed on when asked to go off, and in the third the load did not change and no group 1 message was heard.",
+        "firmware": [
+          "0x48"
+        ]
+      },
       "parameters": [
         {
           "name": "levelSource",
