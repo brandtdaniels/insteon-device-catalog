@@ -147,7 +147,7 @@ struct RegistryProblemsTests {
 
   @Test func aRegistryProblemSuppressesTheSourceChecks() throws {
     let profile = try Fixtures.profile("2441ZTH").setting(["name"], #""INSTEON Thermostat""#).setting(["sources"], #"["Unlisted"]"#)
-    let registry = #"{"documents": [{"title": "A", "kind": "other"}, {"title": "A", "kind": "other"}]}"#
+    let registry = #"{"documents": [{"title": "A", "kind": "other", "publisher": "Insteon"}, {"title": "A", "kind": "other", "publisher": "Insteon"}]}"#
     let documents = try RuleProblemsTests.realDocuments().merging(["registry.json": registry]) { $1 }
 
     #expect(try Self.problems(devices: ["2441ZTH.json": profile], documents: documents) == [
@@ -201,7 +201,7 @@ struct RegistryProblemsTests {
   }
 
   @Test func aNearDuplicatePairInTheRegistryIsReportedOnceItsTitlesAreRegistered() throws {
-    let registry = try Self.registry(adding: #"    {"title": "Access Point 2443 Owner's Manual Copy", "kind": "ownersManual"}"#)
+    let registry = try Self.registry(adding: #"    {"title": "Access Point 2443 Owner's Manual Copy", "kind": "ownersManual", "publisher": "Insteon"}"#)
     let documents = try RuleProblemsTests.realDocuments().merging(["registry.json": registry]) { $1 }
     let found = try Self.problems(documents: documents)
 

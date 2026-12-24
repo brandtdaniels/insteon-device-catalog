@@ -28,22 +28,22 @@ struct RegistryRulesTests {
   static let malformed: [(String, [String])] = [
     (#"{"documents": "not a list"}"#, [#"registry.json: must be an object with only a "documents" list"#]),
     (#"{"documents": ["a string"]}"#, ["registry.json: entry 0 must be an object"]),
-    (#"{"documents": [{"kind": "other"}]}"#, ["registry.json: entry 0: title must be a non-empty string"]),
-    (#"{"documents": [{"title": "No Kind"}]}"#, ["registry.json: entry 0 ('No Kind'): kind must be a non-empty string"]),
-    (#"{"documents": [{"title": "", "kind": "developerNotes"}]}"#, ["registry.json: entry 0 (''): title must be a non-empty string"]),
-    (#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "notAKind"}]}"#, [
+    (#"{"documents": [{"kind": "other", "publisher": "Insteon"}]}"#, ["registry.json: entry 0: title must be a non-empty string"]),
+    (#"{"documents": [{"title": "No Kind", "publisher": "Insteon"}]}"#, ["registry.json: entry 0 ('No Kind'): kind must be a non-empty string"]),
+    (#"{"documents": [{"title": "", "kind": "developerNotes", "publisher": "Insteon"}]}"#, ["registry.json: entry 0 (''): title must be a non-empty string"]),
+    (#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "notAKind", "publisher": "Insteon"}]}"#, [
       "registry.json: entry 0 ('Leak Sensor Developer Notes'): kind 'notAKind' is not one of \(Registry.kindList)"
     ]),
-    (#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "developerNotes", "edition": ""}]}"#, [
+    (#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "developerNotes", "publisher": "Insteon", "edition": ""}]}"#, [
       "registry.json: entry 0 ('Leak Sensor Developer Notes'): edition must be a non-empty string"
     ]),
-    (#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "developerNotes", "url": "http://cache.insteon.com/a.pdf"}]}"#, [
+    (#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "developerNotes", "publisher": "Insteon", "url": "http://cache.insteon.com/a.pdf"}]}"#, [
       "registry.json: entry 0 ('Leak Sensor Developer Notes'): url must be an https URL"
     ]),
-    (#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "developerNotes", "url": "not a url"}]}"#, [
+    (#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "developerNotes", "publisher": "Insteon", "url": "not a url"}]}"#, [
       "registry.json: entry 0 ('Leak Sensor Developer Notes'): url must be an https URL"
     ]),
-    (#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "developerNotes", "unknown": "field"}]}"#, [
+    (#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "developerNotes", "publisher": "Insteon", "unknown": "field"}]}"#, [
       "registry.json: entry 0 ('Leak Sensor Developer Notes'): unknown field 'unknown'"
     ]),
     (#"{"documents": [], "extra": 1}"#, [#"registry.json: must be an object with only a "documents" list"#]),
@@ -57,11 +57,12 @@ struct RegistryRulesTests {
   }
 
   @Test func anEntryWithValuesOfTheWrongTypeReportsEachField() throws {
-    let registry = try JSONParser.parse(#"{"documents": [{"title": 5, "kind": 7, "edition": 3, "url": 4}]}"#)
+    let registry = try JSONParser.parse(#"{"documents": [{"title": 5, "kind": 7, "publisher": 6, "edition": 3, "url": 4}]}"#)
 
     #expect(RegistryRules.problems(in: registry) == [
       "registry.json: entry 0: title must be a non-empty string",
       "registry.json: entry 0: kind must be a non-empty string",
+      "registry.json: entry 0: publisher must be a non-empty string",
       "registry.json: entry 0: edition must be a non-empty string",
       "registry.json: entry 0: url must be an https URL"
     ])
@@ -74,6 +75,32 @@ struct RegistryRulesTests {
       "registry.json: entry 0 ('  '): title must be a non-empty string",
       "registry.json: entry 0 ('  '): kind must be a non-empty string",
       "registry.json: entry 0 ('  '): kind ' ' is not one of \(Registry.kindList)"
+    ])
+  }
+
+  @Test func aDocumentFromAMakerOfCatalogedProductsIsValid() {
+    let registry = Registry.with(
+      Registry.document("EZIOxx Advanced Details", "other", publisher: "Compacta International")
+    )
+
+    #expect(RegistryRules.problems(in: registry) == [])
+  }
+
+  @Test(arguments: ["A Hobbyist Wiki", "insteon", "Insteon "])
+  func aPublisherThatIsNotAProductsMakerFails(publisher: String) {
+    let found = RegistryRules.problems(in: Registry.with(Registry.document("Command List", "other", publisher: publisher)))
+
+    #expect(found == [
+      "registry.json: entry 0 ('Command List'): publisher '\(publisher)' is not the maker of a cataloged product: "
+        + "['Compacta International', 'Insteon']"
+    ])
+  }
+
+  @Test func anEntryWithoutAPublisherFails() throws {
+    let registry = try JSONParser.parse(#"{"documents": [{"title": "Leak Sensor Developer Notes", "kind": "developerNotes"}]}"#)
+
+    #expect(RegistryRules.problems(in: registry) == [
+      "registry.json: entry 0 ('Leak Sensor Developer Notes'): publisher must be a non-empty string"
     ])
   }
 
