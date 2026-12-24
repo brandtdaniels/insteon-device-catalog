@@ -64,7 +64,8 @@ the catalog and treat downloading a newer one as optional.
    `url` where you know them). The publisher is the maker of a cataloged product: `Insteon` (which
    covers SmartLabs, Smarthome and Insteon's later owners) or `Compacta International` (the EZ
    modules, sold as SimpleHomeNet and Smartenit). A document from anyone else is a lead, not a
-   source, and `swift run catalog check` fails on it. The registry is for the repository's checks and isn't published. The build also fails on two
+   source. `swift run catalog check` fails on any other publisher; that the name is true, a reviewer still
+   confirms from the document. The registry is for the repository's checks and isn't published. The build also fails on two
    titles of one kind that look like one document, such as one model under two names; keep one
    title, or, once you have read both documents and found them different, list the pair in
    [`documents/reviewed-distinct-titles.json`](documents/reviewed-distinct-titles.json).

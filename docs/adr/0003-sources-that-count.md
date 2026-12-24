@@ -6,7 +6,7 @@ Hobbyist pages and other projects hold useful but unconfirmed values, and softwa
 
 ## Decision
 
-A value comes from a document from the product's maker, registered by exact title and publisher, from a bench observation or from firmware. A third-party page is a lead to confirm, never registered or cited, and `swift run catalog check` fails on a registered document whose publisher is not a maker of a cataloged product. A value that isn't simply documented says how sure it is.
+A value comes from a document from the product's maker, registered by exact title and publisher, from a bench observation or from firmware. A third-party page is a lead to confirm, never registered or cited, and `swift run catalog check` fails on a registry entry that names any publisher but a maker of a cataloged product. A reviewer still confirms from the document that the name is true. A value that isn't simply documented says how sure it is.
 
 ## Consequences
 
