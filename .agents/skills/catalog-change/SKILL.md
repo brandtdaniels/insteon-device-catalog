@@ -18,7 +18,7 @@ steps and the "Before pushing" list; run that list, don't copy it here.
 ## Checklists
 
 ### (a) A profile or value from a document
-- The document is registered in `documents/registry.json` by its exact title, kind and edition
+- The document is registered in `documents/registry.json` by its exact title, kind, publisher and edition
   before a profile cites it. Two titles that look alike are one document until both are read.
 - Each value the document states carries no `verification`. A value read from a similar product
   or from behavior is `inferred`, with what it was read from. Documents that disagree make it

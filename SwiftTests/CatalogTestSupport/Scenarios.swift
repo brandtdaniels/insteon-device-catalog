@@ -213,6 +213,9 @@ public enum Scenarios {
     Scenario("a registry entry with a kind the registry lacks", in: "documents/registry.json",
              [set(["documents", 0, "kind"], #""ownerManual""#)],
              expecting: ["kind 'ownerManual' is not one of ['commandTables', 'developerDocumentation'"]),
+    Scenario("a registry entry from a publisher that makes no product", in: "documents/registry.json",
+             [set(["documents", 0, "publisher"], #""A Hobbyist Wiki""#)],
+             expecting: ["publisher 'A Hobbyist Wiki' is not the maker of a cataloged product"]),
     Scenario("a registry entry without a kind", in: "documents/registry.json",
              [remove(["documents", 0, "kind"])],
              expecting: ["kind must be a non-empty string"]),
@@ -240,10 +243,10 @@ public enum Scenarios {
 
     // Near-duplicate titles
     Scenario("a near-duplicate title next to another", in: "documents/registry.json",
-             [ScenarioChange(["documents"], .append(#"[{"title": "Wireless Zone Thermostat 2441ZTH Owner's Manual Extra", "kind": "ownersManual"}]"#))],
+             [ScenarioChange(["documents"], .append(#"[{"title": "Wireless Zone Thermostat 2441ZTH Owner's Manual Extra", "kind": "ownersManual", "publisher": "Insteon"}]"#))],
              expecting: ["look like one document under two titles; keep one, or list the pair in reviewed-distinct-titles.json"]),
     Scenario("a title that shares a model number with another", in: "documents/registry.json",
-             [ScenarioChange(["documents"], .append(#"[{"title": "Zone Control 2441ZTH Owner's Manual", "kind": "ownersManual"}]"#))],
+             [ScenarioChange(["documents"], .append(#"[{"title": "Zone Control 2441ZTH Owner's Manual", "kind": "ownersManual", "publisher": "Insteon"}]"#))],
              expecting: ["look like one document under two titles"]),
     Scenario("a reviewed pair that is no longer a candidate", in: "documents/reviewed-distinct-titles.json",
              [ScenarioChange(["distinct"], .append(#"[["Access Point 2443 Owner's Manual", "Access Point 2443 Quick Start Guide"]]"#))],

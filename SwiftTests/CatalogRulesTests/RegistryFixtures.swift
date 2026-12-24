@@ -7,11 +7,12 @@ enum Registry {
     .object([JSONMember(key: "documents", value: .array(documents))])
   }
 
-  /// A registry entry: a title and a kind, and the optional fields.
+  /// A registry entry: a title, a kind and a publisher, and the optional fields.
   static func document(
-    _ title: String = "Leak Sensor Developer Notes", _ kind: String = "developerNotes", optional: KeyValuePairs<String, JSONValue> = [:]
+    _ title: String = "Leak Sensor Developer Notes", _ kind: String = "developerNotes", publisher: String = "Insteon",
+    optional: KeyValuePairs<String, JSONValue> = [:]
   ) -> JSONValue {
-    .object([JSONMember(key: "title", value: .string(title)), JSONMember(key: "kind", value: .string(kind))]
+    .object([("title", title), ("kind", kind), ("publisher", publisher)].map { JSONMember(key: $0.0, value: .string($0.1)) }
       + optional.map { JSONMember(key: $0.key, value: $0.value) })
   }
 

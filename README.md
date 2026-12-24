@@ -60,8 +60,12 @@ the catalog and treat downloading a newer one as optional.
 1. Add or edit `devices/<model>.json`. Check every value against a document, and list the
    document in `sources`. Each string in `sources` is a document's exact title as registered in
    [`documents/registry.json`](documents/registry.json); to cite a document the catalog hasn't
-   cited yet, add an entry there first (`title` and `kind`, plus `edition` and a public `url`
-   where you know them). The registry is for the repository's checks and isn't published. The build also fails on two
+   cited yet, add an entry there first (`title`, `kind` and `publisher`, plus `edition` and a public
+   `url` where you know them). The publisher is the maker of a cataloged product: `Insteon` (which
+   covers SmartLabs, Smarthome and Insteon's later owners) or `Compacta International` (the EZ
+   modules, sold as SimpleHomeNet and Smartenit). A document from anyone else is a lead, not a
+   source. `swift run catalog check` fails on any other publisher; that the name is true, a reviewer still
+   confirms from the document. The registry is for the repository's checks and isn't published. The build also fails on two
    titles of one kind that look like one document, such as one model under two names; keep one
    title, or, once you have read both documents and found them different, list the pair in
    [`documents/reviewed-distinct-titles.json`](documents/reviewed-distinct-titles.json).

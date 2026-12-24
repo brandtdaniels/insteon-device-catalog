@@ -19,7 +19,12 @@ public enum RegistryRules {
     "deviceDefinitions", "ownersManual", "productCatalog", "productGuide", "quickStart", "supportArticle", "other"
   ].map(ExactText.init))
 
-  private static let documentFields: Set<String> = ["title", "kind", "edition", "url"]
+  /// The makers of the cataloged products, the only publishers whose documents back a value. The
+  /// Insteon name covers SmartLabs, Smarthome and Insteon's later owners. Compacta International
+  /// makes the EZ modules, sold as SimpleHomeNet and Smartenit.
+  static let publishers: Set<ExactText> = Set(["Compacta International", "Insteon"].map(ExactText.init))
+
+  private static let documentFields: Set<String> = ["title", "kind", "publisher", "edition", "url"]
   private static let httpsURL = Pattern.whole("https://[^\(pythonWhitespaceClass)/]+(/[^\(pythonWhitespaceClass)]*)?")
 
   /// What is wrong with the registry: its shape, each entry, and repeated titles.
@@ -60,13 +65,16 @@ public enum RegistryRules {
       problems.append("\(label): unknown field \(pythonRepr(field))")
     }
 
-    for field in ["title", "kind"] where entry[field]?.string.map(\.isBlankToPython) ?? true {
+    for field in ["title", "kind", "publisher"] where entry[field]?.string.map(\.isBlankToPython) ?? true {
       problems.append("\(label): \(field) must be a non-empty string")
     }
 
     if let kind = entry["kind"]?.string, !documentKinds.contains(ExactText(kind)) {
-      let kinds = documentKinds.map { String(decoding: $0.utf8, as: UTF8.self) }.codePointSorted()
-      problems.append("\(label): kind \(pythonRepr(kind)) is not one of \(pythonRepr(.array(kinds.map(JSONValue.string))))")
+      problems.append("\(label): kind \(pythonRepr(kind)) is not one of \(list(documentKinds))")
+    }
+
+    if let publisher = entry["publisher"]?.string, !publisher.isBlankToPython, !publishers.contains(ExactText(publisher)) {
+      problems.append("\(label): publisher \(pythonRepr(publisher)) is not the maker of a cataloged product: \(list(publishers))")
     }
 
     if let edition = entry["edition"], edition.string.map(\.isBlankToPython) ?? true {
@@ -88,6 +96,12 @@ public enum RegistryRules {
     }
 
     return problems
+  }
+
+  /// The accepted values, in code point order, as a problem lists them.
+  private static func list(_ values: Set<ExactText>) -> String {
+    let sorted = values.map { String(decoding: $0.utf8, as: UTF8.self) }.codePointSorted()
+    return pythonRepr(.array(sorted.map(JSONValue.string)))
   }
 
   // MARK: Near-duplicate titles
