@@ -42,4 +42,10 @@ struct OperatingEffectRulesTests {
 
     #expect(CommandSetRules.fallbackProblems(sets) == ["first and second are both the fallback for category 0x01"])
   }
+
+  @Test func aLinkingFlowDoesNotChangeAFlagThatActs() throws {
+    let commandSet = try Fixtures.commandSet("siren").setting(["linkingChanges"], #"[{"flag": "disarmed"}]"#)
+
+    #expect(try Fixtures.problems(commandSet).contains("linkingChanges names 'disarmed', which isn't configuration, so no linking flow may change it"))
+  }
 }

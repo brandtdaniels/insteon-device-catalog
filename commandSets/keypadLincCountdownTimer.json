@@ -358,6 +358,7 @@
       {
         "name": "countdown",
         "description": "Sets the countdown (D3 seconds, D4 minutes, D5 hours) and the level the load turns on to (D6). A level of 0x00 keeps the local on-level when the load is off and leaves the level alone when it's on.",
+        "effect": "actuation",
         "selector": "0x02",
         "perButton": false,
         "bytes": [

@@ -7,7 +7,7 @@
     "linksAtLoadLevel": true,
     "verification": {
       "status": "inferred",
-      "note": "Read from the On/Off Switch 2477S Owner's Manual and the On/Off Plug 2635-222 Owner's Manual, which say to set the load before linking the product as a responder; no document says it of the whole category."
+      "note": "Read from the On/Off Switch 2477S Owner's Manual and the On/Off Plug 2635-222 Owner's Manual, which say to set the load before linking a switched product as a responder, and applied to dimmers because a dimmer records its level in the same byte; no document says it of the whole category."
     }
   },
   "standardCommands": [
@@ -67,7 +67,41 @@
           "label": "Off",
           "command": "lightOff"
         }
-      ]
+      ],
+      "linkData": {
+        "responder": [
+          {
+            "byte": 1,
+            "name": "onLevel",
+            "label": "On-level",
+            "description": "What the load goes to when the controller's On arrives, 0x00 off to 0xFF full.",
+            "range": {
+              "from": "0x00",
+              "through": "0xFF"
+            },
+            "default": "0xFF",
+            "verification": {
+              "status": "inferred",
+              "note": "The Insteon Developer's Guide (2009) gives Data 1 as link-specific data, for example the on-level, and Data 2, for example the ramp rate; no document says it of every device of the category."
+            }
+          },
+          {
+            "byte": 2,
+            "name": "rampRate",
+            "label": "Ramp rate",
+            "description": "How fast the load goes to its on-level.",
+            "range": {
+              "from": "0x00",
+              "through": "0x1F"
+            },
+            "default": "0x1C",
+            "verification": {
+              "status": "inferred",
+              "note": "The Insteon Developer's Guide (2009) gives Data 1 as link-specific data, for example the on-level, and Data 2, for example the ramp rate; no document says it of every device of the category."
+            }
+          }
+        ]
+      }
     }
   ],
   "sources": [

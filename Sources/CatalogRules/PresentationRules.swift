@@ -235,7 +235,7 @@ enum PresentationRules {
         problems.append("\(what) gives no value, range, table or perGroup")
       }
 
-      if entry.isSet("perGroup"), ["value", "range", "table", "unit"].contains(where: entry.has) {
+      if entry.isSet("perGroup"), ["value", "default", "range", "table", "unit"].contains(where: entry.has) {
         problems.append("\(what) is perGroup but also gives a value, range, table or unit")
       }
 

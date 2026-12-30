@@ -386,7 +386,7 @@ names one in `type`, which every command set its identities use must have:
 ```
 
 - `kind` is `dimmer`, `relay`, `fan`, `sensor`, `button`, `windowCovering`, for a window
-  covering or other motorized cover that opens and closes, `alarm` or `arming`.
+  covering or other motorized cover that opens and closes, `alarm`, `arming` or `lock`.
 - `state` names the standard command whose acknowledgment carries the group's state in cmd2.
   With `bitPerGroup`, the reply holds one bit per group, group 1 in bit 0, as a keypad's LEDs or
   a dual outlet's outlets do; `ranges` name ranges of the value, such as a fan's speeds. With

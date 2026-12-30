@@ -113,6 +113,8 @@ enum GuardRules {
 
       if flag.has("guard") {
         problems.append("linkingChanges names \(pythonRepr(name)), which has a guard, so no linking flow may change it")
+      } else if flag.has("effect") {
+        problems.append("linkingChanges names \(pythonRepr(name)), which isn't configuration, so no linking flow may change it")
       } else if !flag.has("on") || !flag.has("off") {
         problems.append("linkingChanges names \(pythonRepr(name)), which Set Operating Flags can't set both ways")
       }

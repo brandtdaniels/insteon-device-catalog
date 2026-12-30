@@ -79,7 +79,26 @@
           "command": "lightOff"
         }
       ],
-      "recordsSwitchedState": true
+      "recordsSwitchedState": true,
+      "linkData": {
+        "responder": [
+          {
+            "byte": 1,
+            "name": "onLevel",
+            "label": "On or off",
+            "description": "What the load goes to when the controller's On arrives, 0x00 off to 0xFF full.",
+            "range": {
+              "from": "0x00",
+              "through": "0xFF"
+            },
+            "default": "0xFF",
+            "verification": {
+              "status": "inferred",
+              "note": "The Insteon Developer's Guide (2009) gives Data 1 as link-specific data, for example the on-level, and Data 2, for example the ramp rate; no document says it of every device of the category."
+            }
+          }
+        ]
+      }
     }
   ],
   "sources": [

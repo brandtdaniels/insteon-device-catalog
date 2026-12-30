@@ -201,7 +201,10 @@
       "off": "0x1D",
       "verification": {
         "status": "conflicting",
-        "note": "The Insteon documents give it, but a device didn't do what was asked; the catalog keeps the documented value. Seen on a device running firmware 0x48: asked to turn on, the device kept reporting the flag off, in three bench runs."
+        "note": "The Insteon documents give it, but a device didn't do what was asked; the catalog keeps the documented value. Seen on a device running firmware 0x48: asked to turn on, the device kept reporting the flag off, in three bench runs.",
+        "firmware": [
+          "0x48"
+        ]
       }
     }
   ],
@@ -418,7 +421,10 @@
       "perButton": true,
       "verification": {
         "status": "conflicting",
-        "note": "The Insteon documents give it, but a device didn't do what was asked; the catalog keeps the documented value. Seen on a device running firmware 0x48: the command was acknowledged in three bench runs, but the load did not do what was asked. In two the load stayed on when asked to go off, and in the third the load did not change and no group 1 message was heard."
+        "note": "The Insteon documents give it, but a device didn't do what was asked; the catalog keeps the documented value. Seen on a device running firmware 0x48: the command was acknowledged in three bench runs, but the load did not do what was asked. In two the load stayed on when asked to go off, and in the third the load did not change and no group 1 message was heard.",
+        "firmware": [
+          "0x48"
+        ]
       },
       "parameters": [
         {

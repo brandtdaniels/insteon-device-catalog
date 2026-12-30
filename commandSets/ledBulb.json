@@ -419,7 +419,11 @@
             },
             "unit": "percent",
             "scale": 0.392157,
-            "default": "0xFF"
+            "default": "0xFF",
+            "verification": {
+              "status": "inferred",
+              "note": "The catalog's choice for a link whose maker names no value: full on, a ramp rate of 0.5 s, or a lock that locks on On."
+            }
           },
           {
             "byte": 2,
@@ -427,7 +431,11 @@
             "label": "Ramp rate",
             "description": "How fast the group goes to its on-level.",
             "table": "rampRate",
-            "default": "0x1C"
+            "default": "0x1C",
+            "verification": {
+              "status": "inferred",
+              "note": "The catalog's choice for a link whose maker names no value: full on, a ramp rate of 0.5 s, or a lock that locks on On."
+            }
           }
         ]
       }
