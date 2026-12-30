@@ -12,7 +12,7 @@
       "productKey": "0x00001A",
       "productKeyVerification": {
         "status": "documented",
-        "note": "Insteon Device Categories and Product Keys (October 2008) gives the IOLinc [2450] 0x00001A. The identity's observation saw no key because ID Request's reply, a SET Button Pressed broadcast, carries none; Product Data Request, which carries it, wasn't recorded."
+        "note": "Insteon Device Categories and Product Keys (October 2008) gives the IOLinc [2450] 0x00001A. The identity's observation saw no key because ID Request's reply, a SET Button Pressed broadcast, carries none. Seen on a device running firmware 0x41: Product Data Request, which carries the key, sent from a Hub 2245, went unanswered on three of three tries, so no device has been seen reporting this key."
       },
       "verification": {
         "status": "observed",
