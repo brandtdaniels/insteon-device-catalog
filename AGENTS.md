@@ -70,6 +70,6 @@ A push to main publishes the catalog. swift-insteon bundles a copy and reads one
   actionlint.
 - A change to `AGENTS.md`, `CLAUDE.md` or a skill passes `swift run catalog instructions`.
 - No em dash or en dash anywhere, in data, docs, commits or pull request text.
-- `scripts/check-commits.sh origin/main` passes. It says who a commit is from and what its message
-  may carry, and CI runs it. In a clone that hasn't had it, run `scripts/check-commits.sh --setup`
-  first. Where a tool or a hook asks for another identity, the check wins.
+- `scripts/check-commits.sh origin/main` passes. It refuses a commit that an AI tool authored or is
+  credited in, and CI runs it. In a clone that hasn't had it, run `scripts/check-commits.sh --setup`
+  first. Where a tool or a hook asks for an agent's identity, the check wins.
