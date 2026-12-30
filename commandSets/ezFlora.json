@@ -1403,7 +1403,8 @@
           "command": "valveOff",
           "value": "0x00"
         }
-      ]
+      ],
+      "recordsSwitchedState": true
     },
     {
       "name": "zone2",
@@ -1433,7 +1434,8 @@
           "command": "valveOff",
           "value": "0x01"
         }
-      ]
+      ],
+      "recordsSwitchedState": true
     },
     {
       "name": "zone3",
@@ -1463,7 +1465,8 @@
           "command": "valveOff",
           "value": "0x02"
         }
-      ]
+      ],
+      "recordsSwitchedState": true
     },
     {
       "name": "zone4",
@@ -1493,7 +1496,8 @@
           "command": "valveOff",
           "value": "0x03"
         }
-      ]
+      ],
+      "recordsSwitchedState": true
     },
     {
       "name": "zone5",
@@ -1523,7 +1527,8 @@
           "command": "valveOff",
           "value": "0x04"
         }
-      ]
+      ],
+      "recordsSwitchedState": true
     },
     {
       "name": "zone6",
@@ -1553,7 +1558,8 @@
           "command": "valveOff",
           "value": "0x05"
         }
-      ]
+      ],
+      "recordsSwitchedState": true
     },
     {
       "name": "zone7",
@@ -1583,7 +1589,8 @@
           "command": "valveOff",
           "value": "0x06"
         }
-      ]
+      ],
+      "recordsSwitchedState": true
     },
     {
       "name": "zone8",
@@ -1613,7 +1620,8 @@
           "command": "valveOff",
           "value": "0x07"
         }
-      ]
+      ],
+      "recordsSwitchedState": true
     }
   ],
   "notes": [

@@ -434,6 +434,7 @@
       {
         "name": "ledMask",
         "description": "Turns the timer LEDs on and off.",
+        "effect": "actuation",
         "selector": "0x09",
         "perButton": false,
         "bytes": [
@@ -552,6 +553,7 @@
             },
             "unit": "percent",
             "scale": 0.392157,
+            "default": "0xFF",
             "verification": {
               "status": "inferred",
               "note": "Read from the Insteon Developer's Guide (2009), which gives Data 1 as the on-level and Data 2 as the ramp rate as examples, and from the KeypadLinc Line and LED Bulb Developer Notes. Inferred: seen on two i2CS devices (Outdoor On/Off Plug 2634-222 firmware 0x42, On/Off Plug 2635-222 firmware 0x48) linked to a Hub 2245, the device itself writes its responder record when it's linked remotely or with the SET button, and takes Data 1 from the load's state at that moment: the two plugs wrote 0x00 when the load was off and 0xFF when it was on. The On/Off Plug 2635-222 Owner's Manual says to make sure the module is on before linking it as a responder. The values given here are what to write when writing the record by hand."
@@ -563,6 +565,7 @@
             "label": "Ramp rate",
             "description": "How fast the group goes to its on-level.",
             "table": "rampRate",
+            "default": "0x1C",
             "verification": {
               "status": "inferred",
               "note": "Read from the Insteon Developer's Guide (2009), which gives Data 1 as the on-level and Data 2 as the ramp rate as examples, and from the KeypadLinc Line and LED Bulb Developer Notes."
@@ -603,6 +606,7 @@
           "command": "lightOff"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -611,6 +615,7 @@
             "label": "On or off",
             "description": "0x00 turns the load off when the controller's On arrives, 0xFF on.",
             "table": "onOff",
+            "default": "0xFF",
             "verification": {
               "status": "inferred",
               "note": "Read from the On/Off Outlet and On/Off Module, Dual-Band Developer Notes, which give Data 1 as the on-level; no document describes this product's records. Inferred: seen on two i2CS devices (Outdoor On/Off Plug 2634-222 firmware 0x42, On/Off Plug 2635-222 firmware 0x48) linked to a Hub 2245, the device itself writes its responder record when it's linked remotely or with the SET button, and takes Data 1 from the load's state at that moment: the two plugs wrote 0x00 when the load was off and 0xFF when it was on. The On/Off Plug 2635-222 Owner's Manual says to make sure the module is on before linking it as a responder. The values given here are what to write when writing the record by hand."
@@ -629,7 +634,6 @@
     "The keypad is built on the KeypadLinc code base, but Insteon's documents don't say which of the KeypadLinc's other operating flags it accepts.",
     "Setting the hours and minutes starts the countdown, and the matching LED lights a second later.",
     "lightOn, as the Insteon Developer's Guide (2009) gives it, turns the load on, and on this device the load can be held by a countdown timer; it doesn't say whether a second one restarts the countdown, so it's actuation and not idempotent.",
-    "The ledMask write is an extended Set, so it's configuration, though it turns LEDs on and off at once: the catalog has no field that gives an extended settings write another effect.",
     "buttonFourOff and buttonFourOffAlternate are Set Operating Flags, so they're configuration; whether either also turns button 4's load or LED off at once is unverified."
   ],
   "sources": [

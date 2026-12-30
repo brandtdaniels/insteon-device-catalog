@@ -830,6 +830,7 @@
           "value": "0x00"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -880,6 +881,7 @@
           "value": "0x01"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -930,6 +932,7 @@
           "value": "0x02"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -980,6 +983,7 @@
           "value": "0x03"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -1030,6 +1034,7 @@
           "value": "0x04"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -1080,6 +1085,7 @@
           "value": "0x05"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -1130,6 +1136,7 @@
           "value": "0x06"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -1180,6 +1187,7 @@
           "value": "0x07"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {

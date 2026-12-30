@@ -148,7 +148,8 @@ enum EffectRules {
     return problems
   }
 
-  /// A flag's on and off commands and a value's write command must be configuration.
+  /// A flag's on and off commands must have the flag's effect, configuration unless it gives another,
+  /// and a value's write command must be configuration.
   private static func flagAndValueProblems(in commandSet: JSONValue, effects: [String: String]) -> [String] {
     var problems: [String] = []
 
@@ -156,8 +157,10 @@ enum EffectRules {
       for key in ["onCommand", "offCommand"] {
         guard let command = flag.text(key) else { continue }
 
-        if (effects[command] ?? "configuration") != "configuration" {
-          problems.append("the \(flag.text("name") ?? "") flag's \(key) names \(pythonRepr(command)), which isn't configuration")
+        let effect = flag.text("effect") ?? "configuration"
+
+        if (effects[command] ?? effect) != effect {
+          problems.append("the \(flag.text("name") ?? "") flag's \(key) names \(pythonRepr(command)), which isn't \(effect)")
         }
       }
     }
@@ -193,7 +196,8 @@ enum EffectRules {
 
     for flag in commandSet.list("operatingFlags") where flag.has("on") || flag.has("off") {
       let sent = Set(["on", "off"].compactMap { flag.text($0) })
-      senders.append(Sender(label: "the \(flag.text("name") ?? "") flag", sent: sent, behavior: Behavior(effect: "configuration", idempotent: true)))
+      let behavior = Behavior(effect: flag.text("effect") ?? "configuration", idempotent: true)
+      senders.append(Sender(label: "the \(flag.text("name") ?? "") flag", sent: sent, behavior: behavior))
     }
 
     for command in flagCommands {

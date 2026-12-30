@@ -20,10 +20,66 @@
       "command2": "0x00"
     }
   ],
+  "valueTables": [
+    {
+      "name": "lockState",
+      "description": "Whether a record locks or unlocks.",
+      "values": [
+        {
+          "value": "0xFF",
+          "label": "Lock"
+        },
+        {
+          "value": "0x00",
+          "label": "Unlock"
+        }
+      ]
+    },
+    {
+      "name": "lockAnswers",
+      "description": "Which group command a record answers.",
+      "values": [
+        {
+          "value": "0x00",
+          "label": "On"
+        },
+        {
+          "value": "0x01",
+          "label": "Off"
+        }
+      ]
+    }
+  ],
+  "groupTypes": [
+    {
+      "name": "lock",
+      "label": "Lock",
+      "kind": "lock",
+      "linkData": {
+        "responder": [
+          {
+            "byte": 1,
+            "name": "lockState",
+            "label": "Lock or unlock",
+            "description": "Whether the group command locks or unlocks the door.",
+            "table": "lockState",
+            "default": "0xFF"
+          },
+          {
+            "byte": 3,
+            "name": "answers",
+            "label": "Answers",
+            "description": "Which group command the record answers. Data 2 is ignored.",
+            "table": "lockAnswers",
+            "default": "0x00"
+          }
+        ]
+      }
+    }
+  ],
   "notes": [
     "The device ignores every message, direct commands included, until it has been linked by hand with its SET button. After that a program can lock and unlock it with direct commands.",
     "Linked by hand to a controller's On command, Off command, or both, the device uses the state the lock was in at linking (the statelock) to choose between locking and unlocking when a group command arrives. A direct On with cmd2 0xFF or 0x00 doesn't depend on that state.",
-    "ALL-Link record data in a responder record, which a program edits only when it manages the ALL-Link database: Data 1 is 0xFF to lock and 0x00 to unlock when the group command arrives. Data 2 is ignored. Data 3 is 0x00 for a record that answers On and 0x01 for one that answers Off. A controller that locks with On and unlocks with Off has two records, one with Data 1 0xFF and Data 3 0x00 and one with Data 1 0x00 and Data 3 0x01.",
     "The Developer Notes give no operating flags, extended settings, or command that reads the lock's state."
   ],
   "sources": [

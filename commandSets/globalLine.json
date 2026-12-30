@@ -802,6 +802,7 @@
             },
             "unit": "percent",
             "scale": 0.392157,
+            "default": "0xFF",
             "verification": {
               "status": "conflicting",
               "note": "The Global Line Developer Notes list Data 1 to 3 of a responder ALL-Link record as not used (ALL-Link database record format, PDF page 77); the KeypadLinc Line Developer Notes (PDF page 19), the LED Bulb Developer Notes (PDF page 47) and the 2472D Developer Notes (PDF page 12) give Data 1 as the on-level, and the Insteon Developer's Guide (2009) gives Data 1 as link-specific data, for example the on-level, and Data 2 as link-specific data, for example the ramp rate (ALL-Link database record format, Chapter 7, printed page 103). The catalog uses the on-level."
@@ -813,6 +814,7 @@
             "label": "Ramp rate",
             "description": "How fast the group goes to its on-level.",
             "table": "rampRate",
+            "default": "0x1C",
             "verification": {
               "status": "conflicting",
               "note": "The Global Line Developer Notes list Data 1 to 3 of a responder ALL-Link record as not used (ALL-Link database record format, PDF page 77); the KeypadLinc Line Developer Notes (PDF page 19), the LED Bulb Developer Notes (PDF page 47) and the 2472D Developer Notes (PDF page 12) give Data 2 as the ramp rate, and the Insteon Developer's Guide (2009) gives Data 1 as link-specific data, for example the on-level, and Data 2 as link-specific data, for example the ramp rate (ALL-Link database record format, Chapter 7, printed page 103). The catalog uses the ramp rate."
@@ -853,6 +855,7 @@
           "command": "lightOff"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -861,6 +864,7 @@
             "label": "On or off",
             "description": "0x00 turns the load off when the controller's On arrives, 0xFF on.",
             "table": "onOff",
+            "default": "0xFF",
             "verification": {
               "status": "conflicting",
               "note": "The Global Line Developer Notes list Data 1 to 3 of a responder ALL-Link record as not used (ALL-Link database record format, PDF page 77); the On/Off Outlet Developer Notes give Data 1 as the on-level (ALL-Link database record format, PDF page 66). The catalog uses the on-level."
