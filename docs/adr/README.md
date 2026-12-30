@@ -9,3 +9,4 @@ Decisions that span the library and server are in [swift-insteon](https://github
 - [Only the maker's documents, the bench and firmware back a value](0003-sources-that-count.md)
 - [The catalog tooling is Swift](0004-swift-tooling.md)
 - [Agent rules live in the repository and are checked](0005-agent-rules-live-in-the-repository.md)
+- [Every commit is made as the repository's first author](0006-one-commit-identity.md)
