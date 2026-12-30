@@ -6,12 +6,11 @@ A session that doesn't have a rule can cite a third-party page or skip the follo
 
 ## Decision
 
-`AGENTS.md` holds the instructions, `CLAUDE.md` only imports it, and the `catalog-change` skill lives in `.agents/skills`. `catalog instructions`, `catalog check`, `catalog workflows` and the Why job refuse what a machine can judge.
+`AGENTS.md` holds the instructions, `CLAUDE.md` only imports it, and the `catalog-change` skill lives in `.agents/skills`. `catalog instructions`, `catalog check`, `catalog workflows`, `catalog docs` and the Why job refuse what a machine can judge. A doc says what the repository is now: the docs are a fixed list and none holds a date, so a report or status note goes in a pull request or an issue.
 
 ## Consequences
 
 - No CI workflow runs an agent.
-- Not built: a check that each registered document names its publisher ([#137](https://github.com/brandtdaniels/insteon-device-catalog/issues/137)) and one that refuses dated reports ([#140](https://github.com/brandtdaniels/insteon-device-catalog/issues/140)).
 
 ## Sources
 

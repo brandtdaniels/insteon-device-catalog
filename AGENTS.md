@@ -69,6 +69,7 @@ A push to main publishes the catalog. swift-insteon bundles a copy and reads one
   commit, each image to a digest and each job a time limit. CI also lints the workflows with
   actionlint.
 - A change to `AGENTS.md`, `CLAUDE.md` or a skill passes `swift run catalog instructions`.
+- A change that adds or edits a doc passes `swift run catalog docs`.
 - No em dash or en dash anywhere, in data, docs, commits or pull request text.
 - `scripts/check-commits.sh origin/main` passes. It refuses a commit that an AI tool authored or is
   credited in, and CI runs it. In a clone that hasn't had it, run `scripts/check-commits.sh --setup`
