@@ -1,0 +1,55 @@
+import CatalogBuild
+import Testing
+
+/// A doc says what the repository is now, so a dated report or a status note has no file here.
+struct DocFilesTests {
+  static func problems(in repository: TemporaryRepository) -> [String] {
+    RepositoryRoot(url: repository.url).documentProblems()
+  }
+
+  @Test func passesTheDocsTheRepositoryKeeps() throws {
+    let repository = try TemporaryRepository()
+    for path in [
+      "README.md", "API.md", "CONVENTIONS.md", "AGENTS.md", "CLAUDE.md", ".github/pull_request_template.md",
+      ".agents/skills/sample/SKILL.md", "docs/adr/README.md", "docs/adr/0001-static-files.md"
+    ] {
+      try repository.write(path, "# Kept\n")
+    }
+
+    #expect(Self.problems(in: repository) == [])
+  }
+
+  @Test(arguments: ["REPORT.md", "docs/status.md", "docs/adr/notes.md", "bench/results.txt", "PLAN.markdown"])
+  func failsAnyOtherDoc(path: String) throws {
+    let repository = try TemporaryRepository()
+    try repository.write(path, "# Run\n")
+
+    #expect(Self.problems(in: repository) == [
+      "\(path): remove it; a report, result, plan or status note goes in a pull request or an issue"
+    ])
+  }
+
+  @Test func failsADateInADoc() throws {
+    let repository = try TemporaryRepository()
+    try repository.write("README.md", "# Here\n\nRun on 2030-01-02.\n")
+
+    #expect(Self.problems(in: repository) == [
+      "README.md:3: holds a date; a doc says what the repository is now, not what happened when"
+    ])
+  }
+
+  @Test func passesATimestampInAnExample() throws {
+    let repository = try TemporaryRepository()
+    try repository.write("API.md", "\"built\": \"2030-01-02T03:04:05Z\"\n")
+
+    #expect(Self.problems(in: repository) == [])
+  }
+
+  @Test(arguments: ["SwiftTests/Fixtures/REPORT.md", ".build/checkouts/other/CHANGELOG.md", "site/notes.txt"])
+  func leavesOutFixturesAndBuildOutput(path: String) throws {
+    let repository = try TemporaryRepository()
+    try repository.write(path, "2030-01-02\n")
+
+    #expect(Self.problems(in: repository) == [])
+  }
+}

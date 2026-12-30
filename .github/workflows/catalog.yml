@@ -40,6 +40,8 @@ jobs:
         run: swift run catalog workflows
       - name: Check that the instructions for agents live in AGENTS.md and .agents/skills
         run: swift run catalog instructions
+      - name: Check that the docs hold no dated report or status note
+        run: swift run catalog docs
       # The workflows' syntax, expressions and the shell in their run steps, which the check above
       # doesn't read. The image by digest, as for the job's container.
       - name: Lint the workflows
