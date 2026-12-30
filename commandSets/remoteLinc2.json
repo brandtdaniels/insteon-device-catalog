@@ -308,6 +308,27 @@
           }
         ]
       }
+    },
+    {
+      "name": "triggerGroup",
+      "description": "Sends group D1's command to the group as if its button were pressed. The device doesn't parse the command it sends. The RemoteLinc 2 Developer Notes also give D2, D3 and D6 for a local load, which the remote doesn't have; they're sent as 0x00.",
+      "effect": "actuation",
+      "idempotent": false,
+      "command1": "0x30",
+      "command2": "0x00",
+      "perButton": true,
+      "parameters": [
+        {
+          "name": "groupCommand1",
+          "description": "The cmd1 to send to the group.",
+          "byte": 4
+        },
+        {
+          "name": "groupCommand2",
+          "description": "The cmd2 to send to the group.",
+          "byte": 5
+        }
+      ]
     }
   ],
   "notes": [
