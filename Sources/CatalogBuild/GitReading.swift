@@ -38,6 +38,12 @@ public struct ProcessGit: GitReading {
     return String(decoding: output, as: UTF8.self).split(separator: "\0").map(String.init)
   }
 
+  /// The paths git tracks, relative to the repository root.
+  public func trackedPaths() throws(GitError) -> [String] {
+    let output = try run(["ls-files", "-z"])
+    return String(decoding: output, as: UTF8.self).split(separator: "\0").map(String.init)
+  }
+
   private func run(_ arguments: [String]) throws(GitError) -> Data {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/env")

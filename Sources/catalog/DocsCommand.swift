@@ -13,7 +13,7 @@ struct DocsCommand: ParsableCommand {
   var root: String = "."
 
   func run() throws {
-    let problems = RepositoryRoot(url: URL(fileURLWithPath: root, isDirectory: true)).documentProblems()
+    let problems = try RepositoryRoot(url: URL(fileURLWithPath: root, isDirectory: true)).documentProblems()
 
     for problem in problems {
       FileHandle.standardError.write(Data((problem + "\n").utf8))
