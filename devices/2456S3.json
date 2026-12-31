@@ -31,6 +31,23 @@
           "0xD6"
         ]
       }
+    },
+    {
+      "engine": "i2",
+      "category": "0x02",
+      "subcategory": "0x09",
+      "firmware": {
+        "only": [
+          "0x38"
+        ]
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x38: Get Insteon Engine Version (cmd1 0x0D) was acknowledged with cmd2 0x01, i2.",
+        "firmware": [
+          "0x38"
+        ]
+      }
     }
   ],
   "commandSets": [
