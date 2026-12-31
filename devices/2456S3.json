@@ -278,7 +278,7 @@
       "category": "0x02",
       "subcategory": "0x09",
       "firmware": "0x38",
-      "observedWith": "A Hub 2 and the insteon command. Writable flags and values were written, read back and restored, and the rest only read; no physical effect was observed.",
+      "observedWith": "A Hub 2 and the insteon command, on three devices that gave the same results. Writable flags and values were written, read back and restored, the load commands were checked by reading the status back, and the rest were only read. The load itself wasn't watched.",
       "supported": [
         "read/engineVersion",
         "read/idRequest",
