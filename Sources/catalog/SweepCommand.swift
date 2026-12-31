@@ -13,8 +13,9 @@ struct SweepCommand: ParsableCommand {
     discussion: """
       Run it only on a test device. It reads the settings first and writes back the ones it
       changed once every value is sent. A run that stops early keeps them in a .before file beside
-      the results and writes them back when it finishes. A setting that can't be read stays as
-      the sweep left it. The results hold no address. It records after each value and
+      the results and writes them back when it finishes. Only writable settings that `settings`
+      reads are restored: a flag command whose flag it doesn't read, such as X10 on or off on some
+      devices, stays as the last value sent. The results hold no address. It records after each value and
       continues where an earlier run stopped.
       """
   )
@@ -82,7 +83,7 @@ struct SweepCommand: ParsableCommand {
 
     // A run that stops early leaves what it changed, so the settings from before the first run are
     // kept until they're back.
-    let kept = file.deletingPathExtension().appendingPathExtension("before")
+    let kept = file.deletingPathExtension().appendingPathExtension("\(fingerprint(address)).before")
     let before: String
 
     if let data = try? Data(contentsOf: kept) {
@@ -105,19 +106,17 @@ struct SweepCommand: ParsableCommand {
       }
 
       var reply = try send(arguments, echo: false)
+      var result = SweepRules.result(status: reply.status, output: reply.output)
 
-      // A modem still busy with a device's broadcasts doesn't take the next message.
-      for _ in 1...3 where SweepRules.result(status: reply.status, output: reply.output) == nil {
+      // A modem still busy with a device's broadcasts doesn't take the next message, and one lost
+      // message isn't the device's silence.
+      for _ in 1...3 where result == nil || result == "silent" {
         Thread.sleep(forTimeInterval: 5)
         reply = try send(arguments, echo: false)
+        result = SweepRules.result(status: reply.status, output: reply.output)
       }
 
-      // One lost message isn't the device's silence.
-      if SweepRules.result(status: reply.status, output: reply.output) == "silent" {
-        reply = try send(arguments, echo: false)
-      }
-
-      guard let result = SweepRules.result(status: reply.status, output: reply.output) else {
+      guard let result else {
         throw ValidationError("Stopped at \(item.name): insteon gave no result for it.\n\(reply.output)")
       }
 
@@ -134,11 +133,18 @@ struct SweepCommand: ParsableCommand {
   private func settings() throws -> String {
     let reply = try send(["device", address, "settings", "--advanced", "--json"], echo: false)
 
-    guard reply.status == 0, SweepRules.changedSettings(before: reply.output, after: reply.output) != nil else {
+    guard reply.status == 0, let list = SweepRules.settingsList(reply.output) else {
       throw ValidationError("The device's settings can't be read, so a sweep couldn't put them back:\n\(reply.output)")
     }
 
-    return reply.output
+    return list
+  }
+
+  /// A short name for a device's kept settings that isn't its address.
+  private func fingerprint(_ address: String) -> String {
+    let hash = address.uppercased().utf8.reduce(UInt64(0xcbf2_9ce4_8422_2325)) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
+
+    return String(hash, radix: 16)
   }
 
   /// Writes back each setting the sweep changed. A setting the device can't be asked for stays as

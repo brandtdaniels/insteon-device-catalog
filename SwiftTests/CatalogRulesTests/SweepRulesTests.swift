@@ -100,4 +100,12 @@ struct SweepRulesTests {
     #expect(changed.map(\.value) == ["on"])
     #expect(SweepRules.changedSettings(before: "no answer", after: list("off", "2")) == nil)
   }
+
+  @Test func aSettingNoLongerReadIsStillToPutBackAndAButtonMaskIsWrittenAsSetTakesIt() throws {
+    let before = #"[{"name": "mask", "value": "buttons 1, 3", "isWritable": true}]"#
+    let after = #"[{"name": "mask", "isWritable": true}]"#
+
+    #expect(try #require(SweepRules.changedSettings(before: before, after: after)).map(\.value) == ["1,3"])
+    #expect(SweepRules.settingsList("Reading the settings of 11.22.33...\n\(before)") == before)
+  }
 }
