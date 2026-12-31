@@ -655,7 +655,7 @@
       ],
       "properties": {
         "status": {
-          "description": "documented: an Insteon document gives the value, as when the field is omitted, and the note says more. inferred: no document states it; it's read from an example, a similar product or the product's behavior, as the note explains. conflicting: Insteon's documents disagree; the note says what each gives, and the value is the one the catalog uses. observed: the value has been seen on a device, running the firmware versions listed; the note says what was seen.",
+          "description": "documented: an Insteon document gives the value, as when the field is omitted, and the note says more. inferred: no document states it; it's read from an example, a similar product or the product's behavior, as the note explains. conflicting: Insteon's documents disagree, or a device didn't do what the value says; the note says what each gives, and the value is the one the catalog uses. observed: the value has been seen on a device, running the firmware versions listed; the note says what was seen.",
           "enum": [
             "documented",
             "inferred",

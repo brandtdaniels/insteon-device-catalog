@@ -400,6 +400,7 @@
           "command": "lightOff"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -408,6 +409,7 @@
             "label": "On or off",
             "description": "0x00 sets the relay off when the controller's On arrives, 0xFF on. A controller's Off sets the opposite state. This holds with the momentary flags off.",
             "table": "onOff",
+            "default": "0xFF",
             "verification": {
               "status": "observed",
               "firmware": [

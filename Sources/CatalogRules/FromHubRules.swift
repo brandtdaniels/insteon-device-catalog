@@ -110,11 +110,11 @@ enum FromHubRules {
         problems += namedCommandProblems(key: key, command: command, used: used, commandSets: commandSets)
       } else if let flag = message.text("flag") {
         let lacking = used.contains { id in
-          !(commandSets[id]?.list("operatingFlags") ?? []).contains { $0.text("name") == flag && $0.has("on") && $0.has("off") }
+          !(commandSets[id]?.list("operatingFlags") ?? []).contains { $0.text("name") == flag && $0.has("on") && $0.has("off") && !$0.has("effect") }
         }
 
         if used.isEmpty || lacking {
-          problems.append("fromHub keepAwake \(key) names the flag \(pythonRepr(flag)), which not every command set the profile uses sets both ways")
+          problems.append("fromHub keepAwake \(key) names the flag \(pythonRepr(flag)), which not every command set the profile uses sets both ways as configuration")
         }
       } else if message.text("command1") == "0x20" {
         problems += rawMessageProblems(key: key, message: message, used: used, commandSets: commandSets)

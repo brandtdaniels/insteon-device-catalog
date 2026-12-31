@@ -26,7 +26,7 @@ enum PageTables {
     ("observed", "Seen on a real device, with the firmware it was running recorded."),
     ("documented", "An Insteon document gives it and none of the catalog's sources disagree."),
     ("inferred", "No document states it, so it is read from an example, a similar product or how the product behaves."),
-    ("conflicting", "Insteon's documents disagree, and the note says which value the catalog uses.")
+    ("conflicting", "Insteon's documents disagree, or a device didn't do what the value says, and the note says which value the catalog uses.")
   ])
 
   /// The category names the Insteon Developer's Guide gives.

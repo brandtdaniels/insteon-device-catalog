@@ -32,6 +32,18 @@
     }
   ],
   "role": "responder",
+  "groups": [
+    {
+      "number": "0x01",
+      "name": "Lock",
+      "role": "responder",
+      "type": "lock",
+      "verification": {
+        "status": "inferred",
+        "note": "Read from the product having one lock, which a controller linked to it by hand locks and unlocks, as the MorningLinc Developer Notes give; they name no group number."
+      }
+    }
+  ],
   "capabilities": [],
   "lifecycle": {
     "installation": {

@@ -152,7 +152,7 @@ and a `note`:
 | --- | --- | --- |
 | `documented` | An Insteon document gives the value, as when `verification` is omitted. | What more there is to know about the source. |
 | `inferred` | No document states it. | What it's read from: an example, a similar product, or how the product behaves. |
-| `conflicting` | Insteon's documents disagree. | What each document gives, and which value the catalog uses. |
+| `conflicting` | Insteon's documents disagree, or a device didn't do what the value says. | What each gives, and which value the catalog uses. |
 | `observed` | Seen on a device. | What was seen. List the firmware versions the device was running in `firmware`. |
 
 ```json
