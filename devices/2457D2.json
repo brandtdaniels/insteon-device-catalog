@@ -368,7 +368,16 @@
         "value/signalToNoiseLastFailure",
         "command/lightOn",
         "command/lightOff",
-        "command/readStatus"
+        "command/readStatus",
+        "command/lightOnFast",
+        "command/lightOffFast",
+        "command/brightenOneStep",
+        "command/dimOneStep",
+        "command/startManualChange",
+        "command/stopManualChange",
+        "command/instantChange",
+        "command/onAtRampRate",
+        "command/offAtRampRate"
       ],
       "notSupported": [
         {
