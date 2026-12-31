@@ -341,6 +341,61 @@
       ]
     }
   },
+  "commandSupport": [
+    {
+      "category": "0x01",
+      "subcategory": "0x0E",
+      "firmware": "0x41",
+      "observedWith": "A Hub 2 and the insteon command. Settings were written, read back and restored; their physical effect wasn't observed.",
+      "supported": [
+        "read/engineVersion",
+        "read/idRequest",
+        "read/ping",
+        "read/allLinkDatabase",
+        "flag/ledOnTransmit",
+        "flag/resumeDim",
+        "flag/ledOff",
+        "flag/loadSense",
+        "flag/cleanupReport",
+        "reading/databaseDelta",
+        "reading/crcErrorCount",
+        "value/x10HouseCode",
+        "value/x10UnitCode",
+        "value/rampRate",
+        "value/onLevel",
+        "value/signalToNoiseThreshold",
+        "value/signalToNoiseCount",
+        "value/signalToNoiseLastFailure",
+        "command/lightOn",
+        "command/lightOff",
+        "command/readStatus"
+      ],
+      "notSupported": [
+        {
+          "item": "read/productData",
+          "reason": "Product Data Request (0x03 0x00) was acknowledged and no data message followed."
+        },
+        {
+          "item": "flagCommand/cleanupReportOn",
+          "reason": "Acknowledged, and the flags read the same afterwards."
+        }
+      ],
+      "notTested": [
+        {
+          "item": "flag/programmingLock",
+          "reason": "Read, and off was written over off. Turning it on was not tested."
+        },
+        {
+          "item": "value/ledDimming",
+          "reason": "Only read. The write was refused by the software and not sent."
+        },
+        {
+          "item": "flagCommand/cleanupReportOff",
+          "reason": "The flag was already clear, so no effect could be told apart."
+        }
+      ]
+    }
+  ],
   "notes": [
     "Linking and unlinking modes time out after 4 minutes.",
     "Setting the on-level to 0 turns on resume dim.",

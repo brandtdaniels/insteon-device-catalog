@@ -273,6 +273,52 @@
       ]
     }
   },
+  "commandSupport": [
+    {
+      "category": "0x02",
+      "subcategory": "0x09",
+      "firmware": "0x38",
+      "observedWith": "A Hub 2 and the insteon command. Settings were written, read back and restored; their physical effect wasn't observed.",
+      "supported": [
+        "read/engineVersion",
+        "read/idRequest",
+        "read/ping",
+        "read/allLinkDatabase",
+        "flag/ledOnTransmit",
+        "flag/ledOff",
+        "flag/loadSense",
+        "flag/cleanupReport",
+        "reading/databaseDelta",
+        "value/x10HouseCode",
+        "value/x10UnitCode",
+        "value/signalToNoiseCount",
+        "value/signalToNoiseLastFailure",
+        "command/lightOn",
+        "command/lightOff",
+        "command/readStatus"
+      ],
+      "notSupported": [
+        {
+          "item": "read/productData",
+          "reason": "Product Data Request (0x03 0x00) was acknowledged and no data message followed."
+        },
+        {
+          "item": "flagCommand/cleanupReportOn",
+          "reason": "Acknowledged, and the flags read the same afterwards."
+        }
+      ],
+      "notTested": [
+        {
+          "item": "flag/programmingLock",
+          "reason": "Read, and off was written over off. Turning it on was not tested."
+        },
+        {
+          "item": "flagCommand/cleanupReportOff",
+          "reason": "The flag was already clear, so no effect could be told apart."
+        }
+      ]
+    }
+  ],
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "On/Off Module 2456S3 Owner's Manual",
