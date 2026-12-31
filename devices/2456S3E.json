@@ -30,13 +30,15 @@
       "subcategory": "0x06",
       "firmware": {
         "only": [
+          "0x39",
           "0x40"
         ]
       },
       "verification": {
         "status": "observed",
-        "note": "Seen on a device running firmware 0x40: Get Insteon Engine Version (cmd1 0x0D) was acknowledged with cmd2 0x01, i2. A Hub linked as controller of its group 0, read its ALL-Link database both unlinked and linked, and removed the link from both sides.",
+        "note": "Seen on devices running firmware 0x39 and 0x40: Get Insteon Engine Version (cmd1 0x0D) was acknowledged with cmd2 0x01, i2. On firmware 0x40 a Hub linked as controller of its group 0, read its ALL-Link database both unlinked and linked, and removed the link from both sides.",
         "firmware": [
+          "0x39",
           "0x40"
         ]
       }
