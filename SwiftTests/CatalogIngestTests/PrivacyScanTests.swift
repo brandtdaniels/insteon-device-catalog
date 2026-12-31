@@ -17,6 +17,16 @@ struct PrivacyScanTests {
     #expect(!shapes(text).contains(.address), "\(text)")
   }
 
+  @Test(arguments: ["2F:9A:C1", "2f-9a-c1", "a 2F-9A-C1.", "address:2F-9A-C1", "12:34:5A", "Device-2F-9A-C1", "added:2F:9A:C1", "2F-9A-C1-cable", "2F:9A:C1:added"])
+  func anAddressJoinedByColonsOrHyphensIsFound(text: String) {
+    #expect(shapes(text) == [.address], "\(text)")
+  }
+
+  @Test(arguments: ["12:30:00", "2026-03-08", "2F:9A-C1", "2F:9A", "x2F:9A:C1", "2F:9A:C1x", "a4:5e:60:11:22"])
+  func pairsThatAreNotThreeAlikeWithALetterAreNotAnAddress(text: String) {
+    #expect(!shapes(text).contains(.address), "\(text)")
+  }
+
   @Test(arguments: ["2F9AC1", "2f9ac1", "a1b2c3", "FACADE", "ABCDEF", "001122", "(2F9AC1)", "2F9AC1,", "id=2F9AC1"])
   func aBareAddressHasADigitOrIsAllUpperCase(text: String) {
     #expect(shapes(text) == [.address], "\(text)")
