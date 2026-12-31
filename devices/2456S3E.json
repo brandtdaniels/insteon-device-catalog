@@ -265,6 +265,9 @@
       ]
     }
   },
+  "notes": [
+    "Seen on a device running firmware 0x40: it reported 0x02/0x06 and no product key, and answered Get Insteon Engine Version with 0x01 (i2)."
+  ],
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "Outdoor On/Off Module 2456S3E Owner's Manual",

@@ -1,3 +1,4 @@
 site/
 .build/
 .swiftpm/
+testing/sweeps/**/*.before

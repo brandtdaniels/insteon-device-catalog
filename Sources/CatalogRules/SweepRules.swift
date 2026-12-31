@@ -13,7 +13,6 @@ public enum SweepRules {
     "2456S3 0x02 0x09 0x38",
     "2457D2 0x01 0x0E 0x41",
     "2457D2 0x01 0x0E 0x3B",
-    "2634-222 0x02 0x38 0x42",
     "2635-222 0x02 0x37 0x46",
   ]
 
@@ -141,6 +140,31 @@ public enum SweepRules {
     }
 
     return problems
+  }
+
+  /// The writable settings that `after` holds differently from `before`, each with the value to
+  /// write back, from what `insteon device ADDRESS settings --advanced --json` printed.
+  public static func changedSettings(before: String, after: String) -> [(name: String, button: Int?, value: String)]? {
+    guard let before = writableSettings(before), let after = writableSettings(after) else { return nil }
+
+    return before.filter { setting in
+      after.contains { $0.name == setting.name && $0.button == setting.button && $0.value != setting.value }
+    }
+  }
+
+  private static func writableSettings(_ output: String) -> [(name: String, button: Int?, value: String)]? {
+    // Notes come on the same stream, so the list starts at the first line that opens one.
+    let lines = output.split(separator: "\n", omittingEmptySubsequences: false)
+
+    guard let first = lines.firstIndex(where: { $0.hasPrefix("[") }), let last = lines.lastIndex(where: { $0.hasSuffix("]") }),
+      first <= last, let list = try? JSONParser.parse([UInt8](lines[first...last].joined(separator: "\n").utf8))
+    else { return nil }
+
+    return list.elements.compactMap { line in
+      guard line["isWritable"] == .bool(true), let name = line.text("name"), let value = line.text("value") else { return nil }
+
+      return (name, line.number("button"), value)
+    }
   }
 
   /// Whether text is a result a sweep records. It can't hold an address or anything else.
