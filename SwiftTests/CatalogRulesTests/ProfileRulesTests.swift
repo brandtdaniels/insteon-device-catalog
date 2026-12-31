@@ -11,6 +11,34 @@ struct ProfileRulesTests {
     #expect(ProfileRules.problems(in: profile, fileStem: "2441ZTH") == [])
   }
 
+  @Test func aBatteryProfileThatDoesNotSayHowItTakesEnterUnlinkingModeIsReported() throws {
+    let profile = try Fixtures.profile("2852")
+
+    #expect(ProfileRules.problems(in: profile, fileStem: "2852") == [])
+    #expect(ProfileRules.problems(in: profile.removing(["enterUnlinkingMode"]), fileStem: "2852") == [
+      "a battery-powered product must say how it takes Enter Unlinking Mode, in enterUnlinkingMode"
+    ])
+  }
+
+  @Test func aGroupThatDoesNotSayWhetherItChoosesPerButtonSettingsIsReported() throws {
+    let profile = try Fixtures.profile("2663-222")
+    let commandSets = ["dualOnOffOutlet": try Fixtures.commandSet("dualOnOffOutlet")]
+
+    #expect(ProfileRules.commandSetProblems(for: profile, commandSets: commandSets) == [])
+    #expect(ProfileRules.commandSetProblems(
+      for: profile.removing(["groups", .index(1), "perButtonSettings"]), commandSets: commandSets
+    ) == ["2663-222.json: group 0x02 must say in perButtonSettings whether D1 of an extended Get or Set can name it"])
+  }
+
+  @Test func aGroupThatChoosesPerButtonSettingsWithoutACommandSetThatHasThemIsReported() throws {
+    let profile = try Fixtures.profile("2663-222").setting(["groups", .index(0), "perButtonSettings"], "true")
+    let commandSets = ["dualOnOffOutlet": try Fixtures.commandSet("dualOnOffOutlet")]
+
+    #expect(ProfileRules.commandSetProblems(for: profile, commandSets: commandSets) == [
+      "2663-222.json: group 0x01 has perButtonSettings, which is only for groups 0x02 to 0xFE of a product whose command set reads settings per button"
+    ])
+  }
+
   @Test func aCapabilityKindUsedTwiceIsReported() throws {
     let profile = try Fixtures.profile("2441ZTH")
     let first = try #require(profile["capabilities"]?.elements.first)

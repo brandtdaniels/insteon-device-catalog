@@ -3,7 +3,8 @@ import CatalogJSON
 /// The rules a device profile has to satisfy beyond its schema, alone and against the command sets.
 public enum ProfileRules {
   /// The problems in a profile that passed its schema: a file name that isn't the model, a
-  /// capability kind used twice, engine entries for identities the product lacks or that overlap,
+  /// capability kind used twice, a battery-powered product without an Enter Unlinking Mode form,
+  /// engine entries for identities the product lacks or that overlap,
   /// a modem's record data, the fromHub flow, and command set entries for identities the product
   /// lacks or that overlap, in that order.
   ///
@@ -21,6 +22,10 @@ public enum ProfileRules {
 
     if Set(kinds).count != kinds.count {
       problems.append("a capability kind appears more than once")
+    }
+
+    if profile.isSet("batteryPowered"), !profile.has("enterUnlinkingMode") {
+      problems.append("a battery-powered product must say how it takes Enter Unlinking Mode, in enterUnlinkingMode")
     }
 
     problems += scopedEntryProblems(profile, field: "engines", label: "engine")
@@ -157,8 +162,18 @@ public enum ProfileRules {
     let kinds = Set(profile.list("capabilities").compactMap { $0.text("kind") })
     let used = entries.codePointSorted()
 
+    let readsPerButton = entries.contains { commandSets[$0]?["extendedSettings"]?.isSet("perButton") == true }
+
     for group in profile.list("groups") {
       let label = "group \(group["number"]?.messageText ?? "")"
+      // D1 0x01 also means the whole device, so group 0x01 is always read; 0x00 and 0xFF are no button.
+      let canBeChosen = readsPerButton && (0x02...0xFE).contains(hexValue(group.text("number") ?? ""))
+
+      if canBeChosen, !group.has("perButtonSettings") {
+        problems.append("\(label) must say in perButtonSettings whether D1 of an extended Get or Set can name it")
+      } else if !canBeChosen, group.has("perButtonSettings") {
+        problems.append("\(label) has perButtonSettings, which is only for groups 0x02 to 0xFE of a product whose command set reads settings per button")
+      }
       let role = group.text("role") ?? ""
 
       if let type = group.text("type") {

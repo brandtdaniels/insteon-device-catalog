@@ -42,19 +42,22 @@
       "number": "0x02",
       "name": "Button 2",
       "role": "both",
-      "type": "button"
+      "type": "button",
+      "perButtonSettings": true
     },
     {
       "number": "0x03",
       "name": "Button 3",
       "role": "both",
-      "type": "button"
+      "type": "button",
+      "perButtonSettings": true
     },
     {
       "number": "0x04",
       "name": "Button 4",
       "role": "both",
-      "type": "button"
+      "type": "button",
+      "perButtonSettings": true
     }
   ],
   "capabilities": [

@@ -70,31 +70,36 @@
       "number": "0x03",
       "name": "Button A",
       "role": "both",
-      "type": "button"
+      "type": "button",
+      "perButtonSettings": true
     },
     {
       "number": "0x04",
       "name": "Button B",
       "role": "both",
-      "type": "button"
+      "type": "button",
+      "perButtonSettings": true
     },
     {
       "number": "0x05",
       "name": "Button C",
       "role": "both",
-      "type": "button"
+      "type": "button",
+      "perButtonSettings": true
     },
     {
       "number": "0x06",
       "name": "Button D",
       "role": "both",
-      "type": "button"
+      "type": "button",
+      "perButtonSettings": true
     },
     {
       "number": "0x09",
       "name": "Detached load",
       "role": "responder",
       "type": "light",
+      "perButtonSettings": true,
       "activeWhen": {
         "flag": "detachedLoad",
         "set": true

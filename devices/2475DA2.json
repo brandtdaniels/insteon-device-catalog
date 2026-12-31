@@ -37,17 +37,20 @@
     {
       "number": "0x02",
       "name": "Input 1 Open",
-      "role": "controller"
+      "role": "controller",
+      "perButtonSettings": true
     },
     {
       "number": "0x03",
       "name": "Input 2 Closed",
-      "role": "controller"
+      "role": "controller",
+      "perButtonSettings": true
     },
     {
       "number": "0x04",
       "name": "Input 2 Open",
-      "role": "controller"
+      "role": "controller",
+      "perButtonSettings": true
     }
   ],
   "capabilities": [

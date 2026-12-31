@@ -38,7 +38,8 @@
       "number": "0x02",
       "name": "Outlet 2",
       "role": "both",
-      "type": "bottomOutlet"
+      "type": "bottomOutlet",
+      "perButtonSettings": true
     }
   ],
   "capabilities": [

@@ -48,7 +48,8 @@
       "number": "0x02",
       "name": "Fan",
       "role": "responder",
-      "type": "fan"
+      "type": "fan",
+      "perButtonSettings": true
     }
   ],
   "capabilities": [

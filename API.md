@@ -97,6 +97,25 @@ The device itself is the surest source: it reports its engine in reply to a get 
 command (cmd1 `0x0D`). The catalog's entries are for deciding before asking, or for a device
 that doesn't answer.
 
+## Enter Unlinking Mode and per-button settings
+
+A profile's `enterUnlinkingMode` says how the product is sent Enter Unlinking Mode (cmd1 `0x0A`)
+when its engine is i2CS: `i2cs` is `standard` or `extended`, an extended message with a checksum
+in D14. A device on another engine takes a standard message, as does a product whose profile
+doesn't say. Every battery-powered profile says it.
+
+Where a command set's `extendedSettings` are `perButton`, D1 chooses the button or group. Group
+`0x01` is always read. A profile group with `perButtonSettings` set has its own values too, and
+every group from `0x02` to `0xFE` of such a product says `true` or `false`.
+
+```json
+"enterUnlinkingMode": { "i2cs": "extended" },
+"groups": [
+  { "number": "0x01", "name": "Button A", "role": "both" },
+  { "number": "0x02", "name": "Button B", "role": "both", "perButtonSettings": true }
+]
+```
+
 ## A product's lifecycle
 
 A profile's `lifecycle` says how to install the product, link it, wake it, reset it and take it
@@ -257,7 +276,8 @@ versions use it. A command set is organized by Insteon's own message types:
 - **Extended settings**: the `values` in the reply to an extended Get (cmd1 `0x2E`, D2 `0x00`),
   which arrives with `0x01` in D2, each at a `byte` from D3 to D14, and the `writes` that set
   them: an extended Set with the write's `selector` in D2 and its `bytes` from D3. When
-  `perButton` is true, D1 chooses the button or group; otherwise D1 is `0x01`.
+  `perButton` is true, D1 chooses the button or group, one of the profile's groups with
+  `perButtonSettings` or `0x01`; otherwise D1 is `0x01`.
 - **Standard commands**: other standard direct commands, each a `command1` with a fixed
   `command2`, a `parameter` the caller puts in cmd2, or neither for `0x00`. A `reply` is the
   value the acknowledgment carries in cmd2, and `followUp` the value one more direct message
