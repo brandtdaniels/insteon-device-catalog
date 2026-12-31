@@ -522,7 +522,7 @@
       },
       "verification": {
         "status": "conflicting",
-        "note": "The SwitchLinc 2-Wire Dimmer Developer Notes give the level as 16 times bits 4 through 7 plus 0x0F and the ramp rate as 2 times bits 0 through 3 plus 1, as used here; the Insteon Developer's Guide (2009) prints bits 4 through 7 as the on-level plus 0x0F and bits 0 through 3 as 2 times the ramp rate plus 1."
+        "note": "The SwitchLinc 2-Wire Dimmer Developer Notes give the level as 16 times bits 4 through 7 plus 0x0F and the ramp rate as 2 times bits 0 through 3 plus 1, as used here; the Insteon Developer's Guide (2009) prints bits 4 through 7 as the on-level plus 0x0F and bits 0 through 3 as 2 times the ramp rate plus 1. Seen on a device running firmware 0x41: cmd2 0x8F left the load at level 0x8F, as the reading used here gives."
       }
     },
     {
@@ -539,6 +539,17 @@
       "verification": {
         "status": "observed",
         "note": "Seen on a device running firmware 0x41: the command turned the load off. The Insteon Developer's Guide (2009) reserves standard commands 0x2F through 0x3F."
+      }
+    },
+    {
+      "name": "beep",
+      "description": "Beeps once, as pressing the SET button does. The device ignores cmd2.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x30",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x41: the command beeped audibly. The Insteon Developer's Guide (2009) reserves standard commands 0x2F through 0x3F."
       }
     }
   ],
