@@ -195,6 +195,9 @@
       "links"
     ]
   },
+  "notes": [
+    "Seen on a device running firmware 0x30: it reported 0x07/0x09 and engine i2, and linking it from the modem with Enter Linking Mode did not complete."
+  ],
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "SynchroLinc Developer Notes",

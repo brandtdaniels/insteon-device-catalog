@@ -284,6 +284,118 @@
       ]
     }
   },
+  "commandSupport": [
+    {
+      "category": "0x02",
+      "subcategory": "0x06",
+      "firmware": "0x39",
+      "observedWith": "A Hub 2 and the insteon command, on one device, with a sweep of the command space. Writable flags and values were written, read back and restored, the load commands were checked by reading the status back, and the rest were only read. The load itself wasn't watched.",
+      "supported": [
+        "read/engineVersion",
+        "read/idRequest",
+        "read/ping",
+        "read/allLinkDatabase",
+        "flag/ledOnTransmit",
+        "flag/ledOff",
+        "flag/loadSense",
+        "reading/databaseDelta",
+        "value/x10HouseCode",
+        "value/x10UnitCode",
+        "value/signalToNoiseCount",
+        "value/signalToNoiseLastFailure",
+        "command/lightOn",
+        "command/lightOff",
+        "command/readStatus",
+        "command/lightOffFast",
+        "command/instantChange",
+        "command/onAtRampRate",
+        "command/offAtRampRate"
+      ],
+      "notSupported": [
+        {
+          "item": "flagCommand/cleanupReportOn",
+          "reason": "Acknowledged, and the flags read the same afterwards."
+        }
+      ],
+      "notTested": [
+        {
+          "item": "read/productData",
+          "reason": "No product key was reported; whether a data message followed wasn't recorded."
+        },
+        {
+          "item": "flag/programmingLock",
+          "reason": "Read, and off was written over off. Turning it on was not tested."
+        },
+        {
+          "item": "flag/cleanupReport",
+          "reason": "Not written, and no read of it was recorded."
+        },
+        {
+          "item": "command/lightOnFast",
+          "reason": "Sent only when no change could show."
+        },
+        {
+          "item": "flagCommand/cleanupReportOff",
+          "reason": "Acknowledged with no change to the flags, but the flag was never set first, so no effect could be told apart."
+        }
+      ]
+    },
+    {
+      "category": "0x02",
+      "subcategory": "0x06",
+      "firmware": "0x40",
+      "observedWith": "A Hub 2 and the insteon command, on one device, with a sweep of the command space. Writable flags and values were written, read back and restored, the load commands were checked by reading the status back, and the rest were only read. The load itself wasn't watched.",
+      "supported": [
+        "read/engineVersion",
+        "read/idRequest",
+        "read/ping",
+        "read/allLinkDatabase",
+        "flag/ledOnTransmit",
+        "flag/ledOff",
+        "flag/loadSense",
+        "reading/databaseDelta",
+        "value/x10HouseCode",
+        "value/x10UnitCode",
+        "value/signalToNoiseCount",
+        "value/signalToNoiseLastFailure",
+        "command/lightOn",
+        "command/lightOff",
+        "command/readStatus",
+        "command/lightOffFast",
+        "command/instantChange",
+        "command/onAtRampRate",
+        "command/offAtRampRate"
+      ],
+      "notSupported": [
+        {
+          "item": "flagCommand/cleanupReportOn",
+          "reason": "Acknowledged, and the flags read the same afterwards."
+        }
+      ],
+      "notTested": [
+        {
+          "item": "read/productData",
+          "reason": "No product key was reported; whether a data message followed wasn't recorded."
+        },
+        {
+          "item": "flag/programmingLock",
+          "reason": "Read, and off was written over off. Turning it on was not tested."
+        },
+        {
+          "item": "flag/cleanupReport",
+          "reason": "Not written, and no read of it was recorded."
+        },
+        {
+          "item": "command/lightOnFast",
+          "reason": "Sent only when no change could show."
+        },
+        {
+          "item": "flagCommand/cleanupReportOff",
+          "reason": "Acknowledged with no change to the flags, but the flag was never set first, so no effect could be told apart."
+        }
+      ]
+    }
+  ],
   "notes": [
     "Seen on a device running firmware 0x40: it reported 0x02/0x06 and no product key.",
     "Seen on a device running firmware 0x39: it reported 0x02/0x06 and no product key, and answered Get Insteon Engine Version with 0x01 (i2). A modem linked as controller of its group 0 with Enter Linking Mode sent to the device, and unlinked it the same way, and the load obeyed group commands."
