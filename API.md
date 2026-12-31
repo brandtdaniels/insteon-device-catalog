@@ -114,8 +114,8 @@ says them; without the field, the catalog doesn't know them.
 "settingsButtons": { "buttons": ["0x02", "0x03", "0x04"] }
 ```
 
-Some lifecycle steps say to send Enter Unlinking Mode extended to any i2CS device. For a product
-on mains power no source or recorded test says which form it needs.
+Some lifecycle steps say to send Enter Unlinking Mode extended to any i2CS device. No source says
+which form each product on mains power needs.
 
 ## A product's lifecycle
 

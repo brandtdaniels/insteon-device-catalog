@@ -53,15 +53,18 @@
   "role": "both",
   "settingsButtons": {
     "buttons": [
+      "0x02",
       "0x03",
       "0x04",
       "0x05",
       "0x06",
+      "0x07",
+      "0x08",
       "0x09"
     ],
     "verification": {
       "status": "inferred",
-      "note": "Buttons 0x01 to 0x08 are the KeypadLinc Line Developer Notes' buttons. 0x09, for the detached load, is read from the group's number, as no document describes it."
+      "note": "The KeypadLinc Line Developer Notes give buttons 0x01 to 0x08, all of them listed because software can set either the 6 or the 8 button layout. 0x09, for the detached load, is read from the group's number, as no document describes it."
     }
   },
   "groups": [

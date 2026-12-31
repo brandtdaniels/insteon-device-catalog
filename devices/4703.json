@@ -23,7 +23,11 @@
       "0x06",
       "0x07",
       "0x08"
-    ]
+    ],
+    "verification": {
+      "status": "inferred",
+      "note": "No document this profile cites gives the values D1 takes. They're read from the group numbers."
+    }
   },
   "groups": [
     {
