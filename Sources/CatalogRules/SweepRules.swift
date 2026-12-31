@@ -79,11 +79,68 @@ public enum SweepRules {
 
     if status == 0 && output.split(whereSeparator: \.isNewline).contains(where: { $0.hasPrefix("ACK:") }) { return "ack" }
 
-    if output.contains("didn't answer") { return "silent" }
+    // Only the device's silence: a modem or Hub that doesn't answer stops the run.
+    if output.contains(#/Device \S+ didn't answer/#) { return "silent" }
 
     let refusals = ["never sends", "never writes", "doesn't send", "pass --force"]
 
     return refusals.contains { output.contains($0) } ? "refused" : nil
+  }
+
+  /// Whether the identity `insteon device ADDRESS id --json` printed is the one given.
+  public static func identifies(_ output: String, category: String, subcategory: String, firmware: String) -> Bool {
+    guard let start = output.firstIndex(of: "{"), let end = output.lastIndex(of: "}"), start < end,
+      let identity = try? JSONParser.parse([UInt8](output[start...end].utf8))
+    else { return false }
+
+    return [("category", category), ("subcategory", subcategory), ("firmwareVersion", firmware)].allSatisfy { key, value in
+      identity.text(key)?.lowercased() == value.lowercased()
+    }
+  }
+
+  /// Whether a device takes Set Operating Flags only as an extended message, as an i2CS device
+  /// does, by the engine its profile gives the identity and firmware version.
+  public static func takesExtendedFlags(_ profile: JSONValue, category: String, subcategory: String, firmware: String) -> Bool {
+    profile.list("engines").contains { entry in
+      entry.text("engine") == "i2cs" && entry.text("category") == category && entry.text("subcategory") == subcategory
+        && ProfileRules.selectedFirmware(entry["firmware"]).contains(hexValue(firmware))
+    }
+  }
+
+  /// What a space and its skip list lack: an empty kind of value, or a value some command set
+  /// calls destructive, or never sends, that a sweep would send.
+  public static func coverageProblems(space: JSONValue, skip: JSONValue, commandSets: [String: JSONValue]) -> [String] {
+    let items = items(of: space)
+    var problems: [String] = []
+
+    for kind in ["standard", "getFlags", "setFlags", "extended"] where !items.contains(where: { $0.name.hasPrefix("\(kind)/") }) {
+      problems.append("testing/command-space.json: has no \(kind) values")
+    }
+
+    var dangerous: Set<String> = []
+
+    for set in commandSets.values {
+      for (key, kind) in [("standardCommands", "standard"), ("flagCommands", "setFlags")] {
+        for command in set.list(key) where command.text("effect") == "destructive" || command.text("guard") == "never" {
+          let command1 = command.text("command1") ?? ""
+          let command2 = command.text("command2") ?? "0x00"
+
+          if kind == "setFlags" {
+            dangerous.insert("setFlags/\(command2)")
+          } else if command2 == "0x00" {
+            dangerous.insert("standard/\(command1)")
+          }
+        }
+      }
+    }
+
+    let sent = Set(items.map(\.name)).subtracting(skipped(by: skip))
+
+    for item in dangerous.intersection(sent).sorted() {
+      problems.append("testing/skip.json: doesn't skip \(item), which a command set calls destructive")
+    }
+
+    return problems
   }
 
   /// Whether text is a result a sweep records. It can't hold an address or anything else.

@@ -56,8 +56,35 @@ struct SweepRulesTests {
   @Test func aSendersFailureIsNotAResult() {
     #expect(SweepRules.result(status: 0, output: "Sending\nACK: 02 50\n") == "ack")
     #expect(SweepRules.result(status: 1, output: "NAK: unknown (cmd2 0xfd)\n") == "nak 0xFD")
-    #expect(SweepRules.result(status: 1, output: "Device didn't answer.") == "silent")
+    #expect(SweepRules.result(status: 1, output: "Device 11.22.33 didn't answer.") == "silent")
     #expect(SweepRules.result(status: 1, output: "insteon never sends it as given.") == "refused")
     #expect(SweepRules.result(status: 1, output: "the connection to the modem closed") == nil)
+    #expect(SweepRules.result(status: 1, output: "The modem didn't answer.") == nil)
+  }
+
+  @Test func theDeviceMustBeTheOneNamed() {
+    let output = #"note {"category": "0x01", "subcategory": "0x7D", "firmwareVersion": "0x41"}"#
+
+    #expect(SweepRules.identifies(output, category: "0x01", subcategory: "0x7D", firmware: "0x41"))
+    #expect(!SweepRules.identifies(output, category: "0x01", subcategory: "0x7D", firmware: "0x42"))
+    #expect(!SweepRules.identifies("no answer", category: "0x01", subcategory: "0x7D", firmware: "0x41"))
+  }
+
+  @Test func theFirmwareSelectsTheEngine() throws {
+    let profile = try json(
+      #"{"engines": [{"engine": "i2cs", "category": "0x01", "subcategory": "0x7D", "firmware": {"only": ["0x42"]}}]}"#)
+
+    #expect(SweepRules.takesExtendedFlags(profile, category: "0x01", subcategory: "0x7D", firmware: "0x42"))
+    #expect(!SweepRules.takesExtendedFlags(profile, category: "0x01", subcategory: "0x7D", firmware: "0x38"))
+  }
+
+  @Test func aDestructiveCommandIsSkippedAndNoKindIsEmpty() throws {
+    let sets = ["made": try json(#"{"standardCommands": [{"command1": "0x10", "effect": "destructive"}]}"#)]
+
+    #expect(SweepRules.coverageProblems(space: try space(), skip: try json("[]"), commandSets: sets) == [
+      "testing/command-space.json: has no getFlags values",
+      "testing/command-space.json: has no extended values",
+      "testing/skip.json: doesn't skip standard/0x10, which a command set calls destructive",
+    ])
   }
 }

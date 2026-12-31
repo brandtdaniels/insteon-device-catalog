@@ -20,6 +20,8 @@ extension RepositoryRoot {
     guard let (space, skip) = try sweepDefinition() else { return [] }
 
     var problems = SweepRules.skipProblems(skip, space: space).map { "testing/skip.json: \($0)" }
+    problems += SweepRules.coverageProblems(space: space, skip: skip, commandSets: commandSets)
+    var found: Set<String> = []
 
     for profile in profiles {
       let model = profile.string(at: "model")
@@ -44,11 +46,21 @@ extension RepositoryRoot {
           .joined(separator: " ")
         let isOld = SweepRules.recordedBeforeSweeps.contains("\(model) \(identity)")
 
+        found.insert("\(model) \(identity)")
+
         if swept.contains(identity) {
           if isOld { problems.append("\(model) \(identity) has a sweep now: take it off SweepRules.recordedBeforeSweeps") }
         } else if !isOld {
           problems.append("\(model).json: the command support of \(identity) has no sweep: run 'catalog sweep'")
         }
+      }
+    }
+
+    let models = Set(profiles.map { $0.string(at: "model") })
+
+    for entry in SweepRules.recordedBeforeSweeps.sorted() where !found.contains(entry) {
+      if models.contains(String(entry.prefix { $0 != " " })) {
+        problems.append("\(entry) has no record now: take it off SweepRules.recordedBeforeSweeps")
       }
     }
 

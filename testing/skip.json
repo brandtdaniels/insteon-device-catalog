@@ -40,6 +40,10 @@
     "reason": "Factory reset: wipes the device."
   },
   {
+    "item": "standard/0x44",
+    "reason": "Factory reset on some devices: wipes the device."
+  },
+  {
     "item": "standard/0x4F",
     "reason": "Can write the EEPROM or load initialization values, which wipes the device."
   },

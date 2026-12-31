@@ -62,11 +62,21 @@ struct SweepCommand: ParsableCommand {
       }
     }
 
-    // An i2CS device takes Set Operating Flags only as an extended message with a checksum.
-    let extendedFlags = profile.value.canListEngine("i2cs", category: category, subcategory: subcategory)
+    // Nothing is carried between devices or firmware versions, so each run, a resumed one too,
+    // first asks the device what it is. It also lets insteon apply its command set's guards.
+    let identity = try send(["device", address, "id", "--json"], echo: false)
+
+    guard identity.status == 0,
+      SweepRules.identifies(identity.output, category: category, subcategory: subcategory, firmware: firmware)
+    else {
+      throw ValidationError("The device didn't report \(category) \(subcategory) firmware \(firmware):\n\(identity.output)")
+    }
+
+    let extendedFlags = SweepRules.takesExtendedFlags(
+      profile.value, category: category, subcategory: subcategory, firmware: firmware)
     let skipped = SweepRules.skipped(by: skip)
     let items = SweepRules.items(of: space)
-    let left = items.filter { !skipped.contains($0.name) && results[$0.name] == nil }
+    let left = items.filter { !skipped.contains($0.name) && results[$0.name] == nil || results[$0.name] == "silent" }
 
     print("Settings before:")
     _ = try send(["device", address, "settings", "--advanced"], echo: true)
@@ -81,7 +91,12 @@ struct SweepCommand: ParsableCommand {
         arguments += ["--extended"]
       }
 
-      let reply = try send(arguments, echo: false)
+      var reply = try send(arguments, echo: false)
+
+      // One lost message isn't the device's silence.
+      if SweepRules.result(status: reply.status, output: reply.output) == "silent" {
+        reply = try send(arguments, echo: false)
+      }
 
       guard let result = SweepRules.result(status: reply.status, output: reply.output) else {
         throw ValidationError("Stopped at \(item.name): insteon gave no result for it.\n\(reply.output)")
@@ -129,24 +144,5 @@ struct SweepCommand: ParsableCommand {
 
     try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
     try Data(text.utf8).write(to: file, options: .atomic)
-  }
-}
-
-extension JSONValue {
-  /// Whether a profile's engines give an identity this engine.
-  fileprivate func canListEngine(_ engine: String, category: String, subcategory: String) -> Bool {
-    guard case .object(let members) = self, case .array(let engines)? = members.first(where: { $0.key == "engines" })?.value else {
-      return false
-    }
-
-    return engines.contains { entry in
-      guard case .object(let fields) = entry else { return false }
-
-      let values = Dictionary(
-        fields.compactMap { field in if case .string(let text) = field.value { (field.key, text) } else { nil } },
-        uniquingKeysWith: { first, _ in first })
-
-      return values["engine"] == engine && values["category"] == category && values["subcategory"] == subcategory
-    }
   }
 }
