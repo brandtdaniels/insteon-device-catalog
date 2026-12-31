@@ -34,7 +34,7 @@ public enum PrivacyScan {
   /// Three pairs joined by colons or hyphens, with a letter among them so that a time such as 12:30:00 is left
   /// alone. Longer runs of pairs are not this shape.
   private static let separatedAddress = Pattern(
-    before + #"(?<![0-9A-Fa-f]{2}[:\-])(?=[0-9:\-]{0,7}[A-Fa-f])[0-9A-Fa-f]{2}([:\-])[0-9A-Fa-f]{2}\1[0-9A-Fa-f]{2}"# + after + #"(?![:\-][0-9A-Fa-f]{2})"#
+    before + #"(?<!(?<![0-9A-Za-z])[0-9A-Fa-f]{2}[:\-])(?=[0-9:\-]{0,7}[A-Fa-f])[0-9A-Fa-f]{2}([:\-])[0-9A-Fa-f]{2}\1[0-9A-Fa-f]{2}"# + after + #"(?![:\-][0-9A-Fa-f]{2}(?![0-9A-Za-z]))"#
   )
   /// Six hexadecimal digits with a digit among them, or all upper case: an address, not a word such as "decade".
   private static let bareAddress = Pattern(before + #"(?=[0-9A-Fa-f]*[0-9])[0-9A-Fa-f]{6}"# + after)
