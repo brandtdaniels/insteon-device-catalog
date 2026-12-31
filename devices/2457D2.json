@@ -397,7 +397,7 @@
         },
         {
           "item": "value/ledDimming",
-          "reason": "Read as 0x0F. An extended Set with D1 0x01 and D2 0x07, giving D3 0x7F and then 0x20, was acknowledged and the value read back unchanged. D1 0x00 was not tried and the LED's brightness was not watched."
+          "reason": "Inconclusive: extended Sets were acknowledged and the LED looked unchanged to a camera that could miss a small change. Which byte of the extended Get reply holds this value on this firmware was not confirmed."
         },
         {
           "item": "flagCommand/cleanupReportOff",
