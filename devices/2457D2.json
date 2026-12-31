@@ -346,7 +346,7 @@
       "category": "0x01",
       "subcategory": "0x0E",
       "firmware": "0x41",
-      "observedWith": "A Hub 2 and the insteon command. Settings were written, read back and restored; their physical effect wasn't observed.",
+      "observedWith": "A Hub 2 and the insteon command. Writable flags and values were written, read back and restored, and the rest only read; no physical effect was observed.",
       "supported": [
         "read/engineVersion",
         "read/idRequest",
