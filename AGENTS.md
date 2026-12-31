@@ -53,7 +53,8 @@ firmware version to another. `swift run catalog check` refuses a record that lea
    CI must pass on the head commit.
 6. A change to data that software acts on needs a hardware test on the head before it is marked
    ready, with the report in the pull request. Its Hardware test section says "Needed: yes", and
-   the Why job fails a ready pull request until "Head commit tested" names its head commit.
+   the Why job fails a ready pull request until "Head commit tested" names its head commit. A needed test, in a
+   draft too, names its models on a "Models:" line, as the template shows.
 7. Run `/code-review` before marking ready: low for data cited from a document, medium for a rule
    or tool, high for a schema change. Check each finding against the head before acting on it.
 
