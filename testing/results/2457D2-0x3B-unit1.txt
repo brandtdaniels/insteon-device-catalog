@@ -1,0 +1,51 @@
+2457D2  (2457D2-0x3B-unit1)
+
+category: 0x01
+subcategory: 0x0E
+firmware: 0x3B
+engine: i2
+product key: not reported
+command set: lampLinc
+tested: bench run over the Hub, state read back after commands; no camera
+
+Command set entries
+  setting programmingLock: not tried (only "off" written over "off"; turning it on needs a button press to undo)
+  setting ledOnTransmit: worked (written, read back and restored; physical effect not observed)
+  setting resumeDim: worked (written, read back and restored; physical effect not observed)
+  setting ledOff: worked (written, read back and restored; physical effect not observed)
+  setting loadSense: worked (written, read back and restored; physical effect not observed)
+  setting cleanupReport: not tried (not sent, or the reply was not checked)
+  reading databaseDelta: worked (value read)
+  reading crcErrorCount: worked (value read)
+  setting ledDimming: not tried (not sent, or the reply was not checked)
+  setting x10HouseCode: worked (written, read back and restored; physical effect not observed)
+  setting x10UnitCode: worked (written, read back and restored; physical effect not observed)
+  setting rampRate: worked (written, read back and restored; physical effect not observed)
+  setting onLevel: worked (written, read back and restored; physical effect not observed)
+  setting signalToNoiseThreshold: not tried (not sent, or the reply was not checked)
+  setting signalToNoiseCount: worked (value read)
+  setting signalToNoiseLastFailure: worked (value read)
+
+Sent beyond the command set entries (acknowledgement alone is never counted as worked)
+  light on 11 FF: worked (state read back)
+  light off 13: worked (state read back)
+  light on 11 80: worked (state read back)
+  fast on 12 FF: worked (reported level or state changed)
+  fast off 14: worked (state read back)
+  instant change 21 80: worked (state read back)
+  bright step 15: worked (reported level or state changed)
+  dim step 16: worked (reported level or state changed)
+  start change up 17 01: not tried (sent; state not read)
+  stop change 18: worked (reported level or state changed)
+  start change down 17 00: not tried (sent; state not read)
+  stop change 18 (after down): worked (reported level or state changed)
+  on at ramp 2E F1: worked (reported level or state changed)
+  off at ramp 2F 01: worked (state read back)
+  on at ramp 34 F1: did nothing (acknowledged; stayed off)
+  off at ramp 35 01: not tried (no change could show from the state it was sent in)
+  ramp command 2E FF: worked (state read before and after)
+  ramp command 2F 0F: worked (state read before and after)
+  ramp command 34 FF: did nothing (acknowledged; state unchanged)
+  ramp command 35 0F: did nothing (acknowledged; state unchanged)
+  cleanup report on 20 0B: did nothing (acknowledged; flags unchanged)
+  cleanup report off 20 0A: did nothing (acknowledged; flags unchanged)

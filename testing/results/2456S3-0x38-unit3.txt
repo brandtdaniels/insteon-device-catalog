@@ -1,0 +1,60 @@
+2456S3  (2456S3-0x38-unit3)
+
+category: 0x02
+subcategory: 0x09
+firmware: 0x38
+engine: i2
+product key: not reported
+command set: applianceLinc
+tested: command run over the Hub
+
+Command set entries
+  setting programmingLock: not tried (read; "off" written over "off"; turning on not tested (needs a press to undo))
+  setting ledOnTransmit: worked (written, read back, restored; physical effect not observed)
+  setting ledOff: worked (written, read back, restored; physical effect not observed)
+  setting loadSense: worked (written, read back, restored; physical effect not observed)
+  setting cleanupReport: not tried (read only (off))
+  reading databaseDelta: worked (read)
+  setting x10HouseCode: worked (written, read back, restored)
+  setting x10UnitCode: worked (written, read back, restored)
+  setting signalToNoiseCount: worked (read)
+  setting signalToNoiseLastFailure: worked (read)
+
+Sent beyond the command set entries (acknowledgement alone is never counted as worked)
+  0x12 fast on: worked (state read back)
+  0x14 fast off: worked (state read back)
+  0x15 bright step: did nothing (accepted, stayed off)
+  0x16 dim step: did nothing (accepted, stayed on)
+  0x17 01 start change up + 0x18 stop: did nothing (accepted, stayed off)
+  0x17 00 start change down + 0x18 stop: did nothing (accepted, stayed on)
+  0x21 instant change: worked (0x80 on, 0x00 off)
+  0x2E on at ramp (standard): worked (state read back)
+  0x2F off at ramp (standard): worked (state read back)
+  0x34 on at ramp: did nothing (accepted, stayed off)
+  0x35 off at ramp: did nothing (accepted, stayed on)
+  0x19 01 status variant: worked (answers)
+  0x03 00 product data: did nothing (no data message)
+  0x03 01 FX username: did nothing (no data message)
+  0x03 02 device text string: did nothing (no data message)
+  0x1F 00 operating flags: worked (0x02)
+  0x1F 01 database delta: worked (state read back)
+  0x1F 02: not tried (answered 0x04, meaning unknown)
+  0x1F 05: worked (answered; same value as 01, meaning not checked)
+  0x2E extended get: worked (one other attempt went unanswered)
+  0x22 manually turned off: not tried (same)
+  0x23 manually turned on: not tried (same)
+  0x27 set status: not tried (same)
+  0x28 set address MSB: not tried (same)
+  0x2B peek: not tried (returned 0x50, not verifiable)
+  0x30 beep: not tried (same)
+  0x2E extended set D2=07 LED dimming: not tried (same (module lists no LED dimming))
+  group 0x11 on: worked (state read back)
+  group 0x13 off: worked (state read back)
+  group 0x12 fast on: worked (state read back)
+  group 0x14 fast off: worked (state read back)
+  group 0x15 bright step: not tried (sent only while on, so no change could show)
+  group 0x16 dim step: did nothing (stayed on)
+  group 0x17 01 start up + 0x18 stop: not tried (sent only while on)
+  group 0x17 00 start down + 0x18 stop: did nothing (stayed on)
+  link 0x09 enter linking mode: worked (used to link and to unlink)
+  link 0x0A enter unlinking mode: not tried (only used when the device is the controller)

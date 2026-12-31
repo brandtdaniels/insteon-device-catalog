@@ -1,0 +1,51 @@
+2634-222  (2634-222-0x42-unit1)
+
+category: 0x02
+subcategory: 0x38
+firmware: 0x42
+engine: i2CS
+product key: not reported
+command set: outdoorApplianceLincFirmware42
+tested: bench run over the Hub, state read back after commands; no camera
+
+Command set entries
+  setting programmingLock: not tried (only "off" written over "off"; turning it on needs a button press to undo)
+  setting ledOnTransmit: worked (written, read back and restored; physical effect not observed)
+  setting keyBeepOff: worked (written, read back and restored; physical effect not observed)
+  reading databaseDelta: worked (value read)
+  setting rampRate: not tried (the software refused to write it: catalog gives no write command; read only)
+  setting onLevel: not tried (the software refused to write it: catalog gives no write command; read only)
+
+Sent beyond the command set entries (acknowledgement alone is never counted as worked)
+  light on 11 FF: worked (state read back)
+  light off 13: worked (state read back)
+  light on 11 80: worked (state read back)
+  fast on 12 FF: not tried (no change could show from the state it was sent in)
+  fast off 14: worked (state read back)
+  instant change 21 80: worked (state read back)
+  bright step 15: not tried (no change could show from the state it was sent in)
+  dim step 16: not tried (no change could show from the state it was sent in)
+  start change up 17 01: not tried (sent; state not read)
+  stop change 18: not tried (no change could show from the state it was sent in)
+  start change down 17 00: not tried (sent; state not read)
+  stop change 18 (after down): not tried (no change could show from the state it was sent in)
+  on at ramp 2E F1: not tried (no change could show from the state it was sent in)
+  off at ramp 2F 01: worked (state read back)
+  on at ramp 34 F1: did nothing (acknowledged; stayed off)
+  off at ramp 35 01: not tried (no change could show from the state it was sent in)
+  group on 11: worked (state read back)
+  group off 13: worked (state read back)
+  group fast on 12: worked (state read back)
+  group fast off 14: worked (state read back)
+  group bright 15: worked (reported level or state changed)
+  group dim 16: not tried (no change could show from the state it was sent in)
+  group start up 17: not tried (no change could show from the state it was sent in)
+  group stop 18: not tried (no change could show from the state it was sent in)
+  group start down 17: not tried (no change could show from the state it was sent in)
+  group stop 18 (after down): not tried (no change could show from the state it was sent in)
+  ramp command 2E FF: worked (state read before and after)
+  ramp command 2F 0F: worked (state read before and after)
+  ramp command 34 FF: did nothing (acknowledged; state unchanged)
+  ramp command 35 0F: did nothing (acknowledged; state unchanged)
+  cleanup report on 20 0B: did nothing (acknowledged; flags unchanged)
+  cleanup report off 20 0A: did nothing (acknowledged; flags unchanged)

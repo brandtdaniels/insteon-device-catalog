@@ -1,0 +1,10 @@
+2423A5  (2423A5-0x30-unit1)
+
+category: 0x07
+subcategory: 0x09
+firmware: 0x30
+engine: i2
+product key: not reported
+
+Only linking was tried (swift-insteon PR 328): the remote link did not complete; SET-press link attempts did not finish the run.
+Command set entries: not tried.
