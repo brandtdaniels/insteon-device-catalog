@@ -8,6 +8,7 @@ import Testing
 struct RuleProblemsTests {
   @Test func theCatalogHasNoProblems() throws {
     #expect(try Fixtures.root.problems() == [])
+    #expect(try Fixtures.root.sweepDefinition() != nil)
   }
 
   @Test func everyProfileOfTheCatalogPassesTheRules() throws {

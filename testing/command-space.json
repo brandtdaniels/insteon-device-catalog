@@ -1,0 +1,45 @@
+{
+  "standard": {
+    "first": "0x00",
+    "last": "0xFF"
+  },
+  "setFlags": {
+    "first": "0x00",
+    "last": "0x1F"
+  },
+  "getFlags": {
+    "first": "0x00",
+    "last": "0x1F"
+  },
+  "extended": [
+    {
+      "name": "productData",
+      "command1": "0x03",
+      "command2": "0x00",
+      "data": [
+        "0x00"
+      ]
+    },
+    {
+      "name": "getSettings",
+      "command1": "0x2E",
+      "command2": "0x00",
+      "data": [
+        "0x01",
+        "0x00"
+      ]
+    },
+    {
+      "name": "readDatabase",
+      "command1": "0x2F",
+      "command2": "0x00",
+      "data": [
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00"
+      ]
+    }
+  ]
+}

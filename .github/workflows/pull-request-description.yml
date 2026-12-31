@@ -46,7 +46,13 @@ jobs:
                   problems.append('The Hardware test section starts with "Needed: yes", or "Needed: no" and why not.')
               elif needed.group(1).lower() == "no" and not re.search(r"\w", needed.group(2)):
                   problems.append('"Needed: no" says why not on the same line.')
-              elif needed.group(1).lower() == "yes" and not draft:
+              elif needed.group(1).lower() == "yes":
+                  # Drafts too: a run is matched to the devices on the bench while the pull request waits.
+                  model = r"([0-9A-Z]+(-[0-9A-Z]+)*|0x[0-9A-F]{2}/0x[0-9A-F]{2})( \(firmware 0x[0-9A-F]{2}(, 0x[0-9A-F]{2})*\))?"
+                  line = re.search(r"^[-*][ \t]+Models:[ \t]*(.*)$", sections["Hardware test"], flags=re.M | re.I)
+                  if not line or not re.fullmatch(f"any|{model}(; {model})*", line.group(1).strip()):
+                      problems.append('A hardware test names the models it takes, on one line: "- Models: 9701 (firmware 0x41); 9702A", or "- Models: any" when any device will do.')
+              if needed and needed.group(1).lower() == "yes" and not draft:
                   tested = re.search(r"^[-*][ \t]+Head commit tested:.*?\b([0-9a-f]{7,40})\b", sections["Hardware test"], flags=re.M | re.I)
                   if not tested or not head.startswith(tested.group(1).lower()):
                       problems.append("A pull request that needs a hardware test is ready only once the test ran on its head commit: \"- Head commit tested:\" names " + (head[:12] or "the head commit") + ".")

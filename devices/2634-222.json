@@ -337,6 +337,92 @@
       ]
     }
   },
+  "commandSupport": [
+    {
+      "category": "0x02",
+      "subcategory": "0x38",
+      "firmware": "0x42",
+      "observedWith": "A Hub 2 and the insteon command, on two devices that gave the same results. The two flags were written and restored, the load commands were checked by reading the status back, the extended values were only read, and Beep was acknowledged by both and heard from one.",
+      "supported": [
+        "read/engineVersion",
+        "read/idRequest",
+        "read/ping",
+        "read/allLinkDatabase",
+        "flag/ledOnTransmit",
+        "flag/keyBeepOff",
+        "reading/databaseDelta",
+        "value/rampRate",
+        "value/onLevel",
+        "command/lightOn",
+        "command/lightOnFast",
+        "command/lightOff",
+        "command/lightOffFast",
+        "command/readStatus",
+        "command/instantChange",
+        "command/beep"
+      ],
+      "notSupported": [
+        {
+          "item": "read/productData",
+          "reason": "Acknowledged, but no product data followed."
+        }
+      ],
+      "notTested": [
+        {
+          "item": "flag/programmingLock",
+          "reason": "Turning it on was not tested."
+        },
+        {
+          "item": "flagCommand/radioOff",
+          "reason": "Left out: it can cut the device off."
+        },
+        {
+          "item": "flagCommand/radioOn",
+          "reason": "Not sent."
+        },
+        {
+          "item": "flagCommand/powerLineOff",
+          "reason": "Left out: it can cut the device off."
+        },
+        {
+          "item": "flagCommand/powerLineOn",
+          "reason": "Not sent."
+        },
+        {
+          "item": "flagCommand/x10Off",
+          "reason": "Not sent."
+        },
+        {
+          "item": "flagCommand/x10On",
+          "reason": "Not sent."
+        },
+        {
+          "item": "flagCommand/errorBlinkOff",
+          "reason": "Not sent."
+        },
+        {
+          "item": "flagCommand/errorBlinkOn",
+          "reason": "Not sent."
+        },
+        {
+          "item": "flagCommand/cleanupReportOff",
+          "reason": "Not sent."
+        },
+        {
+          "item": "flagCommand/cleanupReportOn",
+          "reason": "Not sent."
+        },
+        {
+          "item": "flagCommand/checksumOff",
+          "reason": "Not sent."
+        },
+        {
+          "item": "flagCommand/checksumOn",
+          "reason": "Not sent."
+        }
+      ]
+    }
+  ],
   "notes": [
     "Has no X10.",
     "The Outdoor ApplianceLinc with RF Developer Notes give its identity as category 0x01 and subcategory 0x3A, which the catalog gives to the 2672.",
