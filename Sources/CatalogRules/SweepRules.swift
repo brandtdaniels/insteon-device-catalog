@@ -13,7 +13,6 @@ public enum SweepRules {
     "2456S3 0x02 0x09 0x38",
     "2457D2 0x01 0x0E 0x41",
     "2457D2 0x01 0x0E 0x3B",
-    "2634-222 0x02 0x38 0x42",
     "2635-222 0x02 0x37 0x46",
   ]
 
@@ -141,6 +140,54 @@ public enum SweepRules {
     }
 
     return problems
+  }
+
+  /// The list of settings in what `insteon device ADDRESS settings --advanced --json` printed,
+  /// without the notes around it, which name the device's address.
+  public static func settingsList(_ output: String) -> String? {
+    // Notes come on the same stream, so the list starts at the first line that opens one.
+    let lines = output.split(separator: "\n", omittingEmptySubsequences: false)
+
+    guard let first = lines.firstIndex(where: { $0.hasPrefix("[") }), let last = lines.lastIndex(where: { $0.hasSuffix("]") }),
+      first <= last
+    else { return nil }
+
+    let list = lines[first...last].joined(separator: "\n")
+
+    return (try? JSONParser.parse([UInt8](list.utf8))) == nil ? nil : list
+  }
+
+  /// The writable settings that `after` doesn't show as `before` did, one it can no longer read
+  /// included, each with the value `insteon device ADDRESS set` takes to write it back.
+  public static func changedSettings(before: String, after: String) -> [(name: String, button: Int?, value: String)]? {
+    guard let before = writableSettings(before), let after = writableSettings(after) else { return nil }
+
+    return before.compactMap { setting in
+      guard let value = setting.value,
+        !after.contains(where: { $0.name == setting.name && $0.button == setting.button && $0.value == value })
+      else { return nil }
+
+      return (setting.name, setting.button, written(value))
+    }
+  }
+
+  /// A shown value as `set` reads it: it shows a mask of buttons in words that it doesn't take.
+  private static func written(_ shown: String) -> String {
+    if shown == "no buttons" { return "none" }
+
+    guard let match = shown.wholeMatch(of: #/buttons? ([0-9, ]+)/#) else { return shown }
+
+    return String(match.1.filter { $0 != " " })
+  }
+
+  private static func writableSettings(_ output: String) -> [(name: String, button: Int?, value: String?)]? {
+    guard let text = settingsList(output), let list = try? JSONParser.parse([UInt8](text.utf8)) else { return nil }
+
+    return list.elements.compactMap { line in
+      guard line["isWritable"] == .bool(true), let name = line.text("name") else { return nil }
+
+      return (name, line.number("button"), line.text("value"))
+    }
   }
 
   /// Whether text is a result a sweep records. It can't hold an address or anything else.

@@ -11,9 +11,12 @@ struct SweepCommand: ParsableCommand {
     commandName: "sweep",
     abstract: "Send a bench device every value of the command space that testing/skip.json doesn't name.",
     discussion: """
-      Run it only on a test device. Values it sends can change settings: compare the settings it
-      prints before and after, and put back what changed. The results hold no address. It records
-      after each value and continues where an earlier run stopped.
+      Run it only on a test device. It reads the settings first and writes back the ones it
+      changed once every value is sent. A run that stops early keeps them in a .before file beside
+      the results and writes them back when it finishes. Only writable settings that `settings`
+      reads are restored: a flag command whose flag it doesn't read, such as X10 on or off on some
+      devices, stays as the last value sent. The results hold no address. It records after each value and
+      continues where an earlier run stopped.
       """
   )
 
@@ -76,10 +79,21 @@ struct SweepCommand: ParsableCommand {
       profile.value, category: category, subcategory: subcategory, firmware: firmware)
     let skipped = SweepRules.skipped(by: skip)
     let items = SweepRules.items(of: space)
-    let left = items.filter { !skipped.contains($0.name) && results[$0.name] == nil || results[$0.name] == "silent" }
+    let left = items.filter { !skipped.contains($0.name) && (results[$0.name] == nil || results[$0.name] == "silent") }
 
-    print("Settings before:")
-    _ = try send(["device", address, "settings", "--advanced"], echo: true)
+    // A run that stops early leaves what it changed, so the settings from before the first run are
+    // kept until they're back.
+    let kept = file.deletingPathExtension().appendingPathExtension("\(fingerprint(address)).before")
+    let before: String
+
+    if let data = try? Data(contentsOf: kept) {
+      before = String(decoding: data, as: UTF8.self)
+    } else {
+      before = try settings()
+      try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try Data(before.utf8).write(to: kept, options: .atomic)
+    }
+
     print("\(left.count) values to send.")
 
     for item in left {
@@ -92,13 +106,17 @@ struct SweepCommand: ParsableCommand {
       }
 
       var reply = try send(arguments, echo: false)
+      var result = SweepRules.result(status: reply.status, output: reply.output)
 
-      // One lost message isn't the device's silence.
-      if SweepRules.result(status: reply.status, output: reply.output) == "silent" {
+      // A modem still busy with a device's broadcasts doesn't take the next message, and one lost
+      // message isn't the device's silence.
+      for _ in 1...3 where result == nil || result == "silent" {
+        Thread.sleep(forTimeInterval: 5)
         reply = try send(arguments, echo: false)
+        result = SweepRules.result(status: reply.status, output: reply.output)
       }
 
-      guard let result = SweepRules.result(status: reply.status, output: reply.output) else {
+      guard let result else {
         throw ValidationError("Stopped at \(item.name): insteon gave no result for it.\n\(reply.output)")
       }
 
@@ -107,9 +125,44 @@ struct SweepCommand: ParsableCommand {
       print("\(item.name): \(result)")
     }
 
-    print("Settings after:")
-    _ = try send(["device", address, "settings", "--advanced"], echo: true)
+    try restore(before)
+    try FileManager.default.removeItem(at: kept)
     print("Results are in \(path).")
+  }
+
+  private func settings() throws -> String {
+    let reply = try send(["device", address, "settings", "--advanced", "--json"], echo: false)
+
+    guard reply.status == 0, let list = SweepRules.settingsList(reply.output) else {
+      throw ValidationError("The device's settings can't be read, so a sweep couldn't put them back:\n\(reply.output)")
+    }
+
+    return list
+  }
+
+  /// A short name for a device's kept settings that isn't its address.
+  private func fingerprint(_ address: String) -> String {
+    let hash = address.uppercased().utf8.reduce(UInt64(0xcbf2_9ce4_8422_2325)) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
+
+    return String(hash, radix: 16)
+  }
+
+  /// Writes back each setting the sweep changed. A setting the device can't be asked for stays as
+  /// the sweep left it.
+  private func restore(_ before: String) throws {
+    var failed: [String] = []
+
+    for setting in SweepRules.changedSettings(before: before, after: try settings()) ?? [] {
+      let button = setting.button.map { ["--button", String($0)] } ?? []
+      let reply = try send(["device", address, "set", setting.name, setting.value] + button, echo: true)
+
+      if reply.status != 0 { failed.append(setting.name) }
+    }
+
+    let left = SweepRules.changedSettings(before: before, after: try settings()) ?? []
+    let names = Set(failed + left.map(\.name)).sorted()
+
+    guard names.isEmpty else { throw ValidationError("Not put back: \(names.joined(separator: ", ")).") }
   }
 
   private func send(_ arguments: [String], echo: Bool) throws -> (status: Int32, output: String) {

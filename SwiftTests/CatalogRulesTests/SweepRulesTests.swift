@@ -87,4 +87,25 @@ struct SweepRulesTests {
       "testing/skip.json: doesn't skip standard/0x10, which a command set calls destructive",
     ])
   }
+
+  @Test func onlyAChangedWritableSettingIsPutBack() throws {
+    func list(_ blink: String, _ count: String) -> String {
+      "Reading the settings...\n[\n {\"name\": \"glow\", \"value\": \"\(blink)\", \"isWritable\": true},\n"
+        + " {\"name\": \"count\", \"value\": \"\(count)\", \"isWritable\": false}\n]"
+    }
+
+    let changed = try #require(SweepRules.changedSettings(before: list("on", "1"), after: list("off", "2")))
+
+    #expect(changed.map(\.name) == ["glow"])
+    #expect(changed.map(\.value) == ["on"])
+    #expect(SweepRules.changedSettings(before: "no answer", after: list("off", "2")) == nil)
+  }
+
+  @Test func aSettingNoLongerReadIsStillToPutBackAndAButtonMaskIsWrittenAsSetTakesIt() throws {
+    let before = #"[{"name": "mask", "value": "buttons 1, 3", "isWritable": true}]"#
+    let after = #"[{"name": "mask", "isWritable": true}]"#
+
+    #expect(try #require(SweepRules.changedSettings(before: before, after: after)).map(\.value) == ["1,3"])
+    #expect(SweepRules.settingsList("Reading the settings of 11.22.33...\n\(before)") == before)
+  }
 }
