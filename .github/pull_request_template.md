@@ -27,8 +27,10 @@ Needed: <!-- "yes" when software acts on the data you changed; otherwise "no" an
 this line. -->
 
 <!-- When needed, fill these in. CI keeps a ready pull request failing until "Head commit tested"
-names its head commit. -->
+names its head commit, and a needed test, in a draft too, names its models on the "Models:" line:
+product models separated by "; ", each with "(firmware 0xNN)" when the firmware matters, or "any". -->
 
+- Models:
 - Head commit tested:
 - Devices and firmware:
 - Plan and result:
