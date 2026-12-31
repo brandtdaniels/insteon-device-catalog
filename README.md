@@ -122,6 +122,15 @@ from a template: "Seen on a device running firmware 0x34: ...". It never changes
 note and the device's own wording are shown to the maintainer and copied nowhere. Nothing is
 merged without a person reading it.
 
+### Command support by firmware
+
+A device test covers every command, and its results are recorded for the one firmware version the
+device reported. A profile's `commandSupport` holds a record for each identity and version tested,
+with each item of the command set and each standard read (one the set lists as a command is recorded under
+the command's name) as `supported`, `notSupported` or
+`notTested` with why. `catalog check` refuses a record that leaves one out. A result says nothing
+about another version, and a version with no record is untested.
+
 ### Lifecycle steps
 
 Write each procedure in `lifecycle` as the product's documents give it, one action per step: a

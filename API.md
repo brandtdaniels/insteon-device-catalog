@@ -567,6 +567,16 @@ changes what a link records; until then a command set has no `linkingChanges`.
 - A link data byte's `default` is what a new link's record holds when whoever makes the link
   names no value for it.
 
+## Command support
+
+A profile's `commandSupport` says what tested devices did, one record for each `category`,
+`subcategory` and `firmware`. A record's `supported`, `notSupported` and `notTested` together name
+every item of the command set that version uses, as its section and name, such as `flag/NAME` or
+`command/NAME`, and each standard read, such as `read/ping`; a read the set lists as a command of its own is recorded
+under that command, as `command/readStatus`. Software takes a result only for the
+exact firmware version the record names; for any other version, and for a `notTested` item, support
+is unknown, not absent.
+
 ## What a command does
 
 Every flag command, standard command, extended command and serial command carries an `effect` and

@@ -152,6 +152,7 @@ public enum ProfileRules {
     }
 
     problems += FromHubRules.commandSetProblems(for: profile, commandSets: commandSets)
+    problems += SupportRules.problems(for: profile, commandSets: commandSets)
     let entries = Set(profile.list("commandSets").compactMap { $0.text("commandSet") }.filter { commandSets[$0] != nil })
     let kinds = Set(profile.list("capabilities").compactMap { $0.text("kind") })
     let used = entries.codePointSorted()
