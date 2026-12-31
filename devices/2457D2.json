@@ -404,6 +404,75 @@
           "reason": "The flag was already clear, so no effect could be told apart."
         }
       ]
+    },
+    {
+      "category": "0x01",
+      "subcategory": "0x0E",
+      "firmware": "0x3B",
+      "observedWith": "A Hub 2 and the insteon command. Writable flags and values were written, read back and restored, the load commands were checked by reading the status back, and the rest were only read.",
+      "supported": [
+        "read/engineVersion",
+        "read/idRequest",
+        "read/ping",
+        "flag/ledOnTransmit",
+        "flag/resumeDim",
+        "flag/ledOff",
+        "flag/loadSense",
+        "flag/cleanupReport",
+        "reading/databaseDelta",
+        "reading/crcErrorCount",
+        "value/x10HouseCode",
+        "value/x10UnitCode",
+        "value/rampRate",
+        "value/onLevel",
+        "value/signalToNoiseThreshold",
+        "value/signalToNoiseCount",
+        "value/signalToNoiseLastFailure",
+        "command/lightOn",
+        "command/lightOff",
+        "command/readStatus",
+        "command/lightOnFast",
+        "command/lightOffFast",
+        "command/brightenOneStep",
+        "command/dimOneStep",
+        "command/startManualChange",
+        "command/stopManualChange",
+        "command/instantChange",
+        "command/onAtRampRate",
+        "command/offAtRampRate"
+      ],
+      "notSupported": [
+        {
+          "item": "flagCommand/cleanupReportOn",
+          "reason": "Acknowledged, and the flags read the same afterwards."
+        }
+      ],
+      "notTested": [
+        {
+          "item": "read/allLinkDatabase",
+          "reason": "No result was reported for this firmware."
+        },
+        {
+          "item": "command/beep",
+          "reason": "Acknowledged. Nobody listened for the beep."
+        },
+        {
+          "item": "read/productData",
+          "reason": "No result was reported for this firmware."
+        },
+        {
+          "item": "flag/programmingLock",
+          "reason": "Read. Turning it on was not tested."
+        },
+        {
+          "item": "value/ledDimming",
+          "reason": "Read as 0x00. Writing it was not tried, and which byte of the extended Get reply holds it was not confirmed."
+        },
+        {
+          "item": "flagCommand/cleanupReportOff",
+          "reason": "Acknowledged with the flag already clear, so no effect could be told apart."
+        }
+      ]
     }
   ],
   "notes": [
