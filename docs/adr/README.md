@@ -11,3 +11,4 @@ Decisions that span the library and server are in [swift-insteon](https://github
 - [Agent rules live in the repository and are checked](0005-agent-rules-live-in-the-repository.md)
 - [No AI tool authors a commit](0006-no-ai-commits.md)
 - [A device test covers every command, for one firmware version](0007-command-support-per-firmware.md)
+- [A device test sweeps a command space the catalog does not define](0008-sweep-a-fixed-command-space.md)

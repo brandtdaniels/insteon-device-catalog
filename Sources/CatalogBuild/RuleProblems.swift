@@ -56,6 +56,8 @@ extension RepositoryRoot {
       problems += ProfileRules.commandSetProblems(for: profile, commandSets: commandSetsById)
     }
 
+    problems += try sweepProblems(profiles: profiles, commandSets: commandSetsById)
+
     let registry = documentRegistry()
     problems += registry.problems
     problems += try dashProblems()

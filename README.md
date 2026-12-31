@@ -131,6 +131,17 @@ the command's name) as `supported`, `notSupported` or
 `notTested` with why. `catalog check` refuses a record that leaves one out. A result says nothing
 about another version, and a version with no record is untested.
 
+### Sweeping every value
+
+A record covers what the catalog lists, so it can't find what the catalog lacks. A sweep does:
+`testing/command-space.json` names every value a sweep sends, the same for every device (each
+standard cmd1, each Get and Set Operating Flags cmd2 from 0x00 to 0x1F, and known extended reads),
+and `testing/skip.json` gives each value never sent, with why. `swift run catalog sweep` sends the
+rest to a test device through the `insteon` command and writes
+`testing/sweeps/MODEL/CATEGORY-SUBCATEGORY-FIRMWARE.json`. `swift run catalog check` refuses a
+`commandSupport` record with no sweep, and a sweep with a value neither tested nor skipped.
+A result says what came back, not what the device did.
+
 ### Lifecycle steps
 
 Write each procedure in `lifecycle` as the product's documents give it, one action per step: a

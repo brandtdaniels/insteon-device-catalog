@@ -1,0 +1,134 @@
+[
+  {
+    "item": "standard/0x01",
+    "reason": "Changes the device's links: assigns it to a group."
+  },
+  {
+    "item": "standard/0x02",
+    "reason": "Changes the device's links: deletes it from a group."
+  },
+  {
+    "item": "standard/0x08",
+    "reason": "Changes the device's linking state."
+  },
+  {
+    "item": "standard/0x09",
+    "reason": "Changes the device's links: enters linking mode."
+  },
+  {
+    "item": "standard/0x0A",
+    "reason": "Changes the device's links: enters unlinking mode."
+  },
+  {
+    "item": "standard/0x20",
+    "reason": "Set Operating Flags: each cmd2 is its own item under setFlags."
+  },
+  {
+    "item": "standard/0x25",
+    "reason": "Presses the SET button remotely, which can change links."
+  },
+  {
+    "item": "standard/0x29",
+    "reason": "Poke writes a byte of the device's memory."
+  },
+  {
+    "item": "standard/0x2A",
+    "reason": "Poke Extended writes the device's memory."
+  },
+  {
+    "item": "standard/0x36",
+    "reason": "Factory reset: wipes the device."
+  },
+  {
+    "item": "standard/0x4F",
+    "reason": "Can write the EEPROM or load initialization values, which wipes the device."
+  },
+  {
+    "item": "standard/0x80",
+    "reason": "Resets the energy totals."
+  },
+  {
+    "item": "standard/0xF0",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xF1",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xF2",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xF3",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xF4",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xF5",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xF6",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xF7",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xF8",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xF9",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xFA",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xFB",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xFC",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xFD",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xFE",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "standard/0xFF",
+    "reason": "The range that holds EEPROM, code record and meter count writes on some devices."
+  },
+  {
+    "item": "setFlags/0x00",
+    "reason": "Turns the programming lock on: locks the device."
+  },
+  {
+    "item": "setFlags/0x04",
+    "reason": "Turns the programming lock on for some devices: locks the device."
+  },
+  {
+    "item": "setFlags/0x0C",
+    "reason": "Turns the radio off: can cut the device off."
+  },
+  {
+    "item": "setFlags/0x0E",
+    "reason": "Turns powerline communication off: can cut the device off."
+  },
+  {
+    "item": "setFlags/0x19",
+    "reason": "Requires a checksum on writes: can stop a sender from writing to the device."
+  }
+]

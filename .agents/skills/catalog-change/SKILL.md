@@ -37,6 +37,8 @@ steps and the "Before pushing" list; run that list, don't copy it here.
   firmware version tested (README, "Command support by firmware"). `catalog check` refuses a
   partial record. When a command set gains an item, each record that uses the set lists it as
   `notTested`.
+- Every new `commandSupport` record needs the device's sweep: run `swift run catalog sweep --help`,
+  then run it on the test device. `catalog check` refuses the record without it.
 
 ### (c) A command set
 - Flags, settings and commands are protocol terms. No two flags share a bit and no two commands
