@@ -397,5 +397,69 @@
     "Factory Resetting Insteon Devices (Insteon support article)",
     "Insteon Developer's Guide (2009)",
     "Insteon Firmware Update i2CS Developer Notes"
+  ],
+  "commandSupport": [
+    {
+      "category": "0x02",
+      "subcategory": "0x37",
+      "firmware": "0x46",
+      "observedWith": "A Hub 2 and the insteon command, on two devices that gave the same results. Writable flags and values were written, read back and restored, the load commands were checked by reading the status back, and the rest were only read. Beep was acknowledged by both and heard from one.",
+      "supported": [
+        "read/engineVersion",
+        "read/idRequest",
+        "read/productData",
+        "read/ping",
+        "flag/ledOnTransmit",
+        "flag/ledOff",
+        "flag/keyBeep",
+        "flag/applicationRetries",
+        "flag/x10Off",
+        "flag/errorBlink",
+        "flag/cleanupReport",
+        "reading/databaseDelta",
+        "reading/crcErrorCount",
+        "reading/signalToNoiseFailureCount",
+        "value/x10HouseCode",
+        "value/x10UnitCode",
+        "command/lightOn",
+        "command/lightOnFast",
+        "command/lightOff",
+        "command/lightOffFast",
+        "command/readStatus",
+        "command/beep"
+      ],
+      "notSupported": [
+        {
+          "item": "flag/smartHops",
+          "reason": "Reads back the opposite of what was asked: after on it reads off, and after off it reads on."
+        }
+      ],
+      "notTested": [
+        {
+          "item": "read/allLinkDatabase",
+          "reason": "No result of reading it was reported."
+        },
+        {
+          "item": "flag/programmingLock",
+          "reason": "Turning it on was not tested."
+        },
+        {
+          "item": "flag/radioOff",
+          "reason": "Left out: the bench doesn't send it."
+        },
+        {
+          "item": "flag/powerLineOff",
+          "reason": "Left out: the bench doesn't send it."
+        },
+        {
+          "item": "value/ledBrightness",
+          "reason": "Read as 0x0F, below the documented range, so no other value was written. The same value sent back by extended Set was acknowledged."
+        },
+        {
+          "item": "extended/triggerGroup",
+          "reason": "Left out: the bench doesn't send it."
+        }
+      ]
+    }
   ]
 }

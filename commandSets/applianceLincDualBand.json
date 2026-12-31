@@ -201,8 +201,9 @@
       "off": "0x1D",
       "verification": {
         "status": "conflicting",
-        "note": "The Insteon documents give it, but a device didn't do what was asked; the catalog keeps the documented value. Seen on a device running firmware 0x48: asked to turn on, the device kept reporting the flag off, in three bench runs.",
+        "note": "The Insteon documents give it, but a device didn't do what was asked; the catalog keeps the documented value. Seen on a device running firmware 0x48: asked to turn on, the device kept reporting the flag off, in three bench runs. Seen on two devices running firmware 0x46: asked to turn on, each reported the flag off, and asked to turn off, each reported it on.",
         "firmware": [
+          "0x46",
           "0x48"
         ]
       }
@@ -285,9 +286,10 @@
           "through": "0x7F"
         },
         "verification": {
-          "status": "observed",
-          "note": "Seen on a device running firmware 0x48: the extended Get reply held 0x3F (63) in D9 before any change, and followed each extended Set of the LED brightness: 0x40, then 0x3F again.",
+          "status": "conflicting",
+          "note": "The On/Off Module, Dual-Band Developer Notes give 0x11 through 0x7F. Seen on a device running firmware 0x48: the extended Get reply held 0x3F (63) in D9 before any change, and followed each extended Set of the LED brightness: 0x40, then 0x3F again. Seen on a device running firmware 0x46: D9 read 0x0F, below that range.",
           "firmware": [
+            "0x46",
             "0x48"
           ]
         }
