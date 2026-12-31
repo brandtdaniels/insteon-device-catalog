@@ -156,11 +156,33 @@
       }
     },
     {
+      "name": "lightOnFast",
+      "description": "Turns the load on to the level in cmd2 instantly.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x12",
+      "parameter": {
+        "name": "onLevel",
+        "description": "The level to go to, from 0x00 (off) to 0xFF (full).",
+        "range": {
+          "from": 0,
+          "through": 255
+        }
+      }
+    },
+    {
       "name": "lightOff",
       "description": "Turns the load off.",
       "effect": "actuation",
       "idempotent": true,
       "command1": "0x13"
+    },
+    {
+      "name": "lightOffFast",
+      "description": "Turns the load off instantly. The device ignores cmd2.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x14"
     },
     {
       "name": "readStatus",
@@ -172,6 +194,52 @@
       "reply": {
         "name": "onLevel",
         "description": "0x00 when off, 0xFF when on."
+      }
+    },
+    {
+      "name": "instantChange",
+      "description": "Sets the load to the level in cmd2 instantly.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x21",
+      "parameter": {
+        "name": "onLevel",
+        "description": "The level to go to, from 0x00 (off) to 0xFF (full).",
+        "range": {
+          "from": 0,
+          "through": 255
+        }
+      }
+    },
+    {
+      "name": "onAtRampRate",
+      "description": "Turns the load on to a level at a ramp rate, both given in cmd2.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x2E",
+      "parameter": {
+        "name": "levelAndRampRate",
+        "description": "Bits 4 through 7 give the level, which is 16 times their value plus 0x0F, and bits 0 through 3 the ramp rate, which is 2 times their value plus 1."
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x38: the command turned the load on. This relay only switches its load."
+      }
+    },
+    {
+      "name": "offAtRampRate",
+      "description": "Turns the load off at a ramp rate given in cmd2. Bits 4 through 7 are 0.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x2F",
+      "parameter": {
+        "name": "rampRate",
+        "description": "The ramp rate, which is 2 times this value plus 1.",
+        "mask": "0x0F"
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x38: the command turned the load off. The Insteon Developer's Guide (2009) reserves standard commands 0x2F through 0x3F."
       }
     }
   ],
@@ -241,7 +309,8 @@
   ],
   "notes": [
     "The Insteon Developer's Guide (2009) lists 0x0A and above as unused on this code base; later sources add the cleanup report commands 0x0A and 0x0B.",
-    "Earlier sources give D12 as the signal-to-noise ratio and D13 as a count of messages with CRC errors."
+    "Earlier sources give D12 as the signal-to-noise ratio and D13 as a count of messages with CRC errors.",
+    "brightenOneStep, dimOneStep, startManualChange and stopManualChange are left out: a device running firmware 0x38 acknowledged each and its load didn't change."
   ],
   "sources": [
     "Insteon Developer's Guide (2009)"
