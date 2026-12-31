@@ -1,0 +1,90 @@
+import CatalogJSON
+import CatalogRules
+import Testing
+
+/// What a sweep of a device's command space is held to.
+struct SweepRulesTests {
+  private func json(_ text: String) throws -> JSONValue {
+    try JSONParser.parse(text)
+  }
+
+  private func space() throws -> JSONValue {
+    try json(#"{"standard": {"first": "0x0F", "last": "0x10"}, "setFlags": {"first": "0x0C", "last": "0x0D"}}"#)
+  }
+
+  private func problems(_ results: String, skip: String = #"[{"item": "setFlags/0x0C", "reason": "Cuts off."}]"#) throws -> [String] {
+    let profile = try json(#"{"commandSets": [{"commandSet": "made", "category": "0x01", "subcategory": "0x7D"}]}"#)
+    let sets = ["made": try json(#"{"operatingFlags": [{"name": "mute", "on": "0x0D", "off": "0x0C", "writeGuard": "keep"}]}"#)]
+    let sweep = try json(#"{"category": "0x01", "subcategory": "0x7D", "firmware": "0x41", "results": \#(results)}"#)
+
+    return SweepRules.sweepProblems(sweep, space: try space(), skip: try json(skip), profile: profile, commandSets: sets)
+  }
+
+  @Test func theSpaceDoesNotDependOnTheCatalog() throws {
+    #expect(SweepRules.items(of: try space()).map(\.name) == ["standard/0x0F", "standard/0x10", "setFlags/0x0C", "setFlags/0x0D"])
+  }
+
+  @Test func everyValueTestedOrSkippedIsAccepted() throws {
+    #expect(try problems(#"{"standard/0x0F": "ack", "standard/0x10": "nak 0xFD", "setFlags/0x0D": "silent"}"#) == [])
+  }
+
+  @Test func aValueNeitherTestedNorSkippedIsRefused() throws {
+    #expect(try problems(#"{"standard/0x0F": "ack"}"#) == ["has 2 values neither tested nor skipped, from standard/0x10"])
+  }
+
+  @Test func refusedCountsOnlyWhereTheCommandSetGuardsTheValue() throws {
+    #expect(try problems(#"{"standard/0x0F": "refused", "standard/0x10": "ack", "setFlags/0x0D": "refused"}"#) == [
+      "gives standard/0x0F as refused, but no guard of its command set covers it: test it or skip it"
+    ])
+  }
+
+  @Test func aResultHoldsNothingElse() throws {
+    #expect(try problems(#"{"standard/0x0F": "ack 11.22.33", "standard/0x10": "ack", "setFlags/0x0D": "ack"}"#) == [
+      "gives standard/0x0F a result that isn't ack, nak 0xNN, silent or refused"
+    ])
+  }
+
+  @Test func aSkipNamesAValueOfTheSpaceAndWhy() throws {
+    let found = SweepRules.skipProblems(try json(#"[{"item": "standard/0x99", "reason": ""}]"#), space: try space())
+
+    #expect(found == [
+      "skips standard/0x99, which isn't in the command space",
+      "skips standard/0x99 without a reason",
+    ])
+  }
+
+  @Test func aSendersFailureIsNotAResult() {
+    #expect(SweepRules.result(status: 0, output: "Sending\nACK: 02 50\n") == "ack")
+    #expect(SweepRules.result(status: 1, output: "NAK: unknown (cmd2 0xfd)\n") == "nak 0xFD")
+    #expect(SweepRules.result(status: 1, output: "Device 11.22.33 didn't answer.") == "silent")
+    #expect(SweepRules.result(status: 1, output: "insteon never sends it as given.") == "refused")
+    #expect(SweepRules.result(status: 1, output: "the connection to the modem closed") == nil)
+    #expect(SweepRules.result(status: 1, output: "The modem didn't answer.") == nil)
+  }
+
+  @Test func theDeviceMustBeTheOneNamed() {
+    let output = #"note {"category": "0x01", "subcategory": "0x7D", "firmwareVersion": "0x41"}"#
+
+    #expect(SweepRules.identifies(output, category: "0x01", subcategory: "0x7D", firmware: "0x41"))
+    #expect(!SweepRules.identifies(output, category: "0x01", subcategory: "0x7D", firmware: "0x42"))
+    #expect(!SweepRules.identifies("no answer", category: "0x01", subcategory: "0x7D", firmware: "0x41"))
+  }
+
+  @Test func theFirmwareSelectsTheEngine() throws {
+    let profile = try json(
+      #"{"engines": [{"engine": "i2cs", "category": "0x01", "subcategory": "0x7D", "firmware": {"only": ["0x42"]}}]}"#)
+
+    #expect(SweepRules.takesExtendedFlags(profile, category: "0x01", subcategory: "0x7D", firmware: "0x42"))
+    #expect(!SweepRules.takesExtendedFlags(profile, category: "0x01", subcategory: "0x7D", firmware: "0x38"))
+  }
+
+  @Test func aDestructiveCommandIsSkippedAndNoKindIsEmpty() throws {
+    let sets = ["made": try json(#"{"standardCommands": [{"command1": "0x10", "effect": "destructive"}]}"#)]
+
+    #expect(SweepRules.coverageProblems(space: try space(), skip: try json("[]"), commandSets: sets) == [
+      "testing/command-space.json: has no getFlags values",
+      "testing/command-space.json: has no extended values",
+      "testing/skip.json: doesn't skip standard/0x10, which a command set calls destructive",
+    ])
+  }
+}
