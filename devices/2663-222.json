@@ -27,6 +27,11 @@
   ],
   "radio": "dual",
   "role": "both",
+  "settingsButtons": {
+    "buttons": [
+      "0x02"
+    ]
+  },
   "groups": [
     {
       "number": "0x01",
@@ -38,8 +43,7 @@
       "number": "0x02",
       "name": "Outlet 2",
       "role": "both",
-      "type": "bottomOutlet",
-      "perButtonSettings": true
+      "type": "bottomOutlet"
     }
   ],
   "capabilities": [

@@ -33,6 +33,11 @@
   ],
   "radio": "dual",
   "role": "responder",
+  "settingsButtons": {
+    "buttons": [
+      "0x02"
+    ]
+  },
   "groups": [
     {
       "number": "0x01",
@@ -48,8 +53,7 @@
       "number": "0x02",
       "name": "Fan",
       "role": "responder",
-      "type": "fan",
-      "perButtonSettings": true
+      "type": "fan"
     }
   ],
   "capabilities": [

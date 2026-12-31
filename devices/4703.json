@@ -14,6 +14,17 @@
       "subcategory": "0x29"
     }
   ],
+  "settingsButtons": {
+    "buttons": [
+      "0x02",
+      "0x03",
+      "0x04",
+      "0x05",
+      "0x06",
+      "0x07",
+      "0x08"
+    ]
+  },
   "groups": [
     {
       "number": "0x01",
@@ -33,50 +44,43 @@
       "number": "0x02",
       "name": "Button B",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     },
     {
       "number": "0x03",
       "name": "Button C",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     },
     {
       "number": "0x04",
       "name": "Button D",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     },
     {
       "number": "0x05",
       "name": "Button E",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     },
     {
       "number": "0x06",
       "name": "Button F",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     },
     {
       "number": "0x07",
       "name": "Button G",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     },
     {
       "number": "0x08",
       "name": "Button H",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     }
   ],
   "capabilities": [

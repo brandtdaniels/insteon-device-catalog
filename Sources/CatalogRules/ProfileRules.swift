@@ -104,6 +104,25 @@ public enum ProfileRules {
     return problems
   }
 
+  /// Reports settings buttons a product has no use for or doesn't say, and values that are no button.
+  static func settingsButtonProblems(_ profile: JSONValue, readsPerButton: Bool) -> [String] {
+    let listsMoreGroups = profile.list("groups").contains { hexValue($0.text("number") ?? "") != 0x01 }
+    let said = profile.has("settingsButtons")
+
+    if !readsPerButton {
+      return said ? ["it has settingsButtons, but its command sets don't read settings per button"] : []
+    }
+
+    if !said {
+      return listsMoreGroups ? ["it must say in settingsButtons which values besides 0x01 D1 of an extended Get or Set takes"] : []
+    }
+
+    // D1 0x01 also means the whole device, so it's always read; 0x00 and 0xFF are no button.
+    return (profile["settingsButtons"]?.list("buttons") ?? []).compactMap(\.string)
+      .filter { !(0x02...0xFE).contains(hexValue($0)) }
+      .map { "settingsButtons names \($0), which isn't a value from 0x02 to 0xFE" }
+  }
+
   /// The identities that two profiles, or one profile twice, claim for the same firmware.
   public static func overlappingIdentities(_ profiles: [JSONValue]) -> [String] {
     var claimed: [String: [(model: String, low: Int, high: Int)]] = [:]
@@ -162,18 +181,10 @@ public enum ProfileRules {
     let kinds = Set(profile.list("capabilities").compactMap { $0.text("kind") })
     let used = entries.codePointSorted()
 
-    let readsPerButton = entries.contains { commandSets[$0]?["extendedSettings"]?.isSet("perButton") == true }
+    problems += settingsButtonProblems(profile, readsPerButton: entries.contains { commandSets[$0]?["extendedSettings"]?.isSet("perButton") == true })
 
     for group in profile.list("groups") {
       let label = "group \(group["number"]?.messageText ?? "")"
-      // D1 0x01 also means the whole device, so group 0x01 is always read; 0x00 and 0xFF are no button.
-      let canBeChosen = readsPerButton && (0x02...0xFE).contains(hexValue(group.text("number") ?? ""))
-
-      if canBeChosen, !group.has("perButtonSettings") {
-        problems.append("\(label) must say in perButtonSettings whether D1 of an extended Get or Set can name it")
-      } else if !canBeChosen, group.has("perButtonSettings") {
-        problems.append("\(label) has perButtonSettings, which is only for groups 0x02 to 0xFE of a product whose command set reads settings per button")
-      }
       let role = group.text("role") ?? ""
 
       if let type = group.text("type") {

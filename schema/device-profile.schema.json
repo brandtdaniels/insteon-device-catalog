@@ -100,6 +100,27 @@
         }
       }
     },
+    "settingsButtons": {
+      "description": "For a command set whose extendedSettings are perButton: the values besides 0x01 that D1 of an extended Get or Set takes, each holding its own settings. They're often the numbers of the button's groups, but not always. Every such product that lists a group besides 0x01 says them. Omitted, the catalog doesn't know them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "buttons"
+      ],
+      "properties": {
+        "buttons": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/byte"
+          }
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        }
+      }
+    },
     "groups": {
       "description": "The product's ALL-Link groups.",
       "type": "array",
@@ -430,10 +451,6 @@
               "type": "boolean"
             }
           }
-        },
-        "perButtonSettings": {
-          "description": "Whether D1 of an extended Get or Set can name this group, so settings read per button have their own values for it. Said for each group from 0x02 to 0xFE of a product whose command set's extendedSettings are perButton. Group 0x01 is always read.",
-          "type": "boolean"
         },
         "linkable": {
           "description": "How the group can be linked: from the device's buttons, or only by software.",

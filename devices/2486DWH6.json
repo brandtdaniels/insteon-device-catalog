@@ -51,6 +51,19 @@
   ],
   "radio": "powerline",
   "role": "both",
+  "settingsButtons": {
+    "buttons": [
+      "0x03",
+      "0x04",
+      "0x05",
+      "0x06",
+      "0x09"
+    ],
+    "verification": {
+      "status": "inferred",
+      "note": "Buttons 0x01 to 0x08 are the KeypadLinc Line Developer Notes' buttons. 0x09, for the detached load, is read from the group's number, as no document describes it."
+    }
+  },
   "groups": [
     {
       "number": "0x01",
@@ -70,36 +83,31 @@
       "number": "0x03",
       "name": "Button A",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     },
     {
       "number": "0x04",
       "name": "Button B",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     },
     {
       "number": "0x05",
       "name": "Button C",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     },
     {
       "number": "0x06",
       "name": "Button D",
       "role": "both",
-      "type": "button",
-      "perButtonSettings": true
+      "type": "button"
     },
     {
       "number": "0x09",
       "name": "Detached load",
       "role": "responder",
       "type": "light",
-      "perButtonSettings": true,
       "activeWhen": {
         "flag": "detachedLoad",
         "set": true

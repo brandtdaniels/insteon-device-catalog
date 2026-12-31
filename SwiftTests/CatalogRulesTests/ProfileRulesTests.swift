@@ -20,23 +20,32 @@ struct ProfileRulesTests {
     ])
   }
 
-  @Test func aGroupThatDoesNotSayWhetherItChoosesPerButtonSettingsIsReported() throws {
+  @Test func aProductWithMoreGroupsThatDoesNotSayItsSettingsButtonsIsReported() throws {
     let profile = try Fixtures.profile("2663-222")
     let commandSets = ["dualOnOffOutlet": try Fixtures.commandSet("dualOnOffOutlet")]
 
     #expect(ProfileRules.commandSetProblems(for: profile, commandSets: commandSets) == [])
-    #expect(ProfileRules.commandSetProblems(
-      for: profile.removing(["groups", .index(1), "perButtonSettings"]), commandSets: commandSets
-    ) == ["2663-222.json: group 0x02 must say in perButtonSettings whether D1 of an extended Get or Set can name it"])
+    #expect(ProfileRules.commandSetProblems(for: profile.removing(["settingsButtons"]), commandSets: commandSets) == [
+      "2663-222.json: it must say in settingsButtons which values besides 0x01 D1 of an extended Get or Set takes"
+    ])
   }
 
-  @Test func aGroupThatChoosesPerButtonSettingsWithoutACommandSetThatHasThemIsReported() throws {
-    let profile = try Fixtures.profile("2663-222").setting(["groups", .index(0), "perButtonSettings"], "true")
+  @Test func aSettingsButtonThatIsNoButtonIsReported() throws {
+    let profile = try Fixtures.profile("2663-222").setting(["settingsButtons", "buttons"], #"["0x01", "0xFF"]"#)
     let commandSets = ["dualOnOffOutlet": try Fixtures.commandSet("dualOnOffOutlet")]
 
     #expect(ProfileRules.commandSetProblems(for: profile, commandSets: commandSets) == [
-      "2663-222.json: group 0x01 has perButtonSettings, which is only for groups 0x02 to 0xFE of a product whose command set reads settings per button"
+      "2663-222.json: settingsButtons names 0x01, which isn't a value from 0x02 to 0xFE",
+      "2663-222.json: settingsButtons names 0xFF, which isn't a value from 0x02 to 0xFE"
     ])
+  }
+
+  @Test func settingsButtonsWithoutACommandSetThatReadsPerButtonAreReported() throws {
+    let profile = try Fixtures.profile("2663-222").removing(["commandSets"])
+
+    #expect(ProfileRules.commandSetProblems(for: profile, commandSets: [:]).contains(
+      "2663-222.json: it has settingsButtons, but its command sets don't read settings per button"
+    ))
   }
 
   @Test func aCapabilityKindUsedTwiceIsReported() throws {
