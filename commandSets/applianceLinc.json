@@ -156,11 +156,33 @@
       }
     },
     {
+      "name": "lightOnFast",
+      "description": "Turns the load on to the level in cmd2 instantly.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x12",
+      "parameter": {
+        "name": "onLevel",
+        "description": "The level to go to, from 0x00 (off) to 0xFF (full).",
+        "range": {
+          "from": 0,
+          "through": 255
+        }
+      }
+    },
+    {
       "name": "lightOff",
       "description": "Turns the load off.",
       "effect": "actuation",
       "idempotent": true,
       "command1": "0x13"
+    },
+    {
+      "name": "lightOffFast",
+      "description": "Turns the load off instantly. The device ignores cmd2.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x14"
     },
     {
       "name": "readStatus",
@@ -172,6 +194,52 @@
       "reply": {
         "name": "onLevel",
         "description": "0x00 when off, 0xFF when on."
+      }
+    },
+    {
+      "name": "instantChange",
+      "description": "Sets the load to the level in cmd2 instantly.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x21",
+      "parameter": {
+        "name": "onLevel",
+        "description": "The level to go to, from 0x00 (off) to 0xFF (full).",
+        "range": {
+          "from": 0,
+          "through": 255
+        }
+      }
+    },
+    {
+      "name": "onAtRampRate",
+      "description": "Turns the load on to a level at a ramp rate, both given in cmd2.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x2E",
+      "parameter": {
+        "name": "levelAndRampRate",
+        "description": "Bits 4 through 7 give the level, which is 16 times their value plus 0x0F, and bits 0 through 3 the ramp rate, which is 2 times their value plus 1."
+      },
+      "verification": {
+        "status": "conflicting",
+        "note": "The SwitchLinc 2-Wire Dimmer Developer Notes give the level as 16 times bits 4 through 7 plus 0x0F and the ramp rate as 2 times bits 0 through 3 plus 1, as used here; the Insteon Developer's Guide (2009) prints bits 4 through 7 as the on-level plus 0x0F and bits 0 through 3 as 2 times the ramp rate plus 1. Seen on a device running firmware 0x38: the command turned the load on. This relay only switches its load."
+      }
+    },
+    {
+      "name": "offAtRampRate",
+      "description": "Turns the load off at a ramp rate given in cmd2. Bits 4 through 7 are 0.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x2F",
+      "parameter": {
+        "name": "rampRate",
+        "description": "The ramp rate, which is 2 times this value plus 1.",
+        "mask": "0x0F"
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x38: the command turned the load off. The Insteon Developer's Guide (2009) reserves standard commands 0x2F through 0x3F."
       }
     }
   ],
@@ -208,6 +276,7 @@
           "command": "lightOff"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -216,6 +285,7 @@
             "label": "On or off",
             "description": "0x00 turns the load off when the controller's On arrives, 0xFF on.",
             "table": "onOff",
+            "default": "0xFF",
             "verification": {
               "status": "inferred",
               "note": "Read from the On/Off Outlet and On/Off Module, Dual-Band Developer Notes, which give Data 1 as the on-level; no document describes this product's records. Inferred: seen on two i2CS devices (Outdoor On/Off Plug 2634-222 firmware 0x42, On/Off Plug 2635-222 firmware 0x48) linked to a Hub 2245, the device itself writes its responder record when it's linked remotely or with the SET button, and takes Data 1 from the load's state at that moment: the two plugs wrote 0x00 when the load was off and 0xFF when it was on. The On/Off Plug 2635-222 Owner's Manual says to make sure the module is on before linking it as a responder; the On/Off Module 2456S3 Owner's Manual and the Outdoor On/Off Module 2456S3E Owner's Manual say to set the load to the state the link should recall before linking it as a responder. The values given here are what to write when writing the record by hand."
@@ -239,10 +309,12 @@
   ],
   "notes": [
     "The Insteon Developer's Guide (2009) lists 0x0A and above as unused on this code base; later sources add the cleanup report commands 0x0A and 0x0B.",
-    "Earlier sources give D12 as the signal-to-noise ratio and D13 as a count of messages with CRC errors."
+    "Earlier sources give D12 as the signal-to-noise ratio and D13 as a count of messages with CRC errors.",
+    "brightenOneStep, dimOneStep, startManualChange and stopManualChange are left out: a device running firmware 0x38 acknowledged each and its load didn't change."
   ],
   "sources": [
-    "Insteon Developer's Guide (2009)"
+    "Insteon Developer's Guide (2009)",
+    "SwitchLinc 2-Wire Dimmer Developer Notes"
   ],
   "valueTables": [
     {

@@ -33,6 +33,11 @@ steps and the "Before pushing" list; run that list, don't copy it here.
   person to decide.
 - The file holds no address, host, path or account data.
 
+- A test of a device's commands goes in the profile's `commandSupport`, every item, for the one
+  firmware version tested (README, "Command support by firmware"). `catalog check` refuses a
+  partial record. When a command set gains an item, each record that uses the set lists it as
+  `notTested`.
+
 ### (c) A command set
 - Flags, settings and commands are protocol terms. No two flags share a bit and no two commands
   share a command. A flag linking may change on its own is on the command set's allowlist,

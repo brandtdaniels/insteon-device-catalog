@@ -28,6 +28,10 @@ enum PresentationRules {
       takesParameter: Dictionary((standard + extended).map { ($0.text("name") ?? "", $0.has("parameter")) }, uniquingKeysWith: { $1 })
     )
 
+    if commandSet["categoryFallback"] != nil, groupTypes.count != 1 {
+      problems.append("a categoryFallback takes exactly one group type")
+    }
+
     for groupType in groupTypes {
       problems += groupTypeProblems(groupType, context: context)
     }
@@ -158,6 +162,10 @@ enum PresentationRules {
       problems.append("\(label) names an action twice")
     }
 
+    if groupType.isSet("recordsSwitchedState"), kind != "relay" {
+      problems.append("\(label) records a switched state, which only a relay group type does")
+    }
+
     if let holding = groupType["stateHolding"] {
       problems += stateHoldingProblems(holding, kind: kind, names: names, label: label, flagNames: context.flagNames)
     }
@@ -227,7 +235,7 @@ enum PresentationRules {
         problems.append("\(what) gives no value, range, table or perGroup")
       }
 
-      if entry.isSet("perGroup"), ["value", "range", "table", "unit"].contains(where: entry.has) {
+      if entry.isSet("perGroup"), ["value", "default", "range", "table", "unit"].contains(where: entry.has) {
         problems.append("\(what) is perGroup but also gives a value, range, table or unit")
       }
 
@@ -247,11 +255,23 @@ enum PresentationRules {
         problems.append("\(what) is outside its range")
       }
 
+      if entry.has("value"), entry.has("default") {
+        problems.append("\(what) has a value, so it takes no default")
+      }
+
+      if let fallback = entry.text("default"), let bounds, !within(hexValue(fallback), bounds) {
+        problems.append("\(what)'s default is outside its range")
+      }
+
       if let name = entry.text("table"), let table = tables[name] {
         let values = table.list("values").map { hexValue($0.text("value") ?? "") }
 
         if let value = entry.text("value"), !values.contains(hexValue(value)) {
           problems.append("\(what)'s value isn't in its table")
+        }
+
+        if let fallback = entry.text("default"), !values.contains(hexValue(fallback)) {
+          problems.append("\(what)'s default isn't in its table")
         }
 
         if let bounds, values.contains(where: { !within($0, bounds) }) {

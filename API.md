@@ -386,7 +386,7 @@ names one in `type`, which every command set its identities use must have:
 ```
 
 - `kind` is `dimmer`, `relay`, `fan`, `sensor`, `button`, `windowCovering`, for a window
-  covering or other motorized cover that opens and closes, `alarm` or `arming`.
+  covering or other motorized cover that opens and closes, `alarm`, `arming` or `lock`.
 - `state` names the standard command whose acknowledgment carries the group's state in cmd2.
   With `bitPerGroup`, the reply holds one bit per group, group 1 in bit 0, as a keypad's LEDs or
   a dual outlet's outlets do; `ranges` name ranges of the value, such as a fan's speeds. With
@@ -555,6 +555,28 @@ changes what a link records; until then a command set has no `linkingChanges`.
 "linkingChanges": [{ "flag": "exampleFlag" }]
 ```
 
+## Defaults a command set gives
+
+- A command set with `categoryFallback` is for a device of its `category` whose profile names no
+  group types: the device has one group, group 1, of the set's one group type, controlled with its
+  standard commands. No profile names such a set. `linksAtLoadLevel` says that a device of the
+  category that has a profile takes its load's level as its on-level when it links as a responder,
+  so software may turn it fully on before it links it.
+- A relay group type's `recordsSwitchedState` says that a responder record holds, as Data 1, the
+  state a controller's group On switches the group to: `0x00` for off and `0xFF` for on.
+- A link data byte's `default` is what a new link's record holds when whoever makes the link
+  names no value for it.
+
+## Command support
+
+A profile's `commandSupport` says what tested devices did, one record for each `category`,
+`subcategory` and `firmware`. A record's `supported`, `notSupported` and `notTested` together name
+every item of the command set that version uses, as its section and name, such as `flag/NAME` or
+`command/NAME`, and each standard read, such as `read/ping`; a read the set lists as a command of its own is recorded
+under that command, as `command/readStatus`. Software takes a result only for the
+exact firmware version the record names; for any other version, and for a `notTested` item, support
+is unknown, not absent.
+
 ## What a command does
 
 Every flag command, standard command, extended command and serial command carries an `effect` and
@@ -585,11 +607,11 @@ The rest of a command set takes its effect from where it sits, so it carries no 
 
 | Item | Effect |
 | --- | --- |
-| An operating flag's `on` and `off` | `configuration`, idempotent: Set Operating Flags with a fixed cmd2. Its `guard` decides whether an app writes it. |
-| An extended settings write | `configuration`, idempotent: an extended Set writes absolute bytes. `flagsQuery` and guards decide what it may change. |
+| An operating flag's `on` and `off` | The flag's `effect`, or `configuration` when it gives none, idempotent: Set Operating Flags with a fixed cmd2. Its `guard` decides whether an app writes it. |
+| An extended settings write | The write's `effect`, or `configuration` when it gives none, idempotent: an extended Set writes absolute bytes. `flagsQuery` and guards decide what it may change. |
 | A group type's `actions` | The effect of the command each names, which the build requires to be `actuation`. |
 | A group type's `state` | The effect of the command it names, which the build requires to be `readOnly`. |
-| A flag's `onCommand` and `offCommand`, and a value's `write` | The effect of the command each names, which the build requires to be `configuration`. |
+| A flag's `onCommand` and `offCommand`, and a value's `write` | The effect of the command each names, which the build requires to be the flag's effect for a flag and `configuration` for a value. |
 | `linkingChanges` | `configuration`, under the link operation that changes them. |
 | A keepAwake message | The named command's or flag's effect, or its own `effect` when given as bytes; the build requires `configuration` and idempotent. |
 | A lifecycle `send` step | None: it names a command for a person, by its Insteon Developer's Guide name. |

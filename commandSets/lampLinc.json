@@ -419,11 +419,67 @@
       }
     },
     {
+      "name": "lightOnFast",
+      "description": "Turns the load on to the level in cmd2 instantly.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x12",
+      "parameter": {
+        "name": "onLevel",
+        "description": "The level to go to, from 0x00 (off) to 0xFF (full).",
+        "range": {
+          "from": 0,
+          "through": 255
+        }
+      }
+    },
+    {
       "name": "lightOff",
       "description": "Turns the load off at the saved ramp rate.",
       "effect": "actuation",
       "idempotent": true,
       "command1": "0x13"
+    },
+    {
+      "name": "lightOffFast",
+      "description": "Turns the load off instantly. The device ignores cmd2.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x14"
+    },
+    {
+      "name": "brightenOneStep",
+      "description": "Brightens the load one step of 32 from off to full. The device ignores cmd2.",
+      "effect": "actuation",
+      "idempotent": false,
+      "command1": "0x15"
+    },
+    {
+      "name": "dimOneStep",
+      "description": "Dims the load one step of 32 from off to full. The device ignores cmd2.",
+      "effect": "actuation",
+      "idempotent": false,
+      "command1": "0x16"
+    },
+    {
+      "name": "startManualChange",
+      "description": "Starts brightening or dimming the load until a stop manual change command.",
+      "effect": "actuation",
+      "idempotent": false,
+      "command1": "0x17",
+      "parameter": {
+        "name": "direction",
+        "description": "Which way to change the level.",
+        "kind": "enumeration",
+        "enumeration": "manualChangeDirection"
+      }
+    },
+    {
+      "name": "stopManualChange",
+      "description": "Stops a manual change. The device ignores cmd2.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x18"
     },
     {
       "name": "readStatus",
@@ -437,6 +493,63 @@
         "description": "The load's level, from 0x00 (off) to 0xFF (full).",
         "unit": "percent",
         "scale": 0.392157
+      }
+    },
+    {
+      "name": "instantChange",
+      "description": "Sets the load to the level in cmd2 instantly.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x21",
+      "parameter": {
+        "name": "onLevel",
+        "description": "The level to go to, from 0x00 (off) to 0xFF (full).",
+        "range": {
+          "from": 0,
+          "through": 255
+        }
+      }
+    },
+    {
+      "name": "onAtRampRate",
+      "description": "Turns the load on to a level at a ramp rate, both given in cmd2.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x2E",
+      "parameter": {
+        "name": "levelAndRampRate",
+        "description": "Bits 4 through 7 give the level, which is 16 times their value plus 0x0F, and bits 0 through 3 the ramp rate, which is 2 times their value plus 1."
+      },
+      "verification": {
+        "status": "conflicting",
+        "note": "The SwitchLinc 2-Wire Dimmer Developer Notes give the level as 16 times bits 4 through 7 plus 0x0F and the ramp rate as 2 times bits 0 through 3 plus 1, as used here; the Insteon Developer's Guide (2009) prints bits 4 through 7 as the on-level plus 0x0F and bits 0 through 3 as 2 times the ramp rate plus 1. Seen on a device running firmware 0x41: cmd2 0x8F left the load at level 0x8F, as the reading used here gives."
+      }
+    },
+    {
+      "name": "offAtRampRate",
+      "description": "Turns the load off at a ramp rate given in cmd2. Bits 4 through 7 are 0.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x2F",
+      "parameter": {
+        "name": "rampRate",
+        "description": "The ramp rate, which is 2 times this value plus 1.",
+        "mask": "0x0F"
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x41: the command turned the load off. The Insteon Developer's Guide (2009) reserves standard commands 0x2F through 0x3F."
+      }
+    },
+    {
+      "name": "beep",
+      "description": "Beeps once, as pressing the SET button does. The device ignores cmd2.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x30",
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x41: the command beeped audibly. The Insteon Developer's Guide (2009) reserves standard commands 0x2F through 0x3F."
       }
     }
   ],
@@ -473,6 +586,7 @@
             },
             "unit": "percent",
             "scale": 0.392157,
+            "default": "0xFF",
             "verification": {
               "status": "inferred",
               "note": "Read from the Insteon Developer's Guide (2009), which gives Data 1 as the on-level and Data 2 as the ramp rate as examples, and from the KeypadLinc Line and LED Bulb Developer Notes. Inferred: seen on two i2CS devices (Outdoor On/Off Plug 2634-222 firmware 0x42, On/Off Plug 2635-222 firmware 0x48) linked to a Hub 2245, the device itself writes its responder record when it's linked remotely or with the SET button, and takes Data 1 from the load's state at that moment: the two plugs wrote 0x00 when the load was off and 0xFF when it was on. The On/Off Plug 2635-222 Owner's Manual says to make sure the module is on before linking it as a responder; the Dimmer Plug 2457D2 Owner's Manual says to turn the load on before linking it as a responder. The values given here are what to write when writing the record by hand."
@@ -484,6 +598,7 @@
             "label": "Ramp rate",
             "description": "How fast the group goes to its on-level.",
             "table": "rampRate",
+            "default": "0x1C",
             "verification": {
               "status": "inferred",
               "note": "Read from the Insteon Developer's Guide (2009), which gives Data 1 as the on-level and Data 2 as the ramp rate as examples, and from the KeypadLinc Line and LED Bulb Developer Notes."
@@ -499,6 +614,23 @@
     "Earlier sources give D12 as the signal-to-noise ratio and D13 as a count of messages with CRC errors."
   ],
   "sources": [
-    "Insteon Developer's Guide (2009)"
+    "Insteon Developer's Guide (2009)",
+    "SwitchLinc 2-Wire Dimmer Developer Notes"
+  ],
+  "enumerations": [
+    {
+      "name": "manualChangeDirection",
+      "description": "Which way a manual change moves the level.",
+      "values": [
+        {
+          "value": "0x00",
+          "name": "down"
+        },
+        {
+          "value": "0x01",
+          "name": "up"
+        }
+      ]
+    }
   ]
 }

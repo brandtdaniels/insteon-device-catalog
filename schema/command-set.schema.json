@@ -56,6 +56,28 @@
         "$ref": "#/$defs/valueTable"
       }
     },
+    "categoryFallback": {
+      "description": "Makes this the command set for a lighting device whose profile names no group types: the device has one group, group 1, of this set's one group type, controlled with this set's standard commands.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "linksAtLoadLevel"
+      ],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/byte",
+          "description": "The device category it applies to."
+        },
+        "linksAtLoadLevel": {
+          "description": "Whether a device of the category that has a profile takes its load's level as its on-level when it links as a responder, so turning it fully on first makes the link turn it fully on.",
+          "type": "boolean"
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        }
+      }
+    },
     "operatingFlags": {
       "description": "Bits of a Get Operating Flags reply, and the Set Operating Flags commands that change them.",
       "type": "array",
@@ -231,6 +253,13 @@
           "enum": [
             "keep",
             "neverSet"
+          ]
+        },
+        "effect": {
+          "description": "What setting or clearing the bit does, where it's more than a setting kept for later: actuation, it changes what the device does at once, such as disarming a siren or lighting LEDs; destructive, as for a command. Omitted, it's configuration.",
+          "enum": [
+            "actuation",
+            "destructive"
           ]
         }
       }
@@ -489,6 +518,13 @@
         },
         "verification": {
           "$ref": "#/$defs/verification"
+        },
+        "effect": {
+          "description": "What the write does, where it's more than a setting kept for later: actuation, it changes what the device does at once, such as disarming a siren or lighting LEDs; destructive, as for a command. Omitted, it's configuration.",
+          "enum": [
+            "actuation",
+            "destructive"
+          ]
         }
       }
     },
@@ -972,7 +1008,7 @@
       ],
       "properties": {
         "status": {
-          "description": "documented: an Insteon document gives the value, as when the field is omitted, and the note says more. inferred: no document states it; it's read from an example, a similar product or the product's behavior, as the note explains. conflicting: Insteon's documents disagree; the note says what each gives, and the value is the one the catalog uses. observed: the value has been seen on a device, running the firmware versions listed; the note says what was seen.",
+          "description": "documented: an Insteon document gives the value, as when the field is omitted, and the note says more. inferred: no document states it; it's read from an example, a similar product or the product's behavior, as the note explains. conflicting: Insteon's documents disagree, or a device didn't do what the value says; the note says what each gives, and the value is the one the catalog uses. observed: the value has been seen on a device, running the firmware versions listed; the note says what was seen.",
           "enum": [
             "documented",
             "inferred",
@@ -1089,7 +1125,7 @@
           "$ref": "#/$defs/label"
         },
         "kind": {
-          "description": "What it is: a dimmer, a relay or outlet switched on and off, a fan with speeds, a sensor or input that only reports, a button that controls other devices, a window covering or other motorized cover that opens and closes, an alarm that sounds when the device is armed in one of its armModes and a linked device triggers it, or an arming group that arms the device in its armModes.",
+          "description": "What it is: a dimmer, a relay or outlet switched on and off, a fan with speeds, a sensor or input that only reports, a button that controls other devices, a window covering or other motorized cover that opens and closes, an alarm that sounds when the device is armed in one of its armModes and a linked device triggers it, an arming group that arms the device in its armModes, or a lock that locks and unlocks a door.",
           "enum": [
             "dimmer",
             "relay",
@@ -1098,7 +1134,8 @@
             "button",
             "windowCovering",
             "alarm",
-            "arming"
+            "arming",
+            "lock"
           ]
         },
         "state": {
@@ -1267,6 +1304,10 @@
             ]
           }
         },
+        "recordsSwitchedState": {
+          "description": "For a relay group: whether a responder record holds, as Data 1, the state a controller's group On switches the group to, 0x00 for off and 0xFF for on, with a group Off switching it to the other. Omitted, false.",
+          "type": "boolean"
+        },
         "linkData": {
           "description": "What Data 1 to 3 of an ALL-Link database record hold for the group: in a responder's record, the state the group goes to when its controller's group command arrives; in a controller's record, what it keeps about the responder.",
           "type": "object",
@@ -1364,6 +1405,10 @@
         "value": {
           "$ref": "#/$defs/byte",
           "description": "The value to write, when it's fixed, such as the FanLinc fan's button number."
+        },
+        "default": {
+          "$ref": "#/$defs/byte",
+          "description": "What a new link's record holds in this byte when whoever makes the link names no value, such as full on for an on-level. A byte with a value has no default."
         },
         "range": {
           "type": "object",

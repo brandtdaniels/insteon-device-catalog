@@ -48,6 +48,8 @@ extension RepositoryRoot {
       commandSets.append(file.value)
     }
 
+    problems += CommandSetRules.fallbackProblems(commandSets)
+
     let commandSetsById = CommandSetRules.byId(commandSets)
 
     for profile in profiles {

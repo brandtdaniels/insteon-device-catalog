@@ -1,0 +1,112 @@
+{
+  "id": "dimmableLighting",
+  "name": "Dimmable lighting",
+  "description": "For a dimmable lighting device whose profile names no group types: one load that dims, with Light On, Light Off and Light Status Request.",
+  "categoryFallback": {
+    "category": "0x01",
+    "linksAtLoadLevel": true,
+    "verification": {
+      "status": "inferred",
+      "note": "Read from the On/Off Switch 2477S Owner's Manual and the On/Off Plug 2635-222 Owner's Manual, which say to set the load before linking a switched product as a responder, and applied to dimmers because a dimmer records its level in the same byte; no document says it of the whole category."
+    }
+  },
+  "standardCommands": [
+    {
+      "name": "lightOn",
+      "description": "Turns the load on to the level in cmd2.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x11",
+      "parameter": {
+        "name": "onLevel",
+        "description": "The level to go to.",
+        "range": {
+          "from": 0,
+          "through": 255
+        }
+      }
+    },
+    {
+      "name": "lightOff",
+      "description": "Turns the load off.",
+      "effect": "actuation",
+      "idempotent": true,
+      "command1": "0x13"
+    },
+    {
+      "name": "readStatus",
+      "description": "Reads the load's level.",
+      "effect": "readOnly",
+      "idempotent": true,
+      "command1": "0x19",
+      "command2": "0x00",
+      "reply": {
+        "name": "onLevel",
+        "description": "The load's level.",
+        "scale": 0.39215686274509803,
+        "unit": "percent"
+      }
+    }
+  ],
+  "groupTypes": [
+    {
+      "name": "light",
+      "label": "Light",
+      "kind": "dimmer",
+      "state": {
+        "command": "readStatus"
+      },
+      "actions": [
+        {
+          "name": "on",
+          "label": "On",
+          "command": "lightOn"
+        },
+        {
+          "name": "off",
+          "label": "Off",
+          "command": "lightOff"
+        }
+      ],
+      "linkData": {
+        "responder": [
+          {
+            "byte": 1,
+            "name": "onLevel",
+            "label": "On-level",
+            "description": "What the load goes to when the controller's On arrives, 0x00 off to 0xFF full.",
+            "range": {
+              "from": "0x00",
+              "through": "0xFF"
+            },
+            "default": "0xFF",
+            "verification": {
+              "status": "inferred",
+              "note": "The Insteon Developer's Guide (2009) gives Data 1 as link-specific data, for example the on-level, and Data 2, for example the ramp rate; no document says it of every device of the category."
+            }
+          },
+          {
+            "byte": 2,
+            "name": "rampRate",
+            "label": "Ramp rate",
+            "description": "How fast the load goes to its on-level.",
+            "range": {
+              "from": "0x00",
+              "through": "0x1F"
+            },
+            "default": "0x1C",
+            "verification": {
+              "status": "inferred",
+              "note": "The Insteon Developer's Guide (2009) gives Data 1 as link-specific data, for example the on-level, and Data 2, for example the ramp rate; no document says it of every device of the category."
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "sources": [
+    "Insteon Developer's Guide (2009)",
+    "On/Off Switch 2477S Owner's Manual",
+    "On/Off Plug 2635-222 Owner's Manual"
+  ]
+}

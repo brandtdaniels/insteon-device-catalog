@@ -201,6 +201,14 @@
         }
       }
     },
+    "commandSupport": {
+      "description": "What devices of the product did with each command, one record for each identity and firmware version a device was tested at. A record says nothing about another firmware version.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/supportRecord"
+      }
+    },
     "notes": {
       "description": "Behavior worth knowing that no capability describes.",
       "type": "array",
@@ -222,6 +230,80 @@
     }
   },
   "$defs": {
+    "supportItem": {
+      "description": "An item of a command set, as its section and name, or a standard read.",
+      "type": "string",
+      "pattern": "^(read|flag|reading|value|write|flagCommand|command|extended|serial)/[A-Za-z0-9]+$"
+    },
+    "supportResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "reason"
+      ],
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/supportItem"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "supportRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "subcategory",
+        "firmware",
+        "observedWith",
+        "supported",
+        "notSupported",
+        "notTested"
+      ],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/byte"
+        },
+        "subcategory": {
+          "$ref": "#/$defs/byte"
+        },
+        "firmware": {
+          "description": "The one firmware version the tested device reported.",
+          "$ref": "#/$defs/byte"
+        },
+        "observedWith": {
+          "description": "What sent the commands, such as a Hub and its modem firmware.",
+          "type": "string",
+          "minLength": 1
+        },
+        "supported": {
+          "description": "The items the device did what the command set says with.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/supportItem"
+          }
+        },
+        "notSupported": {
+          "description": "The items the device refused or did nothing with.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/supportResult"
+          }
+        },
+        "notTested": {
+          "description": "The items no result was had for, each with why. Not supported and not tested are different: nothing is known of these.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/supportResult"
+          }
+        }
+      }
+    },
     "byte": {
       "description": "A byte, written as 0x followed by two uppercase hexadecimal digits.",
       "type": "string",
@@ -655,7 +737,7 @@
       ],
       "properties": {
         "status": {
-          "description": "documented: an Insteon document gives the value, as when the field is omitted, and the note says more. inferred: no document states it; it's read from an example, a similar product or the product's behavior, as the note explains. conflicting: Insteon's documents disagree; the note says what each gives, and the value is the one the catalog uses. observed: the value has been seen on a device, running the firmware versions listed; the note says what was seen.",
+          "description": "documented: an Insteon document gives the value, as when the field is omitted, and the note says more. inferred: no document states it; it's read from an example, a similar product or the product's behavior, as the note explains. conflicting: Insteon's documents disagree, or a device didn't do what the value says; the note says what each gives, and the value is the one the catalog uses. observed: the value has been seen on a device, running the firmware versions listed; the note says what was seen.",
           "enum": [
             "documented",
             "inferred",

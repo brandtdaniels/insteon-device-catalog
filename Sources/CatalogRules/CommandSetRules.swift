@@ -18,6 +18,25 @@ public enum CommandSetRules {
     Dictionary(commandSets.map { ($0.text("id") ?? "", $0) }, uniquingKeysWith: { $1 })
   }
 
+  /// The problems in the category fallbacks of all the command sets: a category has at most one.
+  public static func fallbackProblems(_ commandSets: [JSONValue]) -> [String] {
+    var first: [String: String] = [:]
+    var problems: [String] = []
+
+    for commandSet in commandSets {
+      guard let category = commandSet["categoryFallback"]?.text("category") else { continue }
+      let id = commandSet.text("id") ?? ""
+
+      if let other = first[category] {
+        problems.append("\(other) and \(id) are both the fallback for category \(category)")
+      } else {
+        first[category] = id
+      }
+    }
+
+    return problems
+  }
+
   /// The problems in a command set that passed its schema, one message each, in the order the
   /// rules find them: names used twice, flags sharing a bit or a command, values sharing a byte,
   /// writes sharing a selector or filling a byte twice, then the message, presentation and effect rules.

@@ -550,6 +550,7 @@
       {
         "name": "ledMask",
         "description": "Turns the button LEDs on and off.",
+        "effect": "actuation",
         "selector": "0x09",
         "perButton": false,
         "bytes": [
@@ -744,6 +745,7 @@
             },
             "unit": "percent",
             "scale": 0.392157,
+            "default": "0xFF",
             "verification": {
               "status": "inferred",
               "note": "Read from the Insteon Developer's Guide (2009), which gives Data 1 as the on-level and Data 2 as the ramp rate as examples, and from the KeypadLinc Line and LED Bulb Developer Notes. Inferred: seen on two i2CS devices (Outdoor On/Off Plug 2634-222 firmware 0x42, On/Off Plug 2635-222 firmware 0x48) linked to a Hub 2245, the device itself writes its responder record when it's linked remotely or with the SET button, and takes Data 1 from the load's state at that moment: the two plugs wrote 0x00 when the load was off and 0xFF when it was on. The On/Off Plug 2635-222 Owner's Manual says to make sure the module is on before linking it as a responder. The values given here are what to write when writing the record by hand."
@@ -755,6 +757,7 @@
             "label": "Ramp rate",
             "description": "How fast the group goes to its on-level.",
             "table": "rampRate",
+            "default": "0x1C",
             "verification": {
               "status": "inferred",
               "note": "Read from the Insteon Developer's Guide (2009), which gives Data 1 as the on-level and Data 2 as the ramp rate as examples, and from the KeypadLinc Line and LED Bulb Developer Notes."
@@ -795,6 +798,7 @@
           "command": "lightOff"
         }
       ],
+      "recordsSwitchedState": true,
       "linkData": {
         "responder": [
           {
@@ -803,6 +807,7 @@
             "label": "On or off",
             "description": "0x00 turns the load off when the controller's On arrives, 0xFF on.",
             "table": "onOff",
+            "default": "0xFF",
             "verification": {
               "status": "inferred",
               "note": "Read from the On/Off Outlet and On/Off Module, Dual-Band Developer Notes, which give Data 1 as the on-level; no document describes this product's records. Inferred: seen on two i2CS devices (Outdoor On/Off Plug 2634-222 firmware 0x42, On/Off Plug 2635-222 firmware 0x48) linked to a Hub 2245, the device itself writes its responder record when it's linked remotely or with the SET button, and takes Data 1 from the load's state at that moment: the two plugs wrote 0x00 when the load was off and 0xFF when it was on. The On/Off Plug 2635-222 Owner's Manual says to make sure the module is on before linking it as a responder. The values given here are what to write when writing the record by hand."
@@ -829,8 +834,7 @@
     "A Get with 0x01 in D3 returns the on and off times of group D1 in D3 through D10, and a Get with 0x02 in D3 returns the time of day in D3 through D6, in the layout the Sets use.",
     "The Insteon Developer's Guide (2009) gives ramp rates 0x00 through 0x1F as 0.1 second to 9 minutes; the table makes 0x01 8 minutes and 0x00 2 seconds.",
     "Earlier sources and the Insteon Developer's Guide (2009) give D14 of the reply as the trigger mask; later sources moved the trigger mask to query 0x08 and use D14 for the radio group mask.",
-    "The Insteon Developer's Guide (2009) sets selectors 0x08 through 0x0C one button at a time; other sources write the whole mask.",
-    "The ledMask write is an extended Set, so it's configuration, though it turns LEDs on and off at once: the catalog has no field that gives an extended settings write another effect."
+    "The Insteon Developer's Guide (2009) sets selectors 0x08 through 0x0C one button at a time; other sources write the whole mask."
   ],
   "sources": [
     "Insteon Developer's Guide (2009)"

@@ -31,14 +31,20 @@ same pull request.
   matches. A change to a file under `schema/` needs a VERSION bump, and a change that only adds
   data does not. `swift run catalog version-check BASE_SHA` enforces it against a pull request's base.
 
+## Device tests
+
+A device test covers every command the catalog lists for the device, and each result is recorded
+for the one firmware version tested, in the profile's `commandSupport`. Nothing is carried from one
+firmware version to another. `swift run catalog check` refuses a record that leaves a command out.
+
 ## How a change goes
 
 1. Say what the change adds and which source backs it.
 2. Write the failing test or the failing profile check first (`SwiftTests/`, `swift run catalog check`).
 3. Add the data or the schema field, then run `swift run catalog check` and
    `swift test`.
-4. One logical change per commit; commit messages and pull request text carry no attribution
-   lines: no "Generated with Claude Code" line, no "Requested by" line and no claude.ai session or
+4. One logical change per commit, one that `scripts/check-commits.sh` accepts. Pull request text
+   carries no attribution lines: no "Generated with Claude Code" line, no "Requested by" line and no claude.ai session or
    project link, which the Why job fails.
 5. Open a draft pull request from `.github/pull_request_template.md`, keeping its five sections in order:
    Why, What changes, Checks, Hardware test, Open decisions. Put detail under `###` headings. The
@@ -69,6 +75,8 @@ A push to main publishes the catalog. swift-insteon bundles a copy and reads one
   commit, each image to a digest and each job a time limit. CI also lints the workflows with
   actionlint.
 - A change to `AGENTS.md`, `CLAUDE.md` or a skill passes `swift run catalog instructions`.
+- A change that adds or edits a doc passes `swift run catalog docs`.
 - No em dash or en dash anywhere, in data, docs, commits or pull request text.
-- Check `git log -1 --format=%ae` against the identity the repository is configured with before
-  every push.
+- `scripts/check-commits.sh origin/main` passes. It refuses a commit that an AI tool authored or is
+  credited in, and CI runs it. In a clone that hasn't had it, run `scripts/check-commits.sh --setup`
+  first. Where a tool or a hook asks for an agent's identity, the check wins.

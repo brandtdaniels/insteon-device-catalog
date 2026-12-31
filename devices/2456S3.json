@@ -31,6 +31,23 @@
           "0xD6"
         ]
       }
+    },
+    {
+      "engine": "i2",
+      "category": "0x02",
+      "subcategory": "0x09",
+      "firmware": {
+        "only": [
+          "0x38"
+        ]
+      },
+      "verification": {
+        "status": "observed",
+        "note": "Seen on a device running firmware 0x38: Get Insteon Engine Version (cmd1 0x0D) was acknowledged with cmd2 0x01, i2.",
+        "firmware": [
+          "0x38"
+        ]
+      }
     }
   ],
   "commandSets": [
@@ -273,6 +290,57 @@
       ]
     }
   },
+  "commandSupport": [
+    {
+      "category": "0x02",
+      "subcategory": "0x09",
+      "firmware": "0x38",
+      "observedWith": "A Hub 2 and the insteon command, on three devices that gave the same results. Writable flags and values were written, read back and restored, the load commands were checked by reading the status back, and the rest were only read. The load itself wasn't watched.",
+      "supported": [
+        "read/engineVersion",
+        "read/idRequest",
+        "read/ping",
+        "read/allLinkDatabase",
+        "flag/ledOnTransmit",
+        "flag/ledOff",
+        "flag/loadSense",
+        "flag/cleanupReport",
+        "reading/databaseDelta",
+        "value/x10HouseCode",
+        "value/x10UnitCode",
+        "value/signalToNoiseCount",
+        "value/signalToNoiseLastFailure",
+        "command/lightOn",
+        "command/lightOff",
+        "command/readStatus",
+        "command/lightOnFast",
+        "command/lightOffFast",
+        "command/instantChange",
+        "command/onAtRampRate",
+        "command/offAtRampRate"
+      ],
+      "notSupported": [
+        {
+          "item": "read/productData",
+          "reason": "Product Data Request (0x03 0x00) was acknowledged and no data message followed."
+        },
+        {
+          "item": "flagCommand/cleanupReportOn",
+          "reason": "Acknowledged, and the flags read the same afterwards."
+        }
+      ],
+      "notTested": [
+        {
+          "item": "flag/programmingLock",
+          "reason": "Read, and off was written over off. Turning it on was not tested."
+        },
+        {
+          "item": "flagCommand/cleanupReportOff",
+          "reason": "The flag was already clear, so no effect could be told apart."
+        }
+      ]
+    }
+  ],
   "sources": [
     "HouseLinc Device Definitions (version 2.9.87)",
     "On/Off Module 2456S3 Owner's Manual",
