@@ -32,6 +32,26 @@ enum SupportRules {
         continue
       }
 
+      let version = hexValue(firmware)
+      let covered = profile.list("identities").contains { entry in
+        let range = ProfileRules.firmwareRange(entry)
+
+        return "\(entry.text("category") ?? "")/\(entry.text("subcategory") ?? "")" == identity && (range.0...range.1).contains(version)
+      }
+
+      guard covered else {
+        problems.append("\(label) names a firmware version the product's identity doesn't cover")
+        continue
+      }
+
+      // A version no entry selects would be checked against the reads alone.
+      let entries = profile.list("commandSets").filter { "\($0.text("category") ?? "")/\($0.text("subcategory") ?? "")" == identity }
+
+      if !entries.isEmpty && !entries.contains(where: { ProfileRules.selectedFirmware($0["firmware"]).contains(version) }) {
+        problems.append("\(label) has no command set for that version: give the profile's commandSets entry first")
+        continue
+      }
+
       if !recorded.insert("\(identity)/\(firmware)").inserted {
         problems.append("\(label) is given twice")
       }
@@ -74,7 +94,12 @@ enum SupportRules {
 
     let standard = commandSet?.list("standardCommands") ?? []
     var items = standardReads.filter { read in
-      !standard.contains { $0.text("command1") == read.command1 && $0.text("command2") == read.command2 }
+      !standard.contains { command in
+        // A command with neither a cmd2 nor a parameter sends cmd2 0x00.
+        let command2 = command.text("command2") ?? (command.has("parameter") ? nil : "0x00")
+
+        return command.text("command1") == read.command1 && command2 == read.command2
+      }
     }.map(\.name)
 
     guard let own else {
