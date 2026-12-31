@@ -31,6 +31,12 @@ same pull request.
   matches. A change to a file under `schema/` needs a VERSION bump, and a change that only adds
   data does not. `swift run catalog version-check BASE_SHA` enforces it against a pull request's base.
 
+## Device tests
+
+A device test covers every command the catalog lists for the device, and each result is recorded
+for the one firmware version tested, in the profile's `commandSupport`. Nothing is carried from one
+firmware version to another. `swift run catalog check` refuses a record that leaves a command out.
+
 ## How a change goes
 
 1. Say what the change adds and which source backs it.
