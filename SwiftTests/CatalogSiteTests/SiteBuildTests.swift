@@ -82,7 +82,7 @@ struct SiteBuildTests {
     #expect(result == .written(profiles: try root.deviceFiles().count, commandSets: try root.commandSetFiles().count))
   }
 
-  @Test func theCatalogFileHoldsTheProfilesCommandSetsAndMessagesOfTheRepository() throws {
+  @Test func theCatalogFileHoldsTheProfilesAndCommandSetsOfTheRepository() throws {
     let workspace = try Workspace()
     let root = RepositoryRoot(url: CatalogRepository.url)
     try Self.build(into: workspace.directory("site"))

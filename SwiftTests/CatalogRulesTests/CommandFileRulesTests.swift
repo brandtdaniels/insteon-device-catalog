@@ -66,6 +66,13 @@ struct CommandFileRulesTests {
     #expect(try problems([record, command("read", command1: "0x10")]) == ["the command name read appears more than once"])
   }
 
+  @Test func aCommandWithVariantsLeavesTheWireToThem() throws {
+    let variants = ##"[{"name": "read", "sender": "device"}, {"name": "write", "sender": "device", "fixed": [{"byte": 2, "value": "0x02"}]}]"##
+    let record = command("record", #", "reply": "nothing", "variants": \#(variants)"#)
+
+    #expect(try problems([record]) == ["record has variants, so each states its own reply"])
+  }
+
   @Test func onlyACommandSentToADeviceSaysWhatItDoes() throws {
     let bare = command("knock", #", "sender": "controller""#)
     let heard = command("pulse", #", "sender": "device", "effect": "readOnly""#, command1: "0x04")
@@ -73,8 +80,8 @@ struct CommandFileRulesTests {
 
     #expect(try problems([bare, heard, unsent]) == [
       "knock needs effect and idempotent",
-      "pulse isn't sent to a device, so it has no effect or idempotent",
-      "hum isn't sent to a device, so it has no effect or idempotent",
+      "pulse has effect or idempotent, which only a command a controller sends has",
+      "hum has effect or idempotent, which only a command a controller sends has",
     ])
   }
 

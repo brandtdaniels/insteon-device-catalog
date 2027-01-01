@@ -4,6 +4,12 @@ import CatalogJSON
 /// once, what is said about it fits who sends it, and what is said about hardware agrees with the
 /// profiles.
 public enum CommandFileRules {
+  /// What says how a command is sent, answered and seen, which a command with variants leaves
+  /// to each of them.
+  private static let wireFields: Set<String> = [
+    "sender", "parameter", "fixed", "data", "integrity", "reply", "replyValue", "effect", "idempotent", "supportItem", "seenOn",
+  ]
+
   /// The problems in the command file, one line each.
   ///
   /// - Parameters:
@@ -24,6 +30,11 @@ public enum CommandFileRules {
     problems += commands.filter { hexValue($0.text("command1") ?? "") >= 0xF0 }
       .map { "\($0.text("name") ?? "") is an FX Command, which means what its maker chose, so a command set holds it" }
 
+    for command in commands where command.has("variants") {
+      let stated = command.members.map(\.key).filter(wireFields.contains)
+      problems += stated.map { "\(command.text("name") ?? "") has variants, so each states its own \($0)" }
+    }
+
     problems += duplicates(commands)
     problems += commands.flatMap(indistinctVariants)
 
@@ -35,7 +46,7 @@ public enum CommandFileRules {
           problems.append("\(name) needs effect and idempotent")
         }
       } else if command.has("effect") || command.has("idempotent") {
-        problems.append("\(name) isn't sent to a device, so it has no effect or idempotent")
+        problems.append("\(name) has effect or idempotent, which only a command a controller sends has")
       }
 
       if let reply = command.text("reply"), reply != "acknowledgment", !names.contains(reply) {
