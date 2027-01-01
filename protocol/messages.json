@@ -16,8 +16,7 @@
       "idempotent": true,
       "fromEngine": "i1",
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -36,8 +35,7 @@
       "idempotent": true,
       "fromEngine": "i1",
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -49,14 +47,10 @@
       "form": "standard",
       "command1": "0x03",
       "command2": "0x00",
+      "reply": "productDataResponse",
       "effect": "readOnly",
       "idempotent": true,
-      "reply": "productDataResponse",
       "supportItem": "read/productData",
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
       "seenOn": [
         {
           "category": "0x02",
@@ -68,6 +62,9 @@
           "subcategory": "0x37",
           "firmware": "0x48"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -79,9 +76,6 @@
       "form": "extended",
       "command1": "0x03",
       "command2": "0x04",
-      "effect": "configuration",
-      "idempotent": true,
-      "integrity": "checksum",
       "data": [
         {
           "name": "allLinkCommand",
@@ -104,9 +98,11 @@
           "byte": 4
         }
       ],
+      "integrity": "checksum",
+      "effect": "configuration",
+      "idempotent": true,
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -121,8 +117,7 @@
       "effect": "configuration",
       "idempotent": true,
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -136,9 +131,13 @@
       "command2": "0x00",
       "effect": "link",
       "idempotent": true,
+      "verification": {
+        "status": "conflicting",
+        "note": "The i3 Paddle/Dial (Insteon Developer Documentation, October 2025) gives cmd1 0x08 as Exit Link Mode; the Insteon Developer's Guide (2009) reserves cmd1 0x04 to 0x08 (INSTEON Standard-length Direct Commands, printed page 126). The catalog uses Exit Linking Mode."
+      },
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "i3 Paddle/Dial (Insteon Developer Documentation, October 2025)",
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -157,11 +156,6 @@
       "idempotent": true,
       "fromEngine": "i2",
       "extendedFrom": "i2cs",
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)",
-        "Insteon Firmware Update i2CS Developer Notes"
-      ],
       "seenOn": [
         {
           "category": "0x02",
@@ -173,6 +167,10 @@
           "subcategory": "0x00",
           "firmware": "0x41"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)",
+        "Insteon Firmware Update i2CS Developer Notes"
       ]
     },
     {
@@ -190,10 +188,6 @@
       "effect": "link",
       "idempotent": true,
       "fromEngine": "i2",
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
       "seenOn": [
         {
           "category": "0x02",
@@ -205,6 +199,9 @@
           "subcategory": "0x38",
           "firmware": "0x42"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -216,20 +213,15 @@
       "form": "standard",
       "command1": "0x0D",
       "command2": "0x00",
-      "effect": "readOnly",
-      "idempotent": true,
-      "fromEngine": "i1",
-      "supportItem": "read/engineVersion",
       "reply": "acknowledgment",
       "replyValue": {
         "name": "engine",
         "description": "0x00 for i1, 0x01 for i2, 0x02 for i2CS."
       },
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)",
-        "Insteon Firmware Update i2CS Developer Notes"
-      ],
+      "effect": "readOnly",
+      "idempotent": true,
+      "fromEngine": "i1",
+      "supportItem": "read/engineVersion",
       "seenOn": [
         {
           "category": "0x01",
@@ -286,6 +278,10 @@
           "subcategory": "0x02",
           "firmware": "0x34"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)",
+        "Insteon Firmware Update i2CS Developer Notes"
       ]
     },
     {
@@ -297,15 +293,11 @@
       "form": "standard",
       "command1": "0x0F",
       "command2": "0x00",
+      "reply": "acknowledgment",
       "effect": "readOnly",
       "idempotent": true,
       "fromEngine": "i1",
       "supportItem": "read/ping",
-      "reply": "acknowledgment",
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
       "seenOn": [
         {
           "category": "0x01",
@@ -342,6 +334,9 @@
           "subcategory": "0x38",
           "firmware": "0x42"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -353,15 +348,11 @@
       "form": "standard",
       "command1": "0x10",
       "command2": "0x00",
+      "reply": "setButtonPressedResponder",
       "effect": "readOnly",
       "idempotent": true,
       "fromEngine": "i1",
-      "reply": "setButtonPressedResponder",
       "supportItem": "read/idRequest",
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
       "seenOn": [
         {
           "category": "0x01",
@@ -418,6 +409,9 @@
           "subcategory": "0x02",
           "firmware": "0x34"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -429,10 +423,6 @@
       "form": "extended",
       "command1": "0x2F",
       "command2": "0x00",
-      "effect": "readOnly",
-      "idempotent": true,
-      "fromEngine": "i2",
-      "integrity": "checksum",
       "fixed": [
         {
           "byte": 2,
@@ -454,12 +444,12 @@
           "byte": 5
         }
       ],
+      "integrity": "checksum",
       "reply": "allLinkRecordResponse",
+      "effect": "readOnly",
+      "idempotent": true,
+      "fromEngine": "i2",
       "supportItem": "read/allLinkDatabase",
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
       "seenOn": [
         {
           "category": "0x01",
@@ -486,6 +476,9 @@
           "subcategory": "0x38",
           "firmware": "0x42"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -497,10 +490,6 @@
       "form": "extended",
       "command1": "0x2F",
       "command2": "0x00",
-      "effect": "destructive",
-      "idempotent": true,
-      "fromEngine": "i2",
-      "integrity": "checksum",
       "fixed": [
         {
           "byte": 2,
@@ -535,9 +524,12 @@
           ]
         }
       ],
+      "integrity": "checksum",
+      "effect": "destructive",
+      "idempotent": true,
+      "fromEngine": "i2",
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -570,10 +562,6 @@
           "byte": 6
         }
       ],
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
       "seenOn": [
         {
           "category": "0x02",
@@ -585,6 +573,9 @@
           "subcategory": "0x37",
           "firmware": "0x48"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -626,10 +617,6 @@
           ]
         }
       ],
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
       "seenOn": [
         {
           "category": "0x01",
@@ -656,6 +643,9 @@
           "subcategory": "0x38",
           "firmware": "0x42"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -667,10 +657,6 @@
       "form": "standard",
       "command1": "0x01",
       "toAddress": "identity",
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
       "seenOn": [
         {
           "category": "0x01",
@@ -727,6 +713,9 @@
           "subcategory": "0x02",
           "firmware": "0x34"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -739,8 +728,7 @@
       "command1": "0x02",
       "toAddress": "identity",
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -751,14 +739,13 @@
       "type": "broadcast",
       "form": "standard",
       "command1": "0x03",
-      "toAddress": "identity",
       "parameter": {
         "name": "phase",
         "description": "0x00 for phase A, 0x01 for phase B."
       },
+      "toAddress": "identity",
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -769,8 +756,12 @@
       "type": "broadcast",
       "form": "standard",
       "command1": "0x03",
-      "toAddress": "zero",
       "command2": "0x00",
+      "toAddress": "zero",
+      "verification": {
+        "status": "inferred",
+        "note": "The document gives cmd1 0x03 and cmd2 0x00 and no To address. 00.00.00, which tells it from Test Powerline Phase, hasn't been seen on a device."
+      },
       "sources": [
         "i3 Paddle/Dial (Insteon Developer Documentation, October 2025)"
       ]
@@ -783,39 +774,41 @@
       "type": "broadcast",
       "form": "standard",
       "command1": "0x04",
-      "toAddress": "identity",
       "parameter": {
         "name": "batteryLevel",
         "description": "The battery level, on a scale that depends on the device."
       },
+      "toAddress": "identity",
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
       "name": "successReport",
-      "title": "ALL-Link Cleanup Status Report",
+      "title": "Cleanup Report",
       "description": "A controller ends a group command: the command, the member count and the group are in the To address.",
       "sender": "device",
       "type": "allLinkBroadcast",
       "form": "standard",
       "command1": "0x06",
-      "toAddress": "groupReport",
       "parameter": {
         "name": "failedCleanups",
         "description": "How many members didn't acknowledge their cleanup."
       },
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
+      "toAddress": "groupReport",
       "seenOn": [
         {
           "category": "0x02",
           "subcategory": "0x37",
           "firmware": "0x48"
         }
+      ],
+      "verification": {
+        "status": "inferred",
+        "note": "The document gives cmd1 0x06, the failed cleanup count in cmd2 and the group. That the To address holds the command and the member count too isn't in it."
+      },
+      "sources": [
+        "i3 Paddle/Dial (Insteon Developer Documentation, October 2025)"
       ]
     },
     {
@@ -828,8 +821,7 @@
       "command1": "0x27",
       "toAddress": "identity",
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -843,10 +835,6 @@
       "toAddress": "group",
       "effect": "actuation",
       "idempotent": true,
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
       "seenOn": [
         {
           "category": "0x02",
@@ -858,6 +846,9 @@
           "subcategory": "0x09",
           "firmware": "0x30"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -872,8 +863,7 @@
       "effect": "actuation",
       "idempotent": true,
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -887,10 +877,6 @@
       "toAddress": "group",
       "effect": "actuation",
       "idempotent": true,
-      "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
-      ],
       "seenOn": [
         {
           "category": "0x02",
@@ -902,6 +888,9 @@
           "subcategory": "0x09",
           "firmware": "0x30"
         }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -916,8 +905,7 @@
       "effect": "actuation",
       "idempotent": true,
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -932,8 +920,7 @@
       "effect": "actuation",
       "idempotent": false,
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -948,8 +935,7 @@
       "effect": "actuation",
       "idempotent": false,
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -964,8 +950,7 @@
       "effect": "actuation",
       "idempotent": false,
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -980,8 +965,7 @@
       "effect": "actuation",
       "idempotent": true,
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     },
     {
@@ -996,8 +980,7 @@
       "effect": "actuation",
       "idempotent": true,
       "sources": [
-        "Insteon Developer's Guide (2009)",
-        "Insteon Command Tables (2007)"
+        "Insteon Developer's Guide (2009)"
       ]
     }
   ]

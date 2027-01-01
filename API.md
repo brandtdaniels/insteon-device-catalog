@@ -257,7 +257,7 @@ defines one again.
   "effect": "link", "idempotent": true,
   "fromEngine": "i2", "extendedFrom": "i2cs",
   "seenOn": [{ "category": "0x07", "subcategory": "0x00", "firmware": "0x41" }],
-  "sources": ["Insteon Developer's Guide (2009)", "Insteon Command Tables (2007)", "Insteon Firmware Update i2CS Developer Notes"]
+  "sources": ["Insteon Developer's Guide (2009)", "Insteon Firmware Update i2CS Developer Notes"]
 }
 ```
 
