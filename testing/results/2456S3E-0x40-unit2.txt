@@ -1,0 +1,21 @@
+2456S3E  (2456S3E-0x40-unit2)
+
+category: 0x02
+subcategory: 0x06
+firmware: 0x40
+engine: i2
+product key: not reported
+command set: applianceLinc
+tested: identified only; skipped as the same firmware as unit 1
+
+Command set entries
+  setting programmingLock: not tried (not sent, or the reply was not checked)
+  setting ledOnTransmit: not tried (not sent, or the reply was not checked)
+  setting ledOff: not tried (not sent, or the reply was not checked)
+  setting loadSense: not tried (not sent, or the reply was not checked)
+  setting cleanupReport: not tried (not sent, or the reply was not checked)
+  reading databaseDelta: not tried (not sent, or the reply was not checked)
+  setting x10HouseCode: not tried (not sent, or the reply was not checked)
+  setting x10UnitCode: not tried (not sent, or the reply was not checked)
+  setting signalToNoiseCount: not tried (not sent, or the reply was not checked)
+  setting signalToNoiseLastFailure: not tried (not sent, or the reply was not checked)
