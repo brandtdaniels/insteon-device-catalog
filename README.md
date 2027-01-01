@@ -33,17 +33,21 @@ Each product has a profile in [`devices/`](devices), named by its model number. 
 
 [`schema/device-profile.schema.json`](schema/device-profile.schema.json) and
 [`schema/command-set.schema.json`](schema/command-set.schema.json) define the formats.
+Messages that belong to Insteon itself rather than to one product family, such as linking and
+identification, are each defined once in [`protocol/messages.json`](protocol/messages.json), which
+[`schema/messages.schema.json`](schema/messages.schema.json) describes.
 
 ## Using the catalog
 
 Every change to `main` publishes the profiles to GitHub Pages:
 
 - `https://brandtdaniels.github.io/insteon-device-catalog/v0/catalog.json`: every profile,
-  sorted by model, and every command set
+  sorted by model, every command set and every message
 - `https://brandtdaniels.github.io/insteon-device-catalog/v0/manifest.json`: the catalog's
   version, when it was built, the number of profiles and the catalog's SHA-256
 - `https://brandtdaniels.github.io/insteon-device-catalog/v0/device-profile.schema.json` and
-  `command-set.schema.json`: the schemas
+  `command-set.schema.json` and
+  `messages.schema.json`: the schemas
 - `https://brandtdaniels.github.io/insteon-device-catalog/`: a page listing the files and every
   profile, for people rather than software. Each profile's card opens everything the catalog
   states about the product: its identities, groups, setup steps, commands and settings, how sure
