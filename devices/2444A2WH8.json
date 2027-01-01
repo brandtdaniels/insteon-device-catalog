@@ -38,6 +38,13 @@
   "radio": "rf",
   "role": "controller",
   "batteryPowered": true,
+  "enterUnlinkingMode": {
+    "i2cs": "extended",
+    "verification": {
+      "status": "inferred",
+      "note": "No document gives the form for this product. It's read as the extended form an i2CS device expects, and no device test of this product records it."
+    }
+  },
   "groups": [
     {
       "number": "0x01",

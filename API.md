@@ -99,6 +99,26 @@ The device itself is the surest source: it reports its engine in reply to a get 
 command (cmd1 `0x0D`). The catalog's entries are for deciding before asking, or for a device
 that doesn't answer.
 
+## Enter Unlinking Mode and per-button settings
+
+A profile's `enterUnlinkingMode` says how the product is sent Enter Unlinking Mode (cmd1 `0x0A`)
+when its engine is i2CS: `i2cs` is `standard` or `extended`, an extended message with a checksum
+in D14. A device on another engine takes a standard message, as does a product whose profile
+doesn't say. Every battery-powered profile says it.
+
+Where a command set's `extendedSettings` are `perButton`, D1 chooses a button's settings. `0x01`
+is always read. A profile's `settingsButtons` lists the other values D1 takes, which are often,
+but not always, the button's group numbers. Every such profile that lists a group besides `0x01`
+says them; without the field, the catalog doesn't know them.
+
+```json
+"enterUnlinkingMode": { "i2cs": "extended" },
+"settingsButtons": { "buttons": ["0x02", "0x03", "0x04"] }
+```
+
+Some lifecycle steps say to send Enter Unlinking Mode extended to any i2CS device. No source says
+which form each product on mains power needs.
+
 ## A product's lifecycle
 
 A profile's `lifecycle` says how to install the product, link it, wake it, reset it and take it
@@ -307,7 +327,8 @@ versions use it. A command set is organized by Insteon's own message types:
 - **Extended settings**: the `values` in the reply to an extended Get (cmd1 `0x2E`, D2 `0x00`),
   which arrives with `0x01` in D2, each at a `byte` from D3 to D14, and the `writes` that set
   them: an extended Set with the write's `selector` in D2 and its `bytes` from D3. When
-  `perButton` is true, D1 chooses the button or group; otherwise D1 is `0x01`.
+  `perButton` is true, D1 chooses the button or group, `0x01` or one of the profile's
+  `settingsButtons`; otherwise D1 is `0x01`.
 - **Standard commands**: other standard direct commands, each a `command1` with a fixed
   `command2`, a `parameter` the caller puts in cmd2, or neither for `0x00`. A `reply` is the
   value the acknowledgment carries in cmd2, and `followUp` the value one more direct message

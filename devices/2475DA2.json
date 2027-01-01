@@ -27,6 +27,18 @@
   ],
   "radio": "dual",
   "role": "both",
+  "settingsButtons": {
+    "buttons": [
+      "0x02",
+      "0x03",
+      "0x04",
+      "0x05"
+    ],
+    "verification": {
+      "status": "documented",
+      "note": "The In-Line 0-10VDC Dimmer Developer Notes use groups 2 through 5 in D1 for the input lines. They aren't the numbers of the groups the inputs send to."
+    }
+  },
   "groups": [
     {
       "number": "0x01",

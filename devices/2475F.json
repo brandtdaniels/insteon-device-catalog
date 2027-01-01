@@ -33,6 +33,11 @@
   ],
   "radio": "dual",
   "role": "responder",
+  "settingsButtons": {
+    "buttons": [
+      "0x02"
+    ]
+  },
   "groups": [
     {
       "number": "0x01",

@@ -27,6 +27,11 @@
   ],
   "radio": "dual",
   "role": "both",
+  "settingsButtons": {
+    "buttons": [
+      "0x02"
+    ]
+  },
   "groups": [
     {
       "number": "0x01",

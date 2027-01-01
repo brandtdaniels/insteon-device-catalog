@@ -11,6 +11,43 @@ struct ProfileRulesTests {
     #expect(ProfileRules.problems(in: profile, fileStem: "2441ZTH") == [])
   }
 
+  @Test func aBatteryProfileThatDoesNotSayHowItTakesEnterUnlinkingModeIsReported() throws {
+    let profile = try Fixtures.profile("2852")
+
+    #expect(ProfileRules.problems(in: profile, fileStem: "2852") == [])
+    #expect(ProfileRules.problems(in: profile.removing(["enterUnlinkingMode"]), fileStem: "2852") == [
+      "a battery-powered product must say how it takes Enter Unlinking Mode, in enterUnlinkingMode"
+    ])
+  }
+
+  @Test func aProductWithMoreGroupsThatDoesNotSayItsSettingsButtonsIsReported() throws {
+    let profile = try Fixtures.profile("2663-222")
+    let commandSets = ["dualOnOffOutlet": try Fixtures.commandSet("dualOnOffOutlet")]
+
+    #expect(ProfileRules.commandSetProblems(for: profile, commandSets: commandSets) == [])
+    #expect(ProfileRules.commandSetProblems(for: profile.removing(["settingsButtons"]), commandSets: commandSets) == [
+      "2663-222.json: it must say in settingsButtons which values besides 0x01 D1 of an extended Get or Set takes"
+    ])
+  }
+
+  @Test func aSettingsButtonThatIsNoButtonIsReported() throws {
+    let profile = try Fixtures.profile("2663-222").setting(["settingsButtons", "buttons"], #"["0x01", "0xFF"]"#)
+    let commandSets = ["dualOnOffOutlet": try Fixtures.commandSet("dualOnOffOutlet")]
+
+    #expect(ProfileRules.commandSetProblems(for: profile, commandSets: commandSets) == [
+      "2663-222.json: settingsButtons names 0x01, which isn't a value from 0x02 to 0xFE",
+      "2663-222.json: settingsButtons names 0xFF, which isn't a value from 0x02 to 0xFE"
+    ])
+  }
+
+  @Test func settingsButtonsWithoutACommandSetThatReadsPerButtonAreReported() throws {
+    let profile = try Fixtures.profile("2663-222").removing(["commandSets"])
+
+    #expect(ProfileRules.commandSetProblems(for: profile, commandSets: [:]).contains(
+      "2663-222.json: it has settingsButtons, but its command sets don't read settings per button"
+    ))
+  }
+
   @Test func aCapabilityKindUsedTwiceIsReported() throws {
     let profile = try Fixtures.profile("2441ZTH")
     let first = try #require(profile["capabilities"]?.elements.first)

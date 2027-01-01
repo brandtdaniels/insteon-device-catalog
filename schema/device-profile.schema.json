@@ -80,6 +80,47 @@
       "type": "boolean",
       "default": false
     },
+    "enterUnlinkingMode": {
+      "description": "How the product is sent Enter Unlinking Mode (cmd1 0x0A) when its engine is i2CS. On another engine it takes a standard message. Every battery-powered product says it; omitted, the message is standard.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "i2cs"
+      ],
+      "properties": {
+        "i2cs": {
+          "description": "standard: a standard message. extended: an extended message with a checksum in D14.",
+          "enum": [
+            "standard",
+            "extended"
+          ]
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        }
+      }
+    },
+    "settingsButtons": {
+      "description": "For a command set whose extendedSettings are perButton: the values besides 0x01 that D1 of an extended Get or Set takes, each holding its own settings. They're often the numbers of the button's groups, but not always. Every such product that lists a group besides 0x01 says them. Omitted, the catalog doesn't know them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "buttons"
+      ],
+      "properties": {
+        "buttons": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/byte"
+          }
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        }
+      }
+    },
     "groups": {
       "description": "The product's ALL-Link groups.",
       "type": "array",

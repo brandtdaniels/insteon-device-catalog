@@ -47,6 +47,22 @@
   ],
   "radio": "powerline",
   "role": "both",
+  "settingsButtons": {
+    "buttons": [
+      "0x02",
+      "0x03",
+      "0x04",
+      "0x05",
+      "0x06",
+      "0x07",
+      "0x08",
+      "0x09"
+    ],
+    "verification": {
+      "status": "inferred",
+      "note": "Buttons 0x01 to 0x08 are the KeypadLinc Line Developer Notes' buttons. 0x09, for the detached load, is read from the group's number, as no document describes it."
+    }
+  },
   "groups": [
     {
       "number": "0x01",

@@ -3,7 +3,8 @@ import CatalogJSON
 /// The rules a device profile has to satisfy beyond its schema, alone and against the command sets.
 public enum ProfileRules {
   /// The problems in a profile that passed its schema: a file name that isn't the model, a
-  /// capability kind used twice, engine entries for identities the product lacks or that overlap,
+  /// capability kind used twice, a battery-powered product without an Enter Unlinking Mode form,
+  /// engine entries for identities the product lacks or that overlap,
   /// a modem's record data, the fromHub flow, and command set entries for identities the product
   /// lacks or that overlap, in that order.
   ///
@@ -21,6 +22,10 @@ public enum ProfileRules {
 
     if Set(kinds).count != kinds.count {
       problems.append("a capability kind appears more than once")
+    }
+
+    if profile.isSet("batteryPowered"), !profile.has("enterUnlinkingMode") {
+      problems.append("a battery-powered product must say how it takes Enter Unlinking Mode, in enterUnlinkingMode")
     }
 
     problems += scopedEntryProblems(profile, field: "engines", label: "engine")
@@ -99,6 +104,25 @@ public enum ProfileRules {
     return problems
   }
 
+  /// Reports settings buttons a product has no use for or doesn't say, and values that are no button.
+  static func settingsButtonProblems(_ profile: JSONValue, readsPerButton: Bool) -> [String] {
+    let listsMoreGroups = profile.list("groups").contains { hexValue($0.text("number") ?? "") != 0x01 }
+    let said = profile.has("settingsButtons")
+
+    if !readsPerButton {
+      return said ? ["it has settingsButtons, but its command sets don't read settings per button"] : []
+    }
+
+    if !said {
+      return listsMoreGroups ? ["it must say in settingsButtons which values besides 0x01 D1 of an extended Get or Set takes"] : []
+    }
+
+    // D1 0x01 also means the whole device, so it's always read; 0x00 and 0xFF are no button.
+    return (profile["settingsButtons"]?.list("buttons") ?? []).compactMap(\.string)
+      .filter { !(0x02...0xFE).contains(hexValue($0)) }
+      .map { "settingsButtons names \($0), which isn't a value from 0x02 to 0xFE" }
+  }
+
   /// The identities that two profiles, or one profile twice, claim for the same firmware.
   public static func overlappingIdentities(_ profiles: [JSONValue]) -> [String] {
     var claimed: [String: [(model: String, low: Int, high: Int)]] = [:]
@@ -156,6 +180,8 @@ public enum ProfileRules {
     let entries = Set(profile.list("commandSets").compactMap { $0.text("commandSet") }.filter { commandSets[$0] != nil })
     let kinds = Set(profile.list("capabilities").compactMap { $0.text("kind") })
     let used = entries.codePointSorted()
+
+    problems += settingsButtonProblems(profile, readsPerButton: entries.contains { commandSets[$0]?["extendedSettings"]?.isSet("perButton") == true })
 
     for group in profile.list("groups") {
       let label = "group \(group["number"]?.messageText ?? "")"
