@@ -50,26 +50,20 @@ extension RepositoryRoot {
 
     problems += CommandSetRules.fallbackProblems(commandSets)
 
-    let messages = try messagesFile()
-    var validMessages: JSONValue?
+    let commands = try commandsFile()
+    var validCommands: JSONValue?
 
-    if let messages {
-      let schemaErrors = try SchemaValidator(schema: schema(.messages)).errors(in: messages.value)
-        .map { $0.report(file: messages.name) }
+    if let commands {
+      let schemaErrors = try SchemaValidator(schema: schema(.commands)).errors(in: commands.value)
+        .map { $0.report(file: commands.name) }
 
       if schemaErrors.isEmpty {
-        validMessages = messages.value
-        problems += ProtocolMessageRules.problems(in: messages.value, commandSets: commandSets, profiles: profiles)
-          .map { "\(messages.name): \($0)" }
+        validCommands = commands.value
+        problems += CommandFileRules.problems(in: commands.value, commandSets: commandSets, profiles: profiles)
+          .map { "\(commands.name): \($0)" }
       } else {
         problems += schemaErrors
       }
-    }
-
-    let commands = try commandsFile()
-
-    if let commands {
-      problems += CommandFileRules.problems(in: commands.value, messages: validMessages).map { "\(commands.name): \($0)" }
     }
 
     let commandSetsById = CommandSetRules.byId(commandSets)
@@ -96,14 +90,9 @@ extension RepositoryRoot {
       problems += registry.titles.map { SourceRules.problems(label: label, in: commandSet, titles: $0) } ?? []
     }
 
-    if let validMessages {
-      problems += TermRules.problems(label: "messages.json", in: validMessages)
-      problems += registry.titles.map { SourceRules.problems(label: "messages.json", in: validMessages, titles: $0) } ?? []
-    }
-
-    if let commands {
-      problems += TermRules.problems(label: commands.name, in: commands.value)
-      problems += registry.titles.map { SourceRules.problems(label: commands.name, in: commands.value, titles: $0) } ?? []
+    if let validCommands {
+      problems += TermRules.problems(label: "commands.json", in: validCommands)
+      problems += registry.titles.map { SourceRules.problems(label: "commands.json", in: validCommands, titles: $0) } ?? []
     }
 
     return problems

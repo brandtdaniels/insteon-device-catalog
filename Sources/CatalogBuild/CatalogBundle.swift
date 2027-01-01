@@ -31,22 +31,20 @@ public struct CatalogBundle: Equatable, Sendable {
   /// Bundles `profiles` and `commandSets`, in the order given, as version `version.patch`.
   ///
   /// - Parameters:
-  ///   - messages: The protocol's messages, in the order given.
   ///   - version: The `MAJOR.MINOR` text from the `VERSION` file.
   ///   - patch: The version's last number.
   ///   - built: When the catalog was built. The manifest names it only when it isn't empty.
   /// - Throws: ``VersionProblem/malformed(_:)`` when `version` isn't `MAJOR.MINOR`, or
   ///   ``JSONWriteError`` when a number can't be written.
   public init(
-    profiles: [JSONValue], commandSets: [JSONValue], messages: [JSONValue] = [], version: String, patch: Int, built: String? = nil
+    profiles: [JSONValue], commandSets: [JSONValue], version: String, patch: Int, built: String? = nil
   ) throws {
     let major = try Self.major(of: version)
 
     let catalog = try JSONWriter.write(
       .object([
         JSONMember(key: "devices", value: .array(profiles)),
-        JSONMember(key: "commandSets", value: .array(commandSets)),
-        JSONMember(key: "messages", value: .array(messages))
+        JSONMember(key: "commandSets", value: .array(commandSets))
       ]),
       style: .init(sortKeys: true)
     ) + "\n"
