@@ -10,8 +10,6 @@ public enum SweepRules {
   ///
   /// The list only shrinks: a record on it that has a sweep, or is gone, is a problem.
   public static let recordedBeforeSweeps: Set<String> = [
-    "2457D2 0x01 0x0E 0x41",
-    "2457D2 0x01 0x0E 0x3B",
     "2635-222 0x02 0x37 0x46",
   ]
 
