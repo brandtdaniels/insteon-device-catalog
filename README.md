@@ -36,6 +36,8 @@ Each product has a profile in [`devices/`](devices), named by its model number. 
 Messages that belong to Insteon itself rather than to one product family, such as linking and
 identification, are each defined once in [`protocol/messages.json`](protocol/messages.json), which
 [`schema/messages.schema.json`](schema/messages.schema.json) describes.
+Every command of the protocol, for a core in any language to be tested against, is in
+[`protocol/commands.json`](protocol/commands.json), which [`protocol/README.md`](protocol/README.md) describes.
 
 ## Using the catalog
 
