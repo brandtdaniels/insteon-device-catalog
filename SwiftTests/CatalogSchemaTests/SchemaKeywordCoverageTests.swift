@@ -9,12 +9,12 @@ struct SchemaKeywordCoverageTests {
   static let root = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-  /// The `*.schema.json` files in the catalog's own `schema` directory.
-  static let schemaFiles: [String] = {
-    let url = root.appendingPathComponent("schema")
+  /// The `*.schema.json` files in the catalog's own `schema` and `protocol` directories.
+  static let schemaFiles: [String] = ["protocol", "schema"].flatMap { folder in
+    let url = root.appendingPathComponent(folder)
     let names = (try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? []
-    return names.filter { $0.hasSuffix(".schema.json") }.sorted().map { "schema/" + $0 }
-  }()
+    return names.filter { $0.hasSuffix(".schema.json") }.sorted().map { "\(folder)/\($0)" }
+  }
 
   static func load(_ path: String) throws -> JSONValue {
     try JSONParser.parse([UInt8](Data(contentsOf: root.appendingPathComponent(path))))
@@ -22,9 +22,9 @@ struct SchemaKeywordCoverageTests {
 
   @Test func findsEveryRepositorySchema() {
     #expect(Self.schemaFiles == [
+      "protocol/commands.schema.json",
       "schema/command-set.schema.json",
-      "schema/device-profile.schema.json",
-      "schema/messages.schema.json"
+      "schema/device-profile.schema.json"
     ])
   }
 

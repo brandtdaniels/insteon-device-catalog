@@ -30,14 +30,7 @@ extension RepositoryRoot {
 
     let profiles = try deviceFiles().map(\.value)
     let commandSets = try commandSetFiles().map(\.value)
-    let messagesFile = try messagesFile()
-    var messages: [JSONValue] = []
-
-    if case .object(let members)? = messagesFile?.value, case .array(let elements)? = members.first(where: { $0.key == "messages" })?.value {
-      messages = elements
-    }
-
-    let bundle = try CatalogBundle(profiles: profiles, commandSets: commandSets, messages: messages, version: version, patch: patch, built: built)
+    let bundle = try CatalogBundle(profiles: profiles, commandSets: commandSets, version: version, patch: patch, built: built)
     let page = try indexPage(patch: patch)
     let directory = output.appendingPathComponent(bundle.directoryName, isDirectory: true)
     var files: [(URL, Data)] = [
@@ -45,13 +38,9 @@ extension RepositoryRoot {
       (directory.appendingPathComponent("manifest.json"), Data(bundle.manifest.utf8))
     ]
 
-    var kinds = [CatalogSchemaKind.deviceProfile, .commandSet]
-
-    if messagesFile != nil { kinds.append(.messages) }
-
-    for kind in kinds {
+    for kind in [CatalogSchemaKind.deviceProfile, .commandSet] {
       let name = "\(kind.rawValue).schema.json"
-      files.append((directory.appendingPathComponent(name), try Data(contentsOf: url.appendingPathComponent("schema/\(name)"))))
+      files.append((directory.appendingPathComponent(name), try Data(contentsOf: url.appendingPathComponent(kind.path))))
     }
 
     files.append((output.appendingPathComponent("index.html"), Data(page.utf8)))

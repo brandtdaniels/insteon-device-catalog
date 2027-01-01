@@ -12,13 +12,12 @@ struct CatalogBundleTests {
   static func bundle(
     profiles: [String] = [#"{"model": "A", "name": "Switch", "ratio": 0.5}"#],
     commandSets: [String] = [#"{"id": "relay"}"#],
-    messages: [String] = [#"{"name": "ping"}"#],
     version: String = "0.9",
     patch: Int = 4,
     built: String? = nil
   ) throws -> CatalogBundle {
     try CatalogBundle(
-      profiles: profiles.map(value), commandSets: commandSets.map(value), messages: messages.map(value), version: version, patch: patch, built: built
+      profiles: profiles.map(value), commandSets: commandSets.map(value), version: version, patch: patch, built: built
     )
   }
 
@@ -37,11 +36,6 @@ struct CatalogBundleTests {
             "model": "A",
             "name": "Switch",
             "ratio": 0.5
-          }
-        ],
-        "messages": [
-          {
-            "name": "ping"
           }
         ]
       }

@@ -1,102 +1,61 @@
 import CatalogJSON
 
-/// The rules `protocol/commands.json` has to satisfy: it has only the fields its README names, each
-/// command is defined once, and each published message is one of its commands.
+/// The rules `protocol/commands.json` has to satisfy beyond its schema: each command is defined
+/// once, what is said about it fits who sends it, and what is said about hardware agrees with the
+/// profiles.
 public enum CommandFileRules {
-  private static let fields: Set<String> = [
-    "name", "title", "description", "type", "command1", "command2", "toAddress", "categories", "requirement",
-    "fromEngine", "extendedFrom", "deprecated", "verification", "sources",
-  ]
-  private static let required = ["name", "title", "description", "type", "command1", "requirement", "sources"]
-  /// The values a field can have, by field.
-  private static let choices: [(field: String, values: [String])] = [
-    ("type", ["standardDirect", "extendedDirect", "allLink", "broadcast"]),
-    ("requirement", ["allDevices", "someDevices", "category", "optional"]),
-    ("fromEngine", ["i1", "i2"]),
-    ("toAddress", ["identity", "zero"]),
-    ("extendedFrom", ["i2cs"]),
-  ]
-
   /// The problems in the command file, one line each.
   ///
   /// - Parameters:
-  ///   - file: The command file.
-  ///   - messages: The messages file, which passed its schema, or `nil` when there is none.
-  public static func problems(in file: JSONValue, messages: JSONValue?) -> [String] {
-    var problems = file.members.map(\.key).filter { $0 != "formatVersion" && $0 != "commands" }
-      .map { "unknown field \($0)" }
-
-    if file.text("formatVersion")?.wholeMatch(of: #/[0-9]+\.[0-9]+/#) == nil {
-      problems.append("formatVersion must be MAJOR.MINOR")
-    }
-
+  ///   - file: The command file, which passed its schema.
+  ///   - commandSets: The command sets, which may not define a shared command again.
+  ///   - profiles: The profiles, whose identities and command support the commands answer to.
+  public static func problems(in file: JSONValue, commandSets: [JSONValue], profiles: [JSONValue]) -> [String] {
     let commands = file.list("commands")
+    let sent = commands.flatMap(uses)
+    var problems: [String] = []
 
-    if commands.isEmpty {
-      problems.append("no commands")
+    var names: Set<String> = []
+
+    for name in commands.flatMap({ [$0] + $0.list("variants") }).map({ $0.text("name") ?? "" }) where !names.insert(name).inserted {
+      problems.append("the command name \(name) appears more than once")
     }
 
-    for command in commands {
-      problems += fieldProblems(command).map { "\(command.text("name") ?? "a command"): \($0)" }
-    }
+    problems += commands.filter { hexValue($0.text("command1") ?? "") >= 0xF0 }
+      .map { "\($0.text("name") ?? "") is an FX Command, which means what its maker chose, so a command set holds it" }
 
     problems += duplicates(commands)
-    problems += (messages?.list("messages") ?? []).flatMap { disagreements(with: $0, in: commands) }
+    problems += commands.flatMap(indistinctVariants)
 
-    return problems
-  }
+    for command in sent {
+      let name = command.text("name") ?? ""
 
-  private static func isByte(_ value: JSONValue) -> Bool {
-    value.string?.wholeMatch(of: #/0x[0-9A-F]{2}/#) != nil
-  }
+      if command.text("sender") == "controller" {
+        if !command.has("effect") || !command.has("idempotent") {
+          problems.append("\(name) needs effect and idempotent")
+        }
+      } else if command.has("effect") || command.has("idempotent") {
+        problems.append("\(name) isn't sent to a device, so it has no effect or idempotent")
+      }
 
-  private static func isText(_ value: JSONValue) -> Bool {
-    value.string?.isEmpty == false
-  }
-
-  private static func fieldProblems(_ command: JSONValue) -> [String] {
-    var problems = command.members.map(\.key).filter { !fields.contains($0) }.map { "unknown field \($0)" }
-
-    problems += required.filter { !command.has($0) }.map { "no \($0)" }
-
-    for field in ["name", "title", "description"] where command[field].map(isText) == false {
-      problems.append("\(field) must be text")
-    }
-
-    for (field, values) in choices {
-      if let value = command[field], value.string.map(values.contains) != true {
-        problems.append("\(field) must be one of \(values.joined(separator: ", "))")
+      if let reply = command.text("reply"), reply != "acknowledgment", !names.contains(reply) {
+        problems.append("\(name) is answered by \(reply), which isn't a command")
       }
     }
 
-    for field in ["command1", "command2"] where command[field].map(isByte) == false {
-      problems.append("\(field) must be a byte, such as 0x11")
-    }
-
-    if let first = command.text("command1"), hexValue(first) >= 0xF0 {
-      problems.append("an FX Command means what its maker chose, so a command set holds it")
-    }
-
-    if command.has("categories"), command.list("categories").isEmpty || !command.list("categories").allSatisfy(isByte) {
-      problems.append("categories must be a list of bytes")
-    }
-
-    if let deprecated = command["deprecated"], deprecated != .bool(true) {
-      problems.append("deprecated is true or left out")
-    }
-
-    if let verification = command["verification"],
-      !["inferred", "conflicting"].contains(verification.text("status")) || verification["note"].map(isText) != true
-        || verification.members.count != 2
-    {
-      problems.append("verification holds a status, inferred or conflicting, and a note")
-    }
-
-    if command.has("sources"), command.list("sources").isEmpty || !command.list("sources").allSatisfy(isText) {
-      problems.append("sources must name a document")
-    }
+    problems += redefinitions(of: sent, in: commandSets)
+    problems += hardwareProblems(sent, profiles: profiles)
 
     return problems
+  }
+
+  /// A command as it goes on the wire: itself, or each of its variants with the command's bytes.
+  private static func uses(_ command: JSONValue) -> [JSONValue] {
+    guard command.has("variants") else { return [command] }
+
+    let bytes = command.members.filter { ["type", "command1", "command2", "fromEngine"].contains($0.key) }
+
+    return command.list("variants").map { .object($0.members + bytes) }
   }
 
   /// Whether two commands could be read as each other: nothing on the wire or the device's
@@ -121,13 +80,55 @@ public enum CommandFileRules {
     var problems: [String] = []
 
     for (index, one) in commands.enumerated() {
-      let name = one.text("name") ?? ""
+      for other in commands.dropFirst(index + 1) where collide(one, other) {
+        problems.append("\(one.text("name") ?? "") and \(other.text("name") ?? "") are the same command")
+      }
+    }
 
-      for other in commands.dropFirst(index + 1) {
-        if other.text("name") == name {
-          problems.append("the command name \(name) appears more than once")
-        } else if collide(one, other) {
-          problems.append("\(name) and \(other.text("name") ?? "") are the same command")
+    return problems
+  }
+
+  /// The variants of a command that neither their sender nor their fixed bytes tell apart.
+  private static func indistinctVariants(_ command: JSONValue) -> [String] {
+    var shapes: [String: String] = [:]
+    var problems: [String] = []
+
+    for variant in command.list("variants") {
+      let name = variant.text("name") ?? ""
+      let fixed = variant.list("fixed").map { "\($0.number("byte") ?? 0)=\($0.text("value") ?? "")" }
+      let shape = ([variant.text("sender") ?? ""] + fixed).joined(separator: "|")
+
+      if let first = shapes[shape] {
+        problems.append("\(first) and \(name) are the same command")
+      } else {
+        shapes[shape] = name
+      }
+    }
+
+    return problems
+  }
+
+  /// The commands of a command set that send what a shared command sent to a device already does.
+  private static func redefinitions(of sent: [JSONValue], in commandSets: [JSONValue]) -> [String] {
+    let direct = sent.filter { $0.text("sender") == "controller" && !$0.has("fixed") }
+    var problems: [String] = []
+
+    for commandSet in commandSets {
+      for (section, type) in [("standardCommands", "standardDirect"), ("extendedCommands", "extendedDirect")] {
+        for command in commandSet.list(section) {
+          // A command with neither a cmd2 nor a parameter sends cmd2 0x00.
+          let command2 = command.text("command2") ?? (command.has("parameter") ? nil : "0x00")
+          // A shared command with no fixed cmd2 takes every cmd2.
+          let same = direct.first { shared in
+            shared.text("type") == type && shared.text("command1") == command.text("command1")
+              && (shared.text("command2").map { $0 == command2 } ?? true)
+          }
+
+          if let same {
+            problems.append(
+              "the \(commandSet.text("id") ?? "") command set's \(command.text("name") ?? "") is the command \(same.text("name") ?? ""), which is defined once"
+            )
+          }
         }
       }
     }
@@ -135,44 +136,48 @@ public enum CommandFileRules {
     return problems
   }
 
-  /// Where a published message and the commands differ. The message's command is the one with
-  /// its name, or else one with its bytes, as a message that names one use of a command has.
-  private static func disagreements(with message: JSONValue, in commands: [JSONValue]) -> [String] {
-    let name = message.text("name") ?? ""
-    let type =
-      switch message.text("type") {
-      case "allLinkBroadcast": "allLink"
-      case "broadcast": "broadcast"
-      default: message.text("form") == "extended" ? "extendedDirect" : "standardDirect"
+  /// Where `seenOn` and the profiles disagree.
+  private static func hardwareProblems(_ sent: [JSONValue], profiles: [JSONValue]) -> [String] {
+    func identity(_ value: JSONValue) -> String {
+      "\(value.text("category") ?? "")/\(value.text("subcategory") ?? "")"
+    }
+
+    let identities = Set(profiles.flatMap { $0.list("identities").map(identity) })
+    let records = profiles.flatMap { $0.list("commandSupport") }
+    var problems: [String] = []
+
+    for command in sent {
+      let name = command.text("name") ?? ""
+      var seen: Set<String> = []
+
+      for entry in command.list("seenOn") {
+        guard identities.contains(identity(entry)) else {
+          problems.append("\(name) was seen on \(identity(entry)), which no profile reports")
+          continue
+        }
+
+        seen.insert("\(identity(entry)) firmware \(entry.text("firmware") ?? "")")
       }
 
-    func hasItsBytes(_ command: JSONValue) -> Bool {
-      command.text("type") == type && command.text("command1") == message.text("command1")
-        && (command.text("command2") == nil || message.text("command2") == nil
-          || command.text("command2") == message.text("command2"))
-        && (command.text("toAddress") == nil || command.text("toAddress") == message.text("toAddress"))
+      guard let item = command.text("supportItem") else { continue }
+
+      for record in records where record.list("notSupported").contains(where: { $0.text("item") == item }) {
+        let device = "\(identity(record)) firmware \(record.text("firmware") ?? "")"
+
+        if seen.contains(device) {
+          problems.append("\(name) lists \(device) in seenOn, whose commandSupport lists \(item) as notSupported")
+        }
+      }
+
+      for record in records where record.list("supported").contains(where: { $0.string == item }) {
+        let device = "\(identity(record)) firmware \(record.text("firmware") ?? "")"
+
+        if !seen.contains(device) {
+          problems.append("\(name) has no seenOn entry for \(device), whose commandSupport lists \(item) as supported")
+        }
+      }
     }
 
-    guard let command = commands.first(where: { $0.text("name") == name }) ?? commands.first(where: hasItsBytes) else {
-      return ["the message \(name) is no command here"]
-    }
-
-    var differences = hasItsBytes(command) ? [] : ["bytes"]
-
-    if let engine = message.text("fromEngine"), command.text("fromEngine") != engine {
-      differences.append("fromEngine")
-    }
-
-    // A message sent to a device that leaves the engine to the product can't have a command that
-    // claims a later one, except where every device has always had the command.
-    if message.text("sender") != "device", message.text("fromEngine") == nil, command.text("fromEngine") == "i2" {
-      differences.append("fromEngine")
-    }
-
-    if command.text("extendedFrom") != message.text("extendedFrom") {
-      differences.append("extendedFrom")
-    }
-
-    return differences.map { "the message \(name) and the command \(command.text("name") ?? "") differ in \($0)" }
+    return problems
   }
 }

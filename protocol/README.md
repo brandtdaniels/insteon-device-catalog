@@ -10,24 +10,33 @@ A command number alone doesn't name a command. cmd1 `0x45` is Flash LED for ligh
 
 | Field | Meaning |
 | --- | --- |
-| `name` | The name code and data refer to. Unique. |
+| `name` | The name code and data refer to. Unique among commands and variants. |
 | `title` | The name the command's document gives it. |
 | `description` | What it does. |
 | `type` | `standardDirect`, `extendedDirect`, `allLink` or `broadcast`. |
 | `command1` | cmd1, as `0x11`. |
 | `command2` | cmd2. Absent when it carries a value or isn't read. |
-| `toAddress` | What a broadcast's To address holds, where that tells it from another command: `identity` or `zero`. |
+| `toAddress` | What the To address of a broadcast or ALL-Link broadcast holds: `identity` (the sender's category, subcategory and firmware version), `zero` (`00.00.00`), `group` (the group in its low byte) or `groupReport` (the command, member count and group). |
 | `categories` | The device categories its document defines it for. Absent for every category. |
 | `requirement` | Which devices must support it: `allDevices`, `someDevices` (see the description), `category` (every device in its categories) or `optional`. |
 | `fromEngine` | The earliest engine on which every device it's for takes it: `i1` or `i2`. Absent when that depends on the product. |
 | `extendedFrom` | The earliest engine that takes the standard command only as an extended one, with the same cmd1 and cmd2, D1 through D13 `0x00` and a checksum in D14: `i2cs`. |
+| `sender` | For a command every product family shares, which no command set defines again: `controller` (software or a controller sends it) or `device`. |
+| `parameter` | The value cmd2 carries, with its `name` and `description`. |
+| `fixed` | User data bytes, D1 to D14, that tell commands with the same cmd1 and cmd2 apart. |
+| `data` | The values in the user data. |
+| `integrity` | `checksum`, in D14, or `none`. |
+| `reply` | `acknowledgment`, or the command that follows the acknowledgment. |
+| `replyValue` | The value the acknowledgment carries in cmd2. |
+| `effect`, `idempotent` | For a command a controller sends, as [What a command does](../API.md#what-a-command-does) describes. |
+| `supportItem` | The item of a profile's `commandSupport` that records a device's answer. |
+| `seenOn` | The identities and firmware versions on which it has been seen to do what is said. Without it, hardware hasn't proven it. |
+| `variants` | The commands this one is sent as, each with its own `name`, told apart by `sender` and `fixed`, as reading and writing the ALL-Link database are. |
 | `deprecated` | `true` when its document says not to use it. |
-| `verification` | For a value that isn't simply documented: `status`, which is `inferred` (no document states all of it) or `conflicting` (Insteon's documents disagree), and a `note` saying what it rests on. |
+| `verification` | For a value that isn't simply documented: `status`, such as `inferred` (no document states all of it) or `conflicting` (Insteon's documents disagree), and a `note` saying what it rests on. |
 | `sources` | The documents that give it, by exact title. |
 
 A product in a category a command doesn't list takes it too where the product's own documents say so.
-
-The file says nothing about what a device has done. That is recorded for each firmware version, in `seenOn` in [`messages.json`](messages.json) and in the profiles' `commandSupport`.
 
 FX Commands, cmd1 `0xF0` and above, aren't here: each maker chooses what they mean, so command sets hold them.
 
@@ -37,4 +46,4 @@ FX Commands, cmd1 `0xF0` and above, aren't here: each maker chooses what they me
 
 ## Checks
 
-`swift run catalog check` holds the file to this page, to the registered document titles, and to [`messages.json`](messages.json), which adds the user data, replies and effects of the messages it lists: each message there is a command here, with the same bytes and engines.
+`swift run catalog check` holds the file to [`commands.schema.json`](commands.schema.json), to this page and to the registered document titles. It also holds `seenOn` to the profiles: each identity is one a profile reports, and a `commandSupport` record that marks a `supportItem` agrees with it.

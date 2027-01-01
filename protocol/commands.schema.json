@@ -1,19 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://brandtdaniels.github.io/insteon-device-catalog/v0/messages.schema.json",
-  "title": "Insteon messages",
-  "description": "The messages that belong to Insteon itself rather than to one product family, each defined once: who sends it, its bytes, from which engine every device takes it, its source, and the devices it has been seen to work on. Command sets describe what a product family adds.",
+  "title": "Insteon commands",
+  "description": "The commands of the Insteon protocol, each defined once. README.md in this folder describes the fields.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "messages"
+    "formatVersion",
+    "commands"
   ],
   "properties": {
-    "messages": {
+    "formatVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "commands": {
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/message"
+        "$ref": "#/$defs/command"
       }
     }
   },
@@ -170,96 +174,62 @@
         }
       }
     },
-    "message": {
+    "variant": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "name",
         "title",
         "description",
-        "sender",
-        "type",
-        "form",
-        "command1",
-        "sources"
+        "sender"
       ],
       "properties": {
         "name": {
           "$ref": "#/$defs/name"
         },
         "title": {
-          "description": "What people call the message.",
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The name its document gives it."
         },
         "description": {
           "type": "string",
           "minLength": 1
         },
         "sender": {
-          "description": "controller: a message software or a controller sends to devices. device: one a device sends.",
+          "description": "Given for a command every product family shares, which no command set defines again. controller: software or a controller sends it. device: a device sends it.",
           "enum": [
             "controller",
             "device"
           ]
         },
-        "type": {
-          "description": "direct: to one device. broadcast: to every device in range. allLinkBroadcast: to an ALL-Link group.",
-          "enum": [
-            "direct",
-            "broadcast",
-            "allLinkBroadcast"
-          ]
-        },
-        "form": {
-          "enum": [
-            "standard",
-            "extended"
-          ]
-        },
-        "command1": {
-          "$ref": "#/$defs/byte"
-        },
-        "command2": {
-          "$ref": "#/$defs/byte",
-          "description": "A fixed cmd2."
-        },
         "parameter": {
           "$ref": "#/$defs/value",
-          "description": "The value cmd2 carries, instead of a fixed one. With neither, cmd2 isn't part of what the message means."
+          "description": "The value cmd2 carries, instead of a fixed one. With neither, cmd2 isn't part of what the command means."
         },
         "fixed": {
-          "description": "User data bytes that tell this message apart from others with its cmd1 and cmd2.",
+          "description": "User data bytes that tell this command apart from others with its cmd1 and cmd2.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/fixedByte"
           }
         },
         "data": {
-          "description": "The values in the user data. Every byte neither list names is 0x00 in a message sent, apart from the integrity bytes.",
+          "description": "The values in the user data. Every byte neither list names is 0x00 in a command sent, apart from the integrity bytes.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/dataField"
           }
         },
         "integrity": {
-          "description": "How an extended message's user data is protected. A checksum is in D14.",
+          "description": "How an extended command's user data is protected. A checksum is in D14.",
           "enum": [
             "none",
             "checksum"
           ]
         },
-        "toAddress": {
-          "description": "What the To address of a broadcast holds: identity, the sender's category, subcategory and firmware version; zero, 00.00.00; group, the ALL-Link group in its low byte; groupReport, the command, member count and group.",
-          "enum": [
-            "identity",
-            "zero",
-            "group",
-            "groupReport"
-          ]
-        },
         "reply": {
-          "description": "What answers the message: acknowledgment, or the name of the message that follows the acknowledgment.",
+          "description": "What answers it: acknowledgment, or the name of the command that follows the acknowledgment.",
           "$ref": "#/$defs/name"
         },
         "replyValue": {
@@ -272,21 +242,13 @@
         "idempotent": {
           "$ref": "#/$defs/idempotent"
         },
-        "fromEngine": {
-          "$ref": "#/$defs/engine",
-          "description": "The earliest engine on which every device takes the message. Omitted, that depends on the product: its test results say."
-        },
-        "extendedFrom": {
-          "$ref": "#/$defs/engine",
-          "description": "The earliest engine that takes this standard message only as an extended one, with the same cmd1 and cmd2, D1 through D13 0x00 and a checksum in D14."
-        },
         "supportItem": {
-          "description": "The item of a profile's commandSupport that records a device's answer to this message.",
+          "description": "The item of a profile's commandSupport that records a device's answer to it.",
           "type": "string",
           "pattern": "^read/[a-z][A-Za-z0-9]*$"
         },
         "seenOn": {
-          "description": "The devices, each by identity and firmware version, on which the message has been seen to do what is said here. Without it, hardware hasn't proven the message.",
+          "description": "The devices, each by identity and firmware version, on which it has been seen to do what is said here. Without it, hardware hasn't proven it.",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
@@ -296,6 +258,168 @@
         },
         "verification": {
           "$ref": "#/$defs/verification"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "title",
+        "description",
+        "type",
+        "command1",
+        "requirement",
+        "sources"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The name its document gives it."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "standardDirect",
+            "extendedDirect",
+            "allLink",
+            "broadcast"
+          ]
+        },
+        "command1": {
+          "$ref": "#/$defs/byte"
+        },
+        "command2": {
+          "$ref": "#/$defs/byte",
+          "description": "A fixed cmd2."
+        },
+        "toAddress": {
+          "description": "What the To address of a broadcast or ALL-Link broadcast holds: identity, the sender's category, subcategory and firmware version; zero, 00.00.00; group, the ALL-Link group in its low byte; groupReport, the command, member count and group.",
+          "enum": [
+            "identity",
+            "zero",
+            "group",
+            "groupReport"
+          ]
+        },
+        "categories": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/byte"
+          }
+        },
+        "requirement": {
+          "enum": [
+            "allDevices",
+            "someDevices",
+            "category",
+            "optional"
+          ]
+        },
+        "fromEngine": {
+          "enum": [
+            "i1",
+            "i2"
+          ],
+          "description": "The earliest engine on which every device it's for takes it. Omitted, that depends on the product."
+        },
+        "extendedFrom": {
+          "enum": [
+            "i2cs"
+          ],
+          "description": "The earliest engine that takes the standard command only as an extended one, with the same cmd1 and cmd2, D1 through D13 0x00 and a checksum in D14."
+        },
+        "deprecated": {
+          "const": true
+        },
+        "sender": {
+          "description": "Given for a command every product family shares, which no command set defines again. controller: software or a controller sends it. device: a device sends it.",
+          "enum": [
+            "controller",
+            "device"
+          ]
+        },
+        "parameter": {
+          "$ref": "#/$defs/value",
+          "description": "The value cmd2 carries, instead of a fixed one. With neither, cmd2 isn't part of what the command means."
+        },
+        "fixed": {
+          "description": "User data bytes that tell this command apart from others with its cmd1 and cmd2.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fixedByte"
+          }
+        },
+        "data": {
+          "description": "The values in the user data. Every byte neither list names is 0x00 in a command sent, apart from the integrity bytes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dataField"
+          }
+        },
+        "integrity": {
+          "description": "How an extended command's user data is protected. A checksum is in D14.",
+          "enum": [
+            "none",
+            "checksum"
+          ]
+        },
+        "reply": {
+          "description": "What answers it: acknowledgment, or the name of the command that follows the acknowledgment.",
+          "$ref": "#/$defs/name"
+        },
+        "replyValue": {
+          "$ref": "#/$defs/value",
+          "description": "The value the acknowledgment carries in cmd2."
+        },
+        "effect": {
+          "$ref": "#/$defs/effect"
+        },
+        "idempotent": {
+          "$ref": "#/$defs/idempotent"
+        },
+        "supportItem": {
+          "description": "The item of a profile's commandSupport that records a device's answer to it.",
+          "type": "string",
+          "pattern": "^read/[a-z][A-Za-z0-9]*$"
+        },
+        "seenOn": {
+          "description": "The devices, each by identity and firmware version, on which it has been seen to do what is said here. Without it, hardware hasn't proven it.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/seen"
+          }
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        },
+        "variants": {
+          "description": "The commands this one is sent as, told apart by who sends them and their fixed bytes.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/variant"
+          }
         },
         "sources": {
           "type": "array",

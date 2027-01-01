@@ -35,7 +35,15 @@ public enum RepositoryError: Error, Equatable, Sendable, CustomStringConvertible
 public enum CatalogSchemaKind: String, Sendable {
   case deviceProfile = "device-profile"
   case commandSet = "command-set"
-  case messages = "messages"
+  case commands = "commands"
+
+  /// The schema's path from the repository root. The command file's sits beside it, because it
+  /// describes nothing the catalog publishes.
+  public var path: String {
+    let folder = self == .commands ? "protocol" : "schema"
+
+    return "\(folder)/\(rawValue).schema.json"
+  }
 }
 
 /// The catalog repository on disk: where its data files are and how they are listed.
@@ -57,15 +65,6 @@ public struct RepositoryRoot: Sendable {
     try files(in: "commandSets")
   }
 
-  /// The protocol's messages file, or `nil` when the repository has none.
-  public func messagesFile() throws(RepositoryError) -> CatalogFile? {
-    let path = "protocol/messages.json"
-
-    guard FileManager.default.fileExists(atPath: url.appendingPathComponent(path).path) else { return nil }
-
-    return CatalogFile(name: "messages.json", stem: "messages", path: path, value: try read(path))
-  }
-
   /// The protocol's command file, or `nil` when the repository has none.
   public func commandsFile() throws(RepositoryError) -> CatalogFile? {
     let path = "protocol/commands.json"
@@ -77,7 +76,7 @@ public struct RepositoryRoot: Sendable {
 
   /// The schema file for a kind of data file.
   public func schema(_ kind: CatalogSchemaKind) throws(RepositoryError) -> JSONValue {
-    try read("schema/\(kind.rawValue).schema.json")
+    try read(kind.path)
   }
 
   /// The names of the `.json` files directly inside the directory, sorted by file name in code point

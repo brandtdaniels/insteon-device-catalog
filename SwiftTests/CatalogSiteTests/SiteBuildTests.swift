@@ -8,7 +8,7 @@ import Testing
 struct SiteBuildTests {
   static let built = "2000-01-01T00:00:00Z"
   static let siteFiles = [
-    "index.html", "v0/catalog.json", "v0/command-set.schema.json", "v0/device-profile.schema.json", "v0/manifest.json", "v0/messages.schema.json"
+    "index.html", "v0/catalog.json", "v0/command-set.schema.json", "v0/device-profile.schema.json", "v0/manifest.json"
   ]
 
   /// A temporary directory removed when the test ends.
@@ -61,15 +61,6 @@ struct SiteBuildTests {
     Self.text(try Data(contentsOf: CatalogRepository.url.appendingPathComponent("VERSION"))).trimmingCharacters(in: .whitespacesAndNewlines)
   }
 
-  /// The repository's messages, in the file's order.
-  static func messages(_ root: RepositoryRoot) throws -> [JSONValue] {
-    guard case .object(let members)? = try root.messagesFile()?.value,
-      case .array(let messages)? = members.first(where: { $0.key == "messages" })?.value
-    else { return [] }
-
-    return messages
-  }
-
   static func text(_ data: Data?) -> String {
     String(decoding: data ?? Data(), as: UTF8.self)
   }
@@ -98,7 +89,6 @@ struct SiteBuildTests {
 
     let bundle = try CatalogBundle(
       profiles: root.deviceFiles().map(\.value), commandSets: root.commandSetFiles().map(\.value),
-      messages: try Self.messages(root),
       version: try Self.majorMinor(),
       patch: 3, built: Self.built
     )
@@ -123,7 +113,7 @@ struct SiteBuildTests {
     try Self.build(into: workspace.directory("site"))
     let files = try Self.files(under: workspace.directory("site"))
 
-    for name in ["device-profile.schema.json", "command-set.schema.json", "messages.schema.json"] {
+    for name in ["device-profile.schema.json", "command-set.schema.json"] {
       #expect(files["v0/\(name)"] == (try Data(contentsOf: CatalogRepository.url.appendingPathComponent("schema/\(name)"))))
     }
   }
