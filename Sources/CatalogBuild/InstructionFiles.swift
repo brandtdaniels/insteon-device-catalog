@@ -6,6 +6,10 @@ extension RepositoryRoot {
   /// The instructions are in `AGENTS.md` and the skills in `.agents/skills`. Claude Code reads
   /// `CLAUDE.md` and `.claude/skills`, so those only point there: `CLAUDE.md` is the one line
   /// `@AGENTS.md`, and `.claude/skills` holds one relative link to each skill and nothing else.
+  ///
+  /// The repository is public, so the instructions, the skills, the conventions and the decision
+  /// records also name no person, home or owned device: no device address, home folder or email,
+  /// and no word of the name of the first commit's author, which no file has to say.
   public func instructionProblems() -> [String] {
     var found: [String] = []
 
@@ -46,7 +50,29 @@ extension RepositoryRoot {
         }
       }
     }
-    return found
+    return found + privateDetailProblems(skills: skills)
+  }
+
+  private func privateDetailProblems(skills: [String]) -> [String] {
+    // A name of one word is a login, not a person's name.
+    let words = (ProcessGit(root: url).firstAuthor() ?? "").split(separator: " ").map(String.init)
+    let names = words.count < 2 ? [] : words.filter { $0.count > 2 }
+    let paths =
+      ["AGENTS.md", "CONVENTIONS.md"] + skills.map { ".agents/skills/\($0)/SKILL.md" }
+      + self.names(in: "docs/adr").map { "docs/adr/\($0)" }
+
+    return paths.flatMap { path in
+      let lines = (text(path) ?? "").split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+      return lines.enumerated().flatMap { index, line -> [String] in
+        var held: [String] = []
+        if line.contains(#/\b[0-9A-Fa-f]{2}\.[0-9A-Fa-f]{2}\.[0-9A-Fa-f]{2}\b/#) { held.append("a device's address") }
+        if line.contains(#/(/Users/|/home/)[A-Za-z0-9._-]+|(^|[^A-Za-z0-9_])~/[A-Za-z0-9_.]/#) { held.append("a folder in someone's home") }
+        if line.contains(#/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/#) { held.append("an email address") }
+        let lineWords = line.split { !$0.isLetter }.map(String.init)
+        if names.contains(where: lineWords.contains) { held.append("the owner's name") }
+        return held.map { "\(path):\(index + 1): holds \($0); say it as a rule that holds for anyone" }
+      }
+    }
   }
 
   /// What the entry for a skill in `.claude/skills` links to.
