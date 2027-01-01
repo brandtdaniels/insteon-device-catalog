@@ -5,7 +5,7 @@ import CatalogJSON
 public enum CommandFileRules {
   private static let fields: Set<String> = [
     "name", "title", "description", "type", "command1", "command2", "toAddress", "categories", "requirement",
-    "fromEngine", "deprecated", "seenOnHardware", "verification", "sources",
+    "fromEngine", "extendedFrom", "deprecated", "verification", "sources",
   ]
   private static let required = ["name", "title", "description", "type", "command1", "requirement", "sources"]
   /// The values a field can have, by field.
@@ -14,6 +14,7 @@ public enum CommandFileRules {
     ("requirement", ["allDevices", "someDevices", "category", "optional"]),
     ("fromEngine", ["i1", "i2"]),
     ("toAddress", ["identity", "zero"]),
+    ("extendedFrom", ["i2cs"]),
   ]
 
   /// The problems in the command file, one line each.
@@ -40,7 +41,7 @@ public enum CommandFileRules {
     }
 
     problems += duplicates(commands)
-    problems += undefined(messages?.list("messages") ?? [], commands: commands)
+    problems += (messages?.list("messages") ?? []).flatMap { disagreements(with: $0, in: commands) }
 
     return problems
   }
@@ -80,10 +81,8 @@ public enum CommandFileRules {
       problems.append("categories must be a list of bytes")
     }
 
-    for field in ["deprecated", "seenOnHardware"] {
-      if let value = command[field], value != .bool(true) {
-        problems.append("\(field) is true or left out")
-      }
+    if let deprecated = command["deprecated"], deprecated != .bool(true) {
+      problems.append("deprecated is true or left out")
     }
 
     if let verification = command["verification"],
@@ -136,22 +135,44 @@ public enum CommandFileRules {
     return problems
   }
 
-  /// The messages whose bytes no command has.
-  private static func undefined(_ messages: [JSONValue], commands: [JSONValue]) -> [String] {
-    messages.filter { message in
-      let type =
-        switch message.text("type") {
-        case "allLinkBroadcast": "allLink"
-        case "broadcast": "broadcast"
-        default: message.text("form") == "extended" ? "extendedDirect" : "standardDirect"
-        }
-
-      return !commands.contains { command in
-        command.text("type") == type && command.text("command1") == message.text("command1")
-          && (command.text("command2") == nil || message.text("command2") == nil
-            || command.text("command2") == message.text("command2"))
+  /// Where a published message and the commands differ. The message's command is the one with
+  /// its name, or else one with its bytes, as a message that names one use of a command has.
+  private static func disagreements(with message: JSONValue, in commands: [JSONValue]) -> [String] {
+    let name = message.text("name") ?? ""
+    let type =
+      switch message.text("type") {
+      case "allLinkBroadcast": "allLink"
+      case "broadcast": "broadcast"
+      default: message.text("form") == "extended" ? "extendedDirect" : "standardDirect"
       }
+
+    func hasItsBytes(_ command: JSONValue) -> Bool {
+      command.text("type") == type && command.text("command1") == message.text("command1")
+        && (command.text("command2") == nil || message.text("command2") == nil
+          || command.text("command2") == message.text("command2"))
+        && (command.text("toAddress") == nil || command.text("toAddress") == message.text("toAddress"))
     }
-    .map { "the message \($0.text("name") ?? "") is no command here" }
+
+    guard let command = commands.first(where: { $0.text("name") == name }) ?? commands.first(where: hasItsBytes) else {
+      return ["the message \(name) is no command here"]
+    }
+
+    var differences = hasItsBytes(command) ? [] : ["bytes"]
+
+    if let engine = message.text("fromEngine"), command.text("fromEngine") != engine {
+      differences.append("fromEngine")
+    }
+
+    // A message sent to a device that leaves the engine to the product can't have a command that
+    // claims a later one, except where every device has always had the command.
+    if message.text("sender") != "device", message.text("fromEngine") == nil, command.text("fromEngine") == "i2" {
+      differences.append("fromEngine")
+    }
+
+    if command.text("extendedFrom") != message.text("extendedFrom") {
+      differences.append("extendedFrom")
+    }
+
+    return differences.map { "the message \(name) and the command \(command.text("name") ?? "") differ in \($0)" }
   }
 }

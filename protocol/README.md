@@ -20,12 +20,14 @@ A command number alone doesn't name a command. cmd1 `0x45` is Flash LED for ligh
 | `categories` | The device categories its document defines it for. Absent for every category. |
 | `requirement` | Which devices must support it: `allDevices`, `someDevices` (see the description), `category` (every device in its categories) or `optional`. |
 | `fromEngine` | The earliest engine on which every device it's for takes it: `i1` or `i2`. Absent when that depends on the product. |
+| `extendedFrom` | The earliest engine that takes the standard command only as an extended one, with the same cmd1 and cmd2, D1 through D13 `0x00` and a checksum in D14: `i2cs`. |
 | `deprecated` | `true` when its document says not to use it. |
-| `seenOnHardware` | `true` when it has been seen to work on at least one device. |
 | `verification` | For a value that isn't simply documented: `status`, which is `inferred` (no document states all of it) or `conflicting` (Insteon's documents disagree), and a `note` saying what it rests on. |
 | `sources` | The documents that give it, by exact title. |
 
 A product in a category a command doesn't list takes it too where the product's own documents say so.
+
+The file says nothing about what a device has done. That is recorded for each firmware version, in `seenOn` in [`messages.json`](messages.json) and in the profiles' `commandSupport`.
 
 FX Commands, cmd1 `0xF0` and above, aren't here: each maker chooses what they mean, so command sets hold them.
 
@@ -35,4 +37,4 @@ FX Commands, cmd1 `0xF0` and above, aren't here: each maker chooses what they me
 
 ## Checks
 
-`swift run catalog check` holds the file to this page, to the registered document titles, and to [`messages.json`](messages.json): each message there is a command here.
+`swift run catalog check` holds the file to this page, to the registered document titles, and to [`messages.json`](messages.json), which adds the user data, replies and effects of the messages it lists: each message there is a command here, with the same bytes and engines.
