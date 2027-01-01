@@ -2,7 +2,7 @@ import CatalogJSON
 
 /// The two files a published catalog is made of: the catalog and the manifest that describes it.
 ///
-/// The catalog holds every profile and command set and no version, so its bytes and their hash change
+/// The catalog holds every profile, command set and message, and no version, so its bytes and their hash change
 /// only when its data does. The manifest names the version, the device count and the catalog's hash.
 public struct CatalogBundle: Equatable, Sendable {
   /// The directory the files are published in, `v` and the major version.
@@ -31,20 +31,22 @@ public struct CatalogBundle: Equatable, Sendable {
   /// Bundles `profiles` and `commandSets`, in the order given, as version `version.patch`.
   ///
   /// - Parameters:
+  ///   - messages: The protocol's messages, in the order given.
   ///   - version: The `MAJOR.MINOR` text from the `VERSION` file.
   ///   - patch: The version's last number.
   ///   - built: When the catalog was built. The manifest names it only when it isn't empty.
   /// - Throws: ``VersionProblem/malformed(_:)`` when `version` isn't `MAJOR.MINOR`, or
   ///   ``JSONWriteError`` when a number can't be written.
   public init(
-    profiles: [JSONValue], commandSets: [JSONValue], version: String, patch: Int, built: String? = nil
+    profiles: [JSONValue], commandSets: [JSONValue], messages: [JSONValue] = [], version: String, patch: Int, built: String? = nil
   ) throws {
     let major = try Self.major(of: version)
 
     let catalog = try JSONWriter.write(
       .object([
         JSONMember(key: "devices", value: .array(profiles)),
-        JSONMember(key: "commandSets", value: .array(commandSets))
+        JSONMember(key: "commandSets", value: .array(commandSets)),
+        JSONMember(key: "messages", value: .array(messages))
       ]),
       style: .init(sortKeys: true)
     ) + "\n"

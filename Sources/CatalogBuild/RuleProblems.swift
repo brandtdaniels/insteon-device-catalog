@@ -50,6 +50,22 @@ extension RepositoryRoot {
 
     problems += CommandSetRules.fallbackProblems(commandSets)
 
+    let messages = try messagesFile()
+    var validMessages: JSONValue?
+
+    if let messages {
+      let schemaErrors = try SchemaValidator(schema: schema(.messages)).errors(in: messages.value)
+        .map { $0.report(file: messages.name) }
+
+      if schemaErrors.isEmpty {
+        validMessages = messages.value
+        problems += ProtocolMessageRules.problems(in: messages.value, commandSets: commandSets, profiles: profiles)
+          .map { "\(messages.name): \($0)" }
+      } else {
+        problems += schemaErrors
+      }
+    }
+
     let commandSetsById = CommandSetRules.byId(commandSets)
 
     for profile in profiles {
@@ -72,6 +88,11 @@ extension RepositoryRoot {
       let label = "\(memberText(commandSet, "id")).json"
       problems += TermRules.problems(label: label, in: commandSet)
       problems += registry.titles.map { SourceRules.problems(label: label, in: commandSet, titles: $0) } ?? []
+    }
+
+    if let validMessages {
+      problems += TermRules.problems(label: "messages.json", in: validMessages)
+      problems += registry.titles.map { SourceRules.problems(label: "messages.json", in: validMessages, titles: $0) } ?? []
     }
 
     return problems

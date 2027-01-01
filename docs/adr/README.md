@@ -12,3 +12,4 @@ Decisions that span the library and server are in [swift-insteon](https://github
 - [No AI tool authors a commit](0006-no-ai-commits.md)
 - [A device test covers every command, for one firmware version](0007-command-support-per-firmware.md)
 - [A device test sweeps a command space the catalog does not define](0008-sweep-a-fixed-command-space.md)
+- [The protocol's messages are defined once, beside the command sets](0009-protocol-messages-defined-once.md)

@@ -14,7 +14,7 @@ extension RepositoryRoot {
   /// Checks the catalog, then writes the site it publishes into `output`.
   ///
   /// The site holds `index.html` and a `v<MAJOR>` directory with `catalog.json`, `manifest.json` and
-  /// copies of the two schemas. Documents, such as the registry, are not published. A catalog with
+  /// copies of the schemas. Documents, such as the registry, are not published. A catalog with
   /// problems writes nothing. Files from an earlier build are replaced.
   ///
   /// - Parameters:
@@ -30,7 +30,14 @@ extension RepositoryRoot {
 
     let profiles = try deviceFiles().map(\.value)
     let commandSets = try commandSetFiles().map(\.value)
-    let bundle = try CatalogBundle(profiles: profiles, commandSets: commandSets, version: version, patch: patch, built: built)
+    let messagesFile = try messagesFile()
+    var messages: [JSONValue] = []
+
+    if case .object(let members)? = messagesFile?.value, case .array(let elements)? = members.first(where: { $0.key == "messages" })?.value {
+      messages = elements
+    }
+
+    let bundle = try CatalogBundle(profiles: profiles, commandSets: commandSets, messages: messages, version: version, patch: patch, built: built)
     let page = try indexPage(patch: patch)
     let directory = output.appendingPathComponent(bundle.directoryName, isDirectory: true)
     var files: [(URL, Data)] = [
@@ -38,7 +45,11 @@ extension RepositoryRoot {
       (directory.appendingPathComponent("manifest.json"), Data(bundle.manifest.utf8))
     ]
 
-    for kind in [CatalogSchemaKind.deviceProfile, .commandSet] {
+    var kinds = [CatalogSchemaKind.deviceProfile, .commandSet]
+
+    if messagesFile != nil { kinds.append(.messages) }
+
+    for kind in kinds {
       let name = "\(kind.rawValue).schema.json"
       files.append((directory.appendingPathComponent(name), try Data(contentsOf: url.appendingPathComponent("schema/\(name)"))))
     }
