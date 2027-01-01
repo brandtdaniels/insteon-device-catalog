@@ -13,7 +13,7 @@ struct DocFilesTests {
     let repository = try TemporaryRepository()
     for path in [
       "README.md", "API.md", "CONVENTIONS.md", "AGENTS.md", "CLAUDE.md", ".github/pull_request_template.md",
-      ".agents/skills/sample/SKILL.md", "docs/adr/README.md", "docs/adr/0001-static-files.md"
+      ".agents/skills/sample/SKILL.md", "docs/adr/README.md", "docs/adr/0001-static-files.md", "protocol/README.md"
     ] {
       try repository.write(path, "# Kept\n")
     }

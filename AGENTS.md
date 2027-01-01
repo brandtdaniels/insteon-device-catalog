@@ -18,6 +18,9 @@ same pull request.
   flags a linking flow may change and restore, and how a relay holds a state. Software reads these
   fields and carries no code for a device, so a behavior that software needs is a field in
   protocol terms, never a device name.
+- **The commands are apart from the products.** `protocol/commands.json` gives each command of the
+  protocol once, for a core in any language to be tested against, and `protocol/README.md`
+  describes it. Its `formatVersion` changes when a field or a field's meaning does.
 - **Facts come from hardware observations or public documents cited by exact title and version.**
   Mark every value that isn't simply documented with `verification`: `inferred`, `conflicting` or
   `observed`. An observation names the firmware it was seen on, in the form "Seen on a device

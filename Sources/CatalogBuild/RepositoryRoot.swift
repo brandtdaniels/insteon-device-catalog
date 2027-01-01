@@ -66,6 +66,15 @@ public struct RepositoryRoot: Sendable {
     return CatalogFile(name: "messages.json", stem: "messages", path: path, value: try read(path))
   }
 
+  /// The protocol's command file, or `nil` when the repository has none.
+  public func commandsFile() throws(RepositoryError) -> CatalogFile? {
+    let path = "protocol/commands.json"
+
+    guard FileManager.default.fileExists(atPath: url.appendingPathComponent(path).path) else { return nil }
+
+    return CatalogFile(name: "commands.json", stem: "commands", path: path, value: try read(path))
+  }
+
   /// The schema file for a kind of data file.
   public func schema(_ kind: CatalogSchemaKind) throws(RepositoryError) -> JSONValue {
     try read("schema/\(kind.rawValue).schema.json")

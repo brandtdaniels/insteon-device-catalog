@@ -11,7 +11,7 @@ extension RepositoryRoot {
   public func documentProblems() throws(GitError) -> [String] {
     var found: [String] = []
     for path in try ProcessGit(root: url).trackedPaths() where Self.isDocument(path) {
-      if path.wholeMatch(of: #/(README|API|CONVENTIONS|AGENTS|CLAUDE)\.md|\.github/pull_request_template\.md|\.agents/skills/[^/]+/SKILL\.md|docs/adr/(README|[0-9]{4}-[a-z0-9-]+)\.md/#) == nil {
+      if path.wholeMatch(of: #/(README|API|CONVENTIONS|AGENTS|CLAUDE)\.md|\.github/pull_request_template\.md|\.agents/skills/[^/]+/SKILL\.md|docs/adr/(README|[0-9]{4}-[a-z0-9-]+)\.md|protocol/README\.md/#) == nil {
         found.append("\(path): remove it; a report, result, plan or status note goes in a pull request or an issue")
         continue
       }

@@ -66,6 +66,12 @@ extension RepositoryRoot {
       }
     }
 
+    let commands = try commandsFile()
+
+    if let commands {
+      problems += CommandFileRules.problems(in: commands.value, messages: validMessages).map { "\(commands.name): \($0)" }
+    }
+
     let commandSetsById = CommandSetRules.byId(commandSets)
 
     for profile in profiles {
@@ -93,6 +99,11 @@ extension RepositoryRoot {
     if let validMessages {
       problems += TermRules.problems(label: "messages.json", in: validMessages)
       problems += registry.titles.map { SourceRules.problems(label: "messages.json", in: validMessages, titles: $0) } ?? []
+    }
+
+    if let commands {
+      problems += TermRules.problems(label: commands.name, in: commands.value)
+      problems += registry.titles.map { SourceRules.problems(label: commands.name, in: commands.value, titles: $0) } ?? []
     }
 
     return problems
