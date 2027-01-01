@@ -71,9 +71,10 @@ public enum ProtocolMessageRules {
         for command in commandSet.list(section) {
           // A command with neither a cmd2 nor a parameter sends cmd2 0x00.
           let command2 = command.text("command2") ?? (command.has("parameter") ? nil : "0x00")
+          // A message with no fixed cmd2 takes every cmd2.
           let same = direct.first { message in
             message.text("form") == form && message.text("command1") == command.text("command1")
-              && message.text("command2") == command2
+              && (message.text("command2").map { $0 == command2 } ?? true)
           }
 
           if let same {
@@ -112,6 +113,14 @@ public enum ProtocolMessageRules {
       }
 
       guard let item = message.text("supportItem") else { continue }
+
+      for record in records where record.list("notSupported").contains(where: { $0.text("item") == item }) {
+        let device = "\(identity(record)) firmware \(record.text("firmware") ?? "")"
+
+        if seen.contains(device) {
+          problems.append("\(name) lists \(device) in seenOn, whose commandSupport lists \(item) as notSupported")
+        }
+      }
 
       for record in records where record.list("supported").contains(where: { $0.string == item }) {
         let device = "\(identity(record)) firmware \(record.text("firmware") ?? "")"

@@ -114,6 +114,29 @@
       "form": "extended",
       "command1": "0x03",
       "command2": "0x05",
+      "data": [
+        {
+          "name": "substituteData",
+          "description": "The substitute's D1 through D14.",
+          "bytes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ],
+      "integrity": "none",
       "effect": "configuration",
       "idempotent": true,
       "sources": [
@@ -176,7 +199,7 @@
     {
       "name": "enterUnlinkingMode",
       "title": "Enter Unlinking Mode",
-      "description": "Puts the device into unlinking mode for a group.",
+      "description": "Puts the device into unlinking mode for a group. Whether an i2CS device takes it as a standard or an extended message depends on the product.",
       "sender": "controller",
       "type": "direct",
       "form": "standard",

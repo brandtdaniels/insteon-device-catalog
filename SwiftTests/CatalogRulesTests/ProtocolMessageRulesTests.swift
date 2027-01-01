@@ -62,6 +62,24 @@ struct ProtocolMessageRulesTests {
     ])
   }
 
+  @Test func aMessageWithAParameterTakesEveryCmd2() throws {
+    let enter = #"{"name": "enter", "sender": "controller", "type": "direct", "form": "standard", "command1": "0x09", "parameter": {"name": "group"}, "effect": "link", "idempotent": true}"#
+    let sets = #"[{"id": "made", "standardCommands": [{"name": "join", "command1": "0x09", "command2": "0x01"}]}]"#
+
+    #expect(try problems("[\(enter)]", commandSets: sets) == [
+      "the made command set's join is the message enter, which is defined once"
+    ])
+  }
+
+  @Test func aDeviceThatRefusedAMessageIsNotListedAsSeen() throws {
+    let message = sent("knock", #", "supportItem": "read/ping", "seenOn": [{"category": "0x01", "subcategory": "0x7D", "firmware": "0x41"}]"#)
+    let profile = #"[{"model": "9001", "identities": [{"category": "0x01", "subcategory": "0x7D"}], "commandSupport": [{"category": "0x01", "subcategory": "0x7D", "firmware": "0x41", "supported": [], "notSupported": [{"item": "read/ping"}]}]}]"#
+
+    #expect(try problems("[\(message)]", profiles: profile) == [
+      "knock lists 0x01/0x7D firmware 0x41 in seenOn, whose commandSupport lists read/ping as notSupported"
+    ])
+  }
+
   @Test func aDeviceThatTookAMessageIsListedAsSeen() throws {
     let message = sent("knock", #", "supportItem": "read/ping""#)
     let profile = #"[{"model": "9001", "identities": [{"category": "0x01", "subcategory": "0x7D"}], "commandSupport": [{"category": "0x01", "subcategory": "0x7D", "firmware": "0x41", "supported": ["read/ping"]}]}]"#

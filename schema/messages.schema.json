@@ -278,7 +278,7 @@
         },
         "extendedFrom": {
           "$ref": "#/$defs/engine",
-          "description": "The earliest engine that takes this standard message only as an extended one, with cmd1 and cmd2 again in D1 and D2, the other bytes 0x00 and a checksum."
+          "description": "The earliest engine that takes this standard message only as an extended one, with the same cmd1 and cmd2, D1 through D13 0x00 and a checksum in D14."
         },
         "supportItem": {
           "description": "The item of a profile's commandSupport that records a device's answer to this message.",

@@ -64,7 +64,7 @@ jobs:
       - name: Build the site
         run: |
           # PATCH counts the commits since VERSION last changed that changed the data.
-          patch=$(git rev-list --count "$(git log -1 --format=%H -- VERSION)..HEAD" -- devices commandSets)
+          patch=$(git rev-list --count "$(git log -1 --format=%H -- VERSION)..HEAD" -- devices commandSets protocol)
           swift run catalog build --output site --patch "$patch" --built "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
       # Pull requests build and upload the same artifact; only the deploy job below is skipped.
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1

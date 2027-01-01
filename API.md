@@ -275,7 +275,8 @@ defines one again.
 - `fromEngine` is the earliest engine on which every device takes the message. Without it, that
   depends on the product.
 - `extendedFrom` is the earliest engine that takes the standard message only as an extended one,
-  with cmd1 and cmd2 again in D1 and D2, the other bytes 0x00 and a checksum in D14.
+  with the same cmd1 and cmd2, D1 through D13 0x00 and a checksum in D14. This differs from a
+  command set's `extendedWhen`, which repeats cmd1 and cmd2 in D1 and D2.
 
 ### What a device is known to take
 
@@ -763,7 +764,7 @@ was built; the catalog itself doesn't, so its SHA-256 changes only when its data
 
 - PATCH: the data changed but not the format, such as a new profile or a corrected value. The
   publishing workflow counts it: the commits since `VERSION` last changed that changed
-  `devices/` or `commandSets/`.
+  `devices/`, `commandSets/` or `protocol/`.
 - MINOR: the format changed, in the schemas or in the files' layout. From 1.0, only by adding
   optional fields a client can ignore.
 - MAJOR: from 1.0, a change that would break a client built for the earlier format. It will be
