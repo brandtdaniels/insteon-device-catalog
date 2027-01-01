@@ -17,7 +17,10 @@ public enum SweepRules {
     let names = Set(listed.compactMap(\.string))
     let alike = profiles.filter { other in
       guard case .array(let identities)? = other["identities"] else { return false }
-      return identities.contains { $0["category"]?.string == category && $0["subcategory"]?.string == subcategory }
+      // However the options spell a byte, such as 0x7d for 0x7D.
+      return identities.contains {
+        $0["category"]?.string?.lowercased() == category.lowercased() && $0["subcategory"]?.string?.lowercased() == subcategory.lowercased()
+      }
     }
     let used = ([profile] + alike).flatMap { each -> [String] in
       guard case .array(let uses)? = each["commandSets"] else { return [] }

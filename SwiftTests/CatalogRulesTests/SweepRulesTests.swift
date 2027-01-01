@@ -29,6 +29,7 @@ struct SweepRulesTests {
 
     #expect(try loud(horn, subcategory: "0x7D") == ["horn"])
     #expect(try loud(quiet, subcategory: "0x7D") == ["horn"])
+    #expect(try loud(quiet, subcategory: "0x7d") == ["horn"])
     #expect(try loud(quiet, subcategory: "0x7E") == [])
     #expect(try loud(horn, subcategory: "0x7D", list: #"["bell"]"#) == [])
   }
