@@ -133,7 +133,7 @@
       "idempotent": true,
       "verification": {
         "status": "conflicting",
-        "note": "The i3 Paddle/Dial (Insteon Developer Documentation, October 2025) gives cmd1 0x08 as Exit Link Mode; the Insteon Developer's Guide (2009) reserves cmd1 0x04 to 0x08 (INSTEON Standard-length Direct Commands, printed page 126). The catalog uses Exit Linking Mode."
+        "note": "The i3 Paddle/Dial (Insteon Developer Documentation, October 2025) gives cmd1 0x08 as Exit Link Mode; the Insteon Developer's Guide (2009) reserves cmd1 0x04 to 0x08 (Direct Commands, Chapter 8, printed pages 126 and 127). The catalog uses Exit Linking Mode."
       },
       "sources": [
         "i3 Paddle/Dial (Insteon Developer Documentation, October 2025)",
