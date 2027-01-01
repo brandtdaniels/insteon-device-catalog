@@ -1,6 +1,6 @@
 # The catalog API
 
-The catalog is four static JSON files on GitHub Pages. There's no server, no query
+The catalog is five static JSON files on GitHub Pages. There's no server, no query
 parameters and no authentication: a client downloads the catalog and looks devices up itself.
 
 ## Files
@@ -11,9 +11,10 @@ with a plain `GET` over HTTPS.
 | File | Contents |
 | --- | --- |
 | `manifest.json` | The catalog's version, when it was built, the number of profiles, the catalog's file name and its SHA-256 |
-| `catalog.json` | Every profile sorted by model, and every command set |
+| `catalog.json` | Every profile sorted by model, every command set and every message |
 | `device-profile.schema.json` | The JSON Schema every profile follows |
 | `command-set.schema.json` | The JSON Schema every command set follows |
+| `messages.schema.json` | The JSON Schema the messages follow |
 
 `manifest.json`:
 
@@ -32,7 +33,8 @@ with a plain `GET` over HTTPS.
 ```json
 {
   "commandSets": [ { "id": "keypadLinc", "name": "KeypadLinc", "…": "…" }, "…" ],
-  "devices": [ { "model": "2242", "name": "Hub", "…": "…" }, "…" ]
+  "devices": [ { "model": "2242", "name": "Hub", "…": "…" }, "…" ],
+  "messages": [ { "name": "ping", "command1": "0x0F", "…": "…" }, "…" ]
 }
 ```
 
@@ -256,6 +258,54 @@ follows without reading its steps:
 - `fromHub`, each leg, `remoteEnterLinkingMode` and `keepAwake` can carry a `verification`. A
   leg without one is as sure as `fromHub`'s `verification` says. No document describes adding a
   product to a Hub, so most are `inferred`.
+
+## Messages
+
+Some messages belong to Insteon itself rather than to one product family: linking, identifying a
+device, reading and writing its ALL-Link database, the broadcasts it sends and the ALL-Link
+commands a controller sends to a group. `messages` defines each of them once, and no command set
+defines one again.
+
+```json
+{
+  "name": "enterLinkingMode",
+  "title": "Enter Linking Mode",
+  "description": "Puts the device into linking mode for a group, as holding its SET button does.",
+  "sender": "controller", "type": "direct", "form": "standard",
+  "command1": "0x09",
+  "parameter": { "name": "group", "description": "The ALL-Link group. A device with one group ignores it." },
+  "effect": "link", "idempotent": true,
+  "fromEngine": "i2", "extendedFrom": "i2cs",
+  "seenOn": [{ "category": "0x07", "subcategory": "0x00", "firmware": "0x41" }],
+  "sources": ["Insteon Developer's Guide (2009)", "Insteon Firmware Update i2CS Developer Notes"]
+}
+```
+
+- `sender` is `controller` for a message software or a controller sends, which also has an
+  `effect` and `idempotent` as [What a command does](#what-a-command-does) describes, and
+  `device` for one a device sends.
+- `type` is `direct`, `broadcast` or `allLinkBroadcast`, and `form` is `standard` or `extended`.
+- cmd2 is a fixed `command2`, or the value `parameter` describes. With neither, cmd2 isn't part
+  of what the message means.
+- `fixed` user data bytes tell apart messages with the same cmd1 and cmd2, as reading and writing
+  the database do, and `data` gives the values in the user data, numbered D1 to D14.
+- `toAddress` says what a broadcast's To address holds.
+- `reply` is `acknowledgment`, or the message that follows the acknowledgment, and `replyValue`
+  is the value the acknowledgment carries in cmd2.
+- `fromEngine` is the earliest engine on which every device takes the message. Without it, that
+  depends on the product.
+- `extendedFrom` is the earliest engine that takes the standard message only as an extended one,
+  with the same cmd1 and cmd2, D1 through D13 0x00 and a checksum in D14. This differs from a
+  command set's `extendedWhen`, which repeats cmd1 and cmd2 in D1 and D2.
+
+### What a device is known to take
+
+A profile's `engines` and the message's `fromEngine` say what the documents promise for a device.
+`seenOn` says what hardware has shown: the identities and firmware versions on which the message
+did what is said here. A message without it is unproven. `supportItem` names the
+[`commandSupport`](#command-support) item that records one device's answer, and that
+record, for its firmware version, outranks both: a device may refuse a message its engine
+promises.
 
 ## Command sets
 
@@ -735,7 +785,7 @@ was built; the catalog itself doesn't, so its SHA-256 changes only when its data
 
 - PATCH: the data changed but not the format, such as a new profile or a corrected value. The
   publishing workflow counts it: the commits since `VERSION` last changed that changed
-  `devices/` or `commandSets/`.
+  `devices/`, `commandSets/` or `protocol/`.
 - MINOR: the format changed, in the schemas or in the files' layout. From 1.0, only by adding
   optional fields a client can ignore.
 - MAJOR: from 1.0, a change that would break a client built for the earlier format. It will be

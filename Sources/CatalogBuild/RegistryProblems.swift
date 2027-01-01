@@ -58,12 +58,12 @@ extension RepositoryRoot {
     }
   }
 
-  /// One line for each file under `devices`, `commandSets` and `documents`, in that order and by
+  /// One line for each file under `devices`, `commandSets`, `protocol` and `documents`, in that order and by
   /// file name, that holds an em dash or an en dash.
   public func dashProblems() throws(RepositoryError) -> [String] {
     var problems: [String] = []
 
-    for directory in ["devices", "commandSets", "documents"] {
+    for directory in ["devices", "commandSets", "protocol", "documents"] {
       for name in jsonFileNames(in: directory) {
         let path = "\(directory)/\(name)"
 

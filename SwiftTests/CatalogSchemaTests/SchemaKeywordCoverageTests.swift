@@ -23,7 +23,8 @@ struct SchemaKeywordCoverageTests {
   @Test func findsEveryRepositorySchema() {
     #expect(Self.schemaFiles == [
       "schema/command-set.schema.json",
-      "schema/device-profile.schema.json"
+      "schema/device-profile.schema.json",
+      "schema/messages.schema.json"
     ])
   }
 

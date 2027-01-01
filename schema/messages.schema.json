@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://brandtdaniels.github.io/insteon-device-catalog/v0/messages.schema.json",
+  "title": "Insteon messages",
+  "description": "The messages that belong to Insteon itself rather than to one product family, each defined once: who sends it, its bytes, from which engine every device takes it, its source, and the devices it has been seen to work on. Command sets describe what a product family adds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "messages"
+  ],
+  "properties": {
+    "messages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/message"
+      }
+    }
+  },
+  "$defs": {
+    "byte": {
+      "description": "A byte, written as 0x followed by two uppercase hexadecimal digits.",
+      "type": "string",
+      "pattern": "^0x[0-9A-F]{2}$"
+    },
+    "name": {
+      "description": "A name for code to refer to, in lower camel case.",
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9]*$"
+    },
+    "effect": {
+      "description": "What the message does to the device or modem it's sent to, the addressee. readOnly: it asks for state; the addressee answers, with an acknowledgment, an extended reply or a direct or broadcast report such as a database checksum, and changes nothing it keeps or does, apart from state that lasts only for the request, such as Peek One Byte's address. configuration: it changes a setting the addressee keeps and acts on later, such as operating flags, extended Set values, setpoints, timers or registers, and nothing it does at once. link: it puts the addressee in or out of ALL-Linking mode, or adds an ALL-Link record. actuation: it changes what the addressee does at once: a load, an output, a valve, a sound, a program, or a group broadcast from the addressee. destructive: it removes or overwrites ALL-Link records, memory or counters, restores factory settings, or leaves the addressee unable to communicate with the modem until a person acts. Software treats a value it doesn't know as destructive.",
+      "enum": [
+        "readOnly",
+        "configuration",
+        "link",
+        "actuation",
+        "destructive"
+      ]
+    },
+    "idempotent": {
+      "description": "Whether sending the identical message twice leaves the addressee in the same state as sending it once: true for a command that sets a level or value, false for a relative step such as Brighten One Step, a start that restarts such as Start Manual Change, and a toggle. Software that meets a message without it treats it as false.",
+      "type": "boolean"
+    },
+    "verification": {
+      "description": "How the catalog knows the value. Omitted means documented: an Insteon document gives it and none of the catalog's sources disagree.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "note"
+      ],
+      "properties": {
+        "status": {
+          "description": "documented: an Insteon document gives the value, as when the field is omitted, and the note says more. inferred: no document states it; it's read from an example, a similar product or the product's behavior, as the note explains. conflicting: Insteon's documents disagree, or a device didn't do what the value says; the note says what each gives, and the value is the one the catalog uses. observed: the value has been seen on a device, running the firmware versions listed; the note says what was seen.",
+          "enum": [
+            "documented",
+            "inferred",
+            "conflicting",
+            "observed"
+          ]
+        },
+        "note": {
+          "description": "What the status rests on: the documents and what each says, or what was observed.",
+          "type": "string",
+          "minLength": 1
+        },
+        "firmware": {
+          "description": "For observed values, the firmware versions the devices it was seen on were running.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/byte"
+          }
+        }
+      }
+    },
+    "dataByte": {
+      "description": "A user data byte, D1 through D14.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 14
+    },
+    "engine": {
+      "enum": [
+        "i1",
+        "i2",
+        "i2cs"
+      ]
+    },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "fixedByte": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "byte",
+        "value"
+      ],
+      "properties": {
+        "byte": {
+          "$ref": "#/$defs/dataByte"
+        },
+        "value": {
+          "$ref": "#/$defs/byte"
+        }
+      }
+    },
+    "dataField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "byte": {
+          "$ref": "#/$defs/dataByte"
+        },
+        "bytes": {
+          "description": "The bytes that hold the value, most significant first.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/dataByte"
+          }
+        }
+      }
+    },
+    "seen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "subcategory",
+        "firmware"
+      ],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/byte"
+        },
+        "subcategory": {
+          "$ref": "#/$defs/byte"
+        },
+        "firmware": {
+          "$ref": "#/$defs/byte"
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "title",
+        "description",
+        "sender",
+        "type",
+        "form",
+        "command1",
+        "sources"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "title": {
+          "description": "What people call the message.",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sender": {
+          "description": "controller: a message software or a controller sends to devices. device: one a device sends.",
+          "enum": [
+            "controller",
+            "device"
+          ]
+        },
+        "type": {
+          "description": "direct: to one device. broadcast: to every device in range. allLinkBroadcast: to an ALL-Link group.",
+          "enum": [
+            "direct",
+            "broadcast",
+            "allLinkBroadcast"
+          ]
+        },
+        "form": {
+          "enum": [
+            "standard",
+            "extended"
+          ]
+        },
+        "command1": {
+          "$ref": "#/$defs/byte"
+        },
+        "command2": {
+          "$ref": "#/$defs/byte",
+          "description": "A fixed cmd2."
+        },
+        "parameter": {
+          "$ref": "#/$defs/value",
+          "description": "The value cmd2 carries, instead of a fixed one. With neither, cmd2 isn't part of what the message means."
+        },
+        "fixed": {
+          "description": "User data bytes that tell this message apart from others with its cmd1 and cmd2.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fixedByte"
+          }
+        },
+        "data": {
+          "description": "The values in the user data. Every byte neither list names is 0x00 in a message sent, apart from the integrity bytes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dataField"
+          }
+        },
+        "integrity": {
+          "description": "How an extended message's user data is protected. A checksum is in D14.",
+          "enum": [
+            "none",
+            "checksum"
+          ]
+        },
+        "toAddress": {
+          "description": "What the To address of a broadcast holds: identity, the sender's category, subcategory and firmware version; zero, 00.00.00; group, the ALL-Link group in its low byte; groupReport, the command, member count and group.",
+          "enum": [
+            "identity",
+            "zero",
+            "group",
+            "groupReport"
+          ]
+        },
+        "reply": {
+          "description": "What answers the message: acknowledgment, or the name of the message that follows the acknowledgment.",
+          "$ref": "#/$defs/name"
+        },
+        "replyValue": {
+          "$ref": "#/$defs/value",
+          "description": "The value the acknowledgment carries in cmd2."
+        },
+        "effect": {
+          "$ref": "#/$defs/effect"
+        },
+        "idempotent": {
+          "$ref": "#/$defs/idempotent"
+        },
+        "fromEngine": {
+          "$ref": "#/$defs/engine",
+          "description": "The earliest engine on which every device takes the message. Omitted, that depends on the product: its test results say."
+        },
+        "extendedFrom": {
+          "$ref": "#/$defs/engine",
+          "description": "The earliest engine that takes this standard message only as an extended one, with the same cmd1 and cmd2, D1 through D13 0x00 and a checksum in D14."
+        },
+        "supportItem": {
+          "description": "The item of a profile's commandSupport that records a device's answer to this message.",
+          "type": "string",
+          "pattern": "^read/[a-z][A-Za-z0-9]*$"
+        },
+        "seenOn": {
+          "description": "The devices, each by identity and firmware version, on which the message has been seen to do what is said here. Without it, hardware hasn't proven the message.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/seen"
+          }
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "not": {
+        "required": [
+          "command2",
+          "parameter"
+        ]
+      }
+    }
+  }
+}

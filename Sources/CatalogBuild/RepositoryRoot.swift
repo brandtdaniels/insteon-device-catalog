@@ -31,10 +31,11 @@ public enum RepositoryError: Error, Equatable, Sendable, CustomStringConvertible
   }
 }
 
-/// The two schemas that describe the catalog's data files.
+/// The schemas that describe the catalog's data files.
 public enum CatalogSchemaKind: String, Sendable {
   case deviceProfile = "device-profile"
   case commandSet = "command-set"
+  case messages = "messages"
 }
 
 /// The catalog repository on disk: where its data files are and how they are listed.
@@ -54,6 +55,15 @@ public struct RepositoryRoot: Sendable {
   /// The command sets in `commandSets/`, in file name order.
   public func commandSetFiles() throws(RepositoryError) -> [CatalogFile] {
     try files(in: "commandSets")
+  }
+
+  /// The protocol's messages file, or `nil` when the repository has none.
+  public func messagesFile() throws(RepositoryError) -> CatalogFile? {
+    let path = "protocol/messages.json"
+
+    guard FileManager.default.fileExists(atPath: url.appendingPathComponent(path).path) else { return nil }
+
+    return CatalogFile(name: "messages.json", stem: "messages", path: path, value: try read(path))
   }
 
   /// The schema file for a kind of data file.

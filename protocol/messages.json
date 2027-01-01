@@ -1,0 +1,1015 @@
+{
+  "messages": [
+    {
+      "name": "assignToAllLinkGroup",
+      "title": "Assign to ALL-Link Group",
+      "description": "Tells a responder to join the sender's group, during SET button linking.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "standard",
+      "command1": "0x01",
+      "parameter": {
+        "name": "group",
+        "description": "The ALL-Link group. A device with one group ignores it."
+      },
+      "effect": "link",
+      "idempotent": true,
+      "fromEngine": "i1",
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "deleteFromAllLinkGroup",
+      "title": "Delete from ALL-Link Group",
+      "description": "Tells a responder to leave the sender's group.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "standard",
+      "command1": "0x02",
+      "parameter": {
+        "name": "group",
+        "description": "The ALL-Link group. A device with one group ignores it."
+      },
+      "effect": "destructive",
+      "idempotent": true,
+      "fromEngine": "i1",
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "productDataRequest",
+      "title": "Product Data Request",
+      "description": "Asks for the device's product data. Not every device answers.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "standard",
+      "command1": "0x03",
+      "command2": "0x00",
+      "reply": "productDataResponse",
+      "effect": "readOnly",
+      "idempotent": true,
+      "supportItem": "read/productData",
+      "seenOn": [
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x46"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x48"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "setAllLinkCommandAlias",
+      "title": "Set ALL-Link Command Alias",
+      "description": "Sets the direct command a responder carries out in place of an ALL-Link alias command.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "extended",
+      "command1": "0x03",
+      "command2": "0x04",
+      "data": [
+        {
+          "name": "allLinkCommand",
+          "description": "The alias command's cmd1.",
+          "byte": 1
+        },
+        {
+          "name": "substituteCommand1",
+          "description": "The substitute's cmd1.",
+          "byte": 2
+        },
+        {
+          "name": "substituteCommand2",
+          "description": "The substitute's cmd2.",
+          "byte": 3
+        },
+        {
+          "name": "extendedSubstitute",
+          "description": "0x01 when the substitute is an extended message, whose user data follows in its own message; 0x00 otherwise.",
+          "byte": 4
+        }
+      ],
+      "integrity": "checksum",
+      "effect": "configuration",
+      "idempotent": true,
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "setAllLinkCommandAliasExtendedData",
+      "title": "Set ALL-Link Command Alias Extended Data",
+      "description": "Carries D1 through D14 of an extended substitute, after Set ALL-Link Command Alias.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "extended",
+      "command1": "0x03",
+      "command2": "0x05",
+      "data": [
+        {
+          "name": "substituteData",
+          "description": "The substitute's D1 through D14.",
+          "bytes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ],
+      "integrity": "none",
+      "effect": "configuration",
+      "idempotent": true,
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "exitLinkingMode",
+      "title": "Exit Linking Mode",
+      "description": "Takes the device out of linking or unlinking mode.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "standard",
+      "command1": "0x08",
+      "command2": "0x00",
+      "effect": "link",
+      "idempotent": true,
+      "verification": {
+        "status": "conflicting",
+        "note": "The i3 Paddle/Dial (Insteon Developer Documentation, October 2025) gives cmd1 0x08 as Exit Link Mode; the Insteon Developer's Guide (2009) reserves cmd1 0x04 to 0x08 (Direct Commands, Chapter 8, printed pages 126 and 127). The catalog uses Exit Linking Mode."
+      },
+      "sources": [
+        "i3 Paddle/Dial (Insteon Developer Documentation, October 2025)",
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "enterLinkingMode",
+      "title": "Enter Linking Mode",
+      "description": "Puts the device into linking mode for a group, as holding its SET button does.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "standard",
+      "command1": "0x09",
+      "parameter": {
+        "name": "group",
+        "description": "The ALL-Link group. A device with one group ignores it."
+      },
+      "effect": "link",
+      "idempotent": true,
+      "fromEngine": "i2",
+      "extendedFrom": "i2cs",
+      "seenOn": [
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x39"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x38",
+          "firmware": "0x42"
+        },
+        {
+          "category": "0x07",
+          "subcategory": "0x00",
+          "firmware": "0x41"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)",
+        "Insteon Firmware Update i2CS Developer Notes"
+      ]
+    },
+    {
+      "name": "enterUnlinkingMode",
+      "title": "Enter Unlinking Mode",
+      "description": "Puts the device into unlinking mode for a group. Whether an i2CS device takes it as a standard or an extended message depends on the product.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "standard",
+      "command1": "0x0A",
+      "parameter": {
+        "name": "group",
+        "description": "The ALL-Link group. A device with one group ignores it."
+      },
+      "effect": "link",
+      "idempotent": true,
+      "fromEngine": "i2",
+      "seenOn": [
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x48"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x38",
+          "firmware": "0x42"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "getEngineVersion",
+      "title": "Get Insteon Engine Version",
+      "description": "Asks which Insteon engine the device runs; the acknowledgment's cmd2 names it.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "standard",
+      "command1": "0x0D",
+      "command2": "0x00",
+      "reply": "acknowledgment",
+      "replyValue": {
+        "name": "engine",
+        "description": "0x00 for i1, 0x01 for i2, 0x02 for i2CS."
+      },
+      "effect": "readOnly",
+      "idempotent": true,
+      "fromEngine": "i1",
+      "supportItem": "read/engineVersion",
+      "seenOn": [
+        {
+          "category": "0x01",
+          "subcategory": "0x0E",
+          "firmware": "0x3B"
+        },
+        {
+          "category": "0x01",
+          "subcategory": "0x0E",
+          "firmware": "0x41"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x39"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x40"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x09",
+          "firmware": "0x38"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x46"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x48"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x38",
+          "firmware": "0x42"
+        },
+        {
+          "category": "0x07",
+          "subcategory": "0x00",
+          "firmware": "0x41"
+        },
+        {
+          "category": "0x07",
+          "subcategory": "0x09",
+          "firmware": "0x30"
+        },
+        {
+          "category": "0x10",
+          "subcategory": "0x02",
+          "firmware": "0x34"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)",
+        "Insteon Firmware Update i2CS Developer Notes"
+      ]
+    },
+    {
+      "name": "ping",
+      "title": "Ping",
+      "description": "Checks that the device answers.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "standard",
+      "command1": "0x0F",
+      "command2": "0x00",
+      "reply": "acknowledgment",
+      "effect": "readOnly",
+      "idempotent": true,
+      "fromEngine": "i1",
+      "supportItem": "read/ping",
+      "seenOn": [
+        {
+          "category": "0x01",
+          "subcategory": "0x0E",
+          "firmware": "0x3B"
+        },
+        {
+          "category": "0x01",
+          "subcategory": "0x0E",
+          "firmware": "0x41"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x39"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x40"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x09",
+          "firmware": "0x38"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x46"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x38",
+          "firmware": "0x42"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "idRequest",
+      "title": "ID Request",
+      "description": "Asks the device to identify itself with a SET Button Pressed broadcast.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "standard",
+      "command1": "0x10",
+      "command2": "0x00",
+      "reply": "setButtonPressedResponder",
+      "effect": "readOnly",
+      "idempotent": true,
+      "fromEngine": "i1",
+      "supportItem": "read/idRequest",
+      "seenOn": [
+        {
+          "category": "0x01",
+          "subcategory": "0x0E",
+          "firmware": "0x3B"
+        },
+        {
+          "category": "0x01",
+          "subcategory": "0x0E",
+          "firmware": "0x41"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x39"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x40"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x09",
+          "firmware": "0x38"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x46"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x48"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x38",
+          "firmware": "0x42"
+        },
+        {
+          "category": "0x07",
+          "subcategory": "0x00",
+          "firmware": "0x41"
+        },
+        {
+          "category": "0x07",
+          "subcategory": "0x09",
+          "firmware": "0x30"
+        },
+        {
+          "category": "0x10",
+          "subcategory": "0x02",
+          "firmware": "0x34"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "readAllLinkDatabase",
+      "title": "Read ALL-Link Database",
+      "description": "Reads one record of the device's ALL-Link database, or all of them.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "extended",
+      "command1": "0x2F",
+      "command2": "0x00",
+      "fixed": [
+        {
+          "byte": 2,
+          "value": "0x00"
+        }
+      ],
+      "data": [
+        {
+          "name": "address",
+          "description": "The record's address; 0x0000 is the first record.",
+          "bytes": [
+            3,
+            4
+          ]
+        },
+        {
+          "name": "recordCount",
+          "description": "0x01 for the record at the address, 0x00 for every record.",
+          "byte": 5
+        }
+      ],
+      "integrity": "checksum",
+      "reply": "allLinkRecordResponse",
+      "effect": "readOnly",
+      "idempotent": true,
+      "fromEngine": "i2",
+      "supportItem": "read/allLinkDatabase",
+      "seenOn": [
+        {
+          "category": "0x01",
+          "subcategory": "0x0E",
+          "firmware": "0x41"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x39"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x40"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x09",
+          "firmware": "0x38"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x38",
+          "firmware": "0x42"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "writeAllLinkDatabase",
+      "title": "Write ALL-Link Database",
+      "description": "Writes one record of the device's ALL-Link database.",
+      "sender": "controller",
+      "type": "direct",
+      "form": "extended",
+      "command1": "0x2F",
+      "command2": "0x00",
+      "fixed": [
+        {
+          "byte": 2,
+          "value": "0x02"
+        },
+        {
+          "byte": 5,
+          "value": "0x08"
+        }
+      ],
+      "data": [
+        {
+          "name": "address",
+          "description": "The record's address.",
+          "bytes": [
+            3,
+            4
+          ]
+        },
+        {
+          "name": "record",
+          "description": "The record's 8 bytes.",
+          "bytes": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      ],
+      "integrity": "checksum",
+      "effect": "destructive",
+      "idempotent": true,
+      "fromEngine": "i2",
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "productDataResponse",
+      "title": "Product Data Response",
+      "description": "The device's answer to Product Data Request.",
+      "sender": "device",
+      "type": "direct",
+      "form": "extended",
+      "command1": "0x03",
+      "command2": "0x00",
+      "data": [
+        {
+          "name": "productKey",
+          "description": "The Insteon product key.",
+          "bytes": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "category",
+          "description": "The device category.",
+          "byte": 5
+        },
+        {
+          "name": "subcategory",
+          "description": "The device subcategory.",
+          "byte": 6
+        }
+      ],
+      "seenOn": [
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x46"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x48"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "allLinkRecordResponse",
+      "title": "ALL-Link Database Record Response",
+      "description": "One record of the device's ALL-Link database.",
+      "sender": "device",
+      "type": "direct",
+      "form": "extended",
+      "command1": "0x2F",
+      "command2": "0x00",
+      "fixed": [
+        {
+          "byte": 2,
+          "value": "0x01"
+        }
+      ],
+      "data": [
+        {
+          "name": "address",
+          "description": "The record's address.",
+          "bytes": [
+            3,
+            4
+          ]
+        },
+        {
+          "name": "record",
+          "description": "The record's 8 bytes.",
+          "bytes": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      ],
+      "seenOn": [
+        {
+          "category": "0x01",
+          "subcategory": "0x0E",
+          "firmware": "0x41"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x39"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x40"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x09",
+          "firmware": "0x38"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x38",
+          "firmware": "0x42"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "setButtonPressedResponder",
+      "title": "SET Button Pressed, Responder",
+      "description": "A device identifies itself: held into linking mode as a responder, or answering ID Request.",
+      "sender": "device",
+      "type": "broadcast",
+      "form": "standard",
+      "command1": "0x01",
+      "toAddress": "identity",
+      "seenOn": [
+        {
+          "category": "0x01",
+          "subcategory": "0x0E",
+          "firmware": "0x3B"
+        },
+        {
+          "category": "0x01",
+          "subcategory": "0x0E",
+          "firmware": "0x41"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x39"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x40"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x09",
+          "firmware": "0x38"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x46"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x48"
+        },
+        {
+          "category": "0x02",
+          "subcategory": "0x38",
+          "firmware": "0x42"
+        },
+        {
+          "category": "0x07",
+          "subcategory": "0x00",
+          "firmware": "0x41"
+        },
+        {
+          "category": "0x07",
+          "subcategory": "0x09",
+          "firmware": "0x30"
+        },
+        {
+          "category": "0x10",
+          "subcategory": "0x02",
+          "firmware": "0x34"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "setButtonPressedController",
+      "title": "SET Button Pressed, Controller",
+      "description": "A device identifies itself and links as a controller.",
+      "sender": "device",
+      "type": "broadcast",
+      "form": "standard",
+      "command1": "0x02",
+      "toAddress": "identity",
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "testPowerlinePhase",
+      "title": "Test Powerline Phase",
+      "description": "A dual-band device shows the phase it is on, to devices in radio range.",
+      "sender": "device",
+      "type": "broadcast",
+      "form": "standard",
+      "command1": "0x03",
+      "parameter": {
+        "name": "phase",
+        "description": "0x00 for phase A, 0x01 for phase B."
+      },
+      "toAddress": "identity",
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "testRadio",
+      "title": "Test RF",
+      "description": "An i3 device shows which devices are within radio range of it.",
+      "sender": "device",
+      "type": "broadcast",
+      "form": "standard",
+      "command1": "0x03",
+      "command2": "0x00",
+      "toAddress": "zero",
+      "verification": {
+        "status": "inferred",
+        "note": "The document gives cmd1 0x03 and cmd2 0x00 and no To address. 00.00.00, which tells it from Test Powerline Phase, hasn't been seen on a device."
+      },
+      "sources": [
+        "i3 Paddle/Dial (Insteon Developer Documentation, October 2025)"
+      ]
+    },
+    {
+      "name": "heartbeat",
+      "title": "Heartbeat",
+      "description": "A battery-powered device shows it still works.",
+      "sender": "device",
+      "type": "broadcast",
+      "form": "standard",
+      "command1": "0x04",
+      "parameter": {
+        "name": "batteryLevel",
+        "description": "The battery level, on a scale that depends on the device."
+      },
+      "toAddress": "identity",
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "successReport",
+      "title": "Cleanup Report",
+      "description": "A controller ends a group command: the command, the member count and the group are in the To address.",
+      "sender": "device",
+      "type": "allLinkBroadcast",
+      "form": "standard",
+      "command1": "0x06",
+      "parameter": {
+        "name": "failedCleanups",
+        "description": "How many members didn't acknowledge their cleanup."
+      },
+      "toAddress": "groupReport",
+      "seenOn": [
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x48"
+        }
+      ],
+      "verification": {
+        "status": "inferred",
+        "note": "The document gives cmd1 0x06, the failed cleanup count in cmd2 and the group. That the To address holds the command and the member count too isn't in it."
+      },
+      "sources": [
+        "i3 Paddle/Dial (Insteon Developer Documentation, October 2025)"
+      ]
+    },
+    {
+      "name": "statusChanged",
+      "title": "Device Status Changed",
+      "description": "A device says its status changed, once an operating flag enables it.",
+      "sender": "device",
+      "type": "broadcast",
+      "form": "standard",
+      "command1": "0x27",
+      "toAddress": "identity",
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "allLinkRecall",
+      "title": "ALL-Link Recall",
+      "description": "Each responder in the group returns to the state it saved when it was linked.",
+      "sender": "controller",
+      "type": "allLinkBroadcast",
+      "form": "standard",
+      "command1": "0x11",
+      "toAddress": "group",
+      "effect": "actuation",
+      "idempotent": true,
+      "seenOn": [
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x48"
+        },
+        {
+          "category": "0x07",
+          "subcategory": "0x09",
+          "firmware": "0x30"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "allLinkAlias2High",
+      "title": "ALL-Link Alias 2 High",
+      "description": "An alias command; lighting controls carry out Light On Fast.",
+      "sender": "controller",
+      "type": "allLinkBroadcast",
+      "form": "standard",
+      "command1": "0x12",
+      "toAddress": "group",
+      "effect": "actuation",
+      "idempotent": true,
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "allLinkAlias1Low",
+      "title": "ALL-Link Alias 1 Low",
+      "description": "An alias command; lighting controls carry out Light Off.",
+      "sender": "controller",
+      "type": "allLinkBroadcast",
+      "form": "standard",
+      "command1": "0x13",
+      "toAddress": "group",
+      "effect": "actuation",
+      "idempotent": true,
+      "seenOn": [
+        {
+          "category": "0x02",
+          "subcategory": "0x37",
+          "firmware": "0x48"
+        },
+        {
+          "category": "0x07",
+          "subcategory": "0x09",
+          "firmware": "0x30"
+        }
+      ],
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "allLinkAlias2Low",
+      "title": "ALL-Link Alias 2 Low",
+      "description": "An alias command; lighting controls carry out Light Off Fast.",
+      "sender": "controller",
+      "type": "allLinkBroadcast",
+      "form": "standard",
+      "command1": "0x14",
+      "toAddress": "group",
+      "effect": "actuation",
+      "idempotent": true,
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "allLinkAlias3High",
+      "title": "ALL-Link Alias 3 High",
+      "description": "An alias command; lighting controls carry out Light Brighten One Step.",
+      "sender": "controller",
+      "type": "allLinkBroadcast",
+      "form": "standard",
+      "command1": "0x15",
+      "toAddress": "group",
+      "effect": "actuation",
+      "idempotent": false,
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "allLinkAlias3Low",
+      "title": "ALL-Link Alias 3 Low",
+      "description": "An alias command; lighting controls carry out Light Dim One Step.",
+      "sender": "controller",
+      "type": "allLinkBroadcast",
+      "form": "standard",
+      "command1": "0x16",
+      "toAddress": "group",
+      "effect": "actuation",
+      "idempotent": false,
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "allLinkAlias4High",
+      "title": "ALL-Link Alias 4 High",
+      "description": "An alias command; lighting controls carry out Light Start Manual Change.",
+      "sender": "controller",
+      "type": "allLinkBroadcast",
+      "form": "standard",
+      "command1": "0x17",
+      "toAddress": "group",
+      "effect": "actuation",
+      "idempotent": false,
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "allLinkAlias4Low",
+      "title": "ALL-Link Alias 4 Low",
+      "description": "An alias command; lighting controls carry out Light Stop Manual Change.",
+      "sender": "controller",
+      "type": "allLinkBroadcast",
+      "form": "standard",
+      "command1": "0x18",
+      "toAddress": "group",
+      "effect": "actuation",
+      "idempotent": true,
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    },
+    {
+      "name": "allLinkAlias5",
+      "title": "ALL-Link Alias 5",
+      "description": "An alias command; lighting controls carry out Light Instant Change.",
+      "sender": "controller",
+      "type": "allLinkBroadcast",
+      "form": "standard",
+      "command1": "0x21",
+      "toAddress": "group",
+      "effect": "actuation",
+      "idempotent": true,
+      "sources": [
+        "Insteon Developer's Guide (2009)"
+      ]
+    }
+  ]
+}
