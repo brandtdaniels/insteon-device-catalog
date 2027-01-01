@@ -182,6 +182,11 @@
       "seenOn": [
         {
           "category": "0x02",
+          "subcategory": "0x06",
+          "firmware": "0x39"
+        },
+        {
+          "category": "0x02",
           "subcategory": "0x38",
           "firmware": "0x42"
         },
