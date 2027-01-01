@@ -38,7 +38,8 @@ steps and the "Before pushing" list; run that list, don't copy it here.
   partial record. When a command set gains an item, each record that uses the set lists it as
   `notTested`.
 - Every new `commandSupport` record needs the device's sweep: run `swift run catalog sweep --help`,
-  then run it on the test device. `catalog check` refuses the record without it.
+  then run it on the test device. `catalog check` refuses the record without it. A command set in
+  `testing/loud.json` can make a loud noise: add one that can, and ask the owner before its sweep.
 
 ### (c) A command set
 - Flags, settings and commands are protocol terms. No two flags share a bit and no two commands

@@ -44,6 +44,14 @@ public struct ProcessGit: GitReading {
     return String(decoding: output, as: UTF8.self).split(separator: "\0").map(String.init)
   }
 
+  /// The author of the first commit, or `nil` where git has no full history to say.
+  public func firstAuthor() -> String? {
+    guard let shallow = try? run(["rev-parse", "--is-shallow-repository"]), String(decoding: shallow, as: UTF8.self).hasPrefix("false"),
+      let output = try? run(["log", "--first-parent", "--max-parents=0", "--format=%an", "HEAD"])
+    else { return nil }
+    return String(decoding: output, as: UTF8.self).split(separator: "\n").first.map(String.init)
+  }
+
   private func run(_ arguments: [String]) throws(GitError) -> Data {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/env")

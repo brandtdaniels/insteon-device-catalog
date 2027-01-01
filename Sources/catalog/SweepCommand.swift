@@ -41,6 +41,9 @@ struct SweepCommand: ParsableCommand {
   @Option(help: "The repository that holds testing/.")
   var root: String = "."
 
+  @Flag(help: "The owner has agreed to the noise, for a device that testing/loud.json lists.")
+  var noiseAgreed = false
+
   func run() throws {
     let repository = RepositoryRoot(url: URL(fileURLWithPath: root, isDirectory: true))
 
@@ -48,8 +51,18 @@ struct SweepCommand: ParsableCommand {
       throw ValidationError("\(root) has no testing/command-space.json.")
     }
 
-    guard let profile = try repository.deviceFiles().first(where: { $0.stem == model }) else {
+    let profiles = try repository.deviceFiles()
+
+    guard let profile = profiles.first(where: { $0.stem == model }) else {
       throw ValidationError("There is no devices/\(model).json.")
+    }
+
+    let loud = SweepRules.loudCommandSets(
+      profile.value, among: profiles.map(\.value), category: category, subcategory: subcategory,
+      loud: try repository.loudCommandSets())
+
+    guard loud.isEmpty || noiseAgreed else {
+      throw ValidationError("\(model) can make a loud noise, and a sweep may sound it. Ask the owner when, then run with --noise-agreed.")
     }
 
     let path = repository.sweepPath(model: model, category: category, subcategory: subcategory, firmware: firmware)

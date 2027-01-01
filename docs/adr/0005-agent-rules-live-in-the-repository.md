@@ -11,6 +11,7 @@ A session that doesn't have a rule can cite a third-party page or skip the follo
 ## Consequences
 
 - No CI workflow runs an agent.
+- The instructions, skills, conventions and records name no person, home or owned device, and `catalog instructions` checks it. The owner's name is read from the first commit, so no file says it.
 
 ## Sources
 

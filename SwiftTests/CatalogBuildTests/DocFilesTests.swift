@@ -40,6 +40,14 @@ struct DocFilesTests {
     ])
   }
 
+  @Test(arguments: ["Objective 3", "objective 3", "Objective #3"])
+  func failsAnObjectiveNamedByItsNumber(name: String) throws {
+    let repository = try TemporaryRepository()
+    try repository.write("README.md", "This serves \(name).\n")
+
+    #expect(try Self.problems(in: repository) == ["README.md:1: names a project objective by its number; say what goes wrong instead"])
+  }
+
   @Test func passesATimestampInAnExample() throws {
     let repository = try TemporaryRepository()
     try repository.write("API.md", "\"built\": \"2030-01-02T03:04:05Z\"\n")

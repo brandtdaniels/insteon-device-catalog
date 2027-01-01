@@ -44,6 +44,20 @@ struct InstructionFilesTests {
     #expect(Self.problems(in: repository) == ["CLAUDE.md: hold only the line @AGENTS.md; instructions go in AGENTS.md"])
   }
 
+  @Test(arguments: [
+    "Ask Robin first.", "The plug 1A.2B.3C is the test one.", "See /Users/robin/bench.", "Records go in `~/bench`.", "Write to robin@example.com."
+  ])
+  func failsAPersonHomeOrDevice(line: String) throws {
+    let repository = try Self.passingRepository()
+    try repository.commit("Start")
+    try repository.git("commit", "--quiet", "--amend", "--no-edit", "--author", "Robin Example <robin@example.com>")
+    try repository.write("docs/adr/0001-a.md", "# Rule\n\(line)\n")
+
+    let problems = Self.problems(in: repository)
+    #expect(problems.count == 1)
+    #expect(problems.first?.hasPrefix("docs/adr/0001-a.md:2: holds") == true)
+  }
+
   @Test(arguments: [".claude/CLAUDE.md", "CLAUDE.local.md"])
   func failsInstructionsInAnotherClaudeFile(path: String) throws {
     let repository = try Self.passingRepository()

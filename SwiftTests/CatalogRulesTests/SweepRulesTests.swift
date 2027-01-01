@@ -20,6 +20,30 @@ struct SweepRulesTests {
     return SweepRules.sweepProblems(sweep, space: try space(), skip: try json(skip), profile: profile, commandSets: sets)
   }
 
+  @Test func aProfileOrIdentityUsingAListedCommandSetIsLoud() throws {
+    let horn = try json(#"{"identities": [{"category": "0x01", "subcategory": "0x7D"}], "commandSets": [{"commandSet": "horn"}]}"#)
+    let quiet = try json(#"{"identities": [{"category": "0x01", "subcategory": "0x7E"}], "commandSets": [{"commandSet": "quiet"}]}"#)
+    func loud(_ profile: JSONValue, subcategory: String, list: String = #"["horn"]"#) throws -> [String] {
+      SweepRules.loudCommandSets(profile, among: [horn, quiet], category: "0x01", subcategory: subcategory, loud: try json(list))
+    }
+
+    #expect(try loud(horn, subcategory: "0x7D") == ["horn"])
+    #expect(try loud(quiet, subcategory: "0x7D") == ["horn"])
+    #expect(try loud(quiet, subcategory: "0x7d") == ["horn"])
+    #expect(try loud(quiet, subcategory: "0x7E") == [])
+    #expect(try loud(horn, subcategory: "0x7D", list: #"["bell"]"#) == [])
+  }
+
+  @Test func aLoudListThatCouldLetASweepRunIsRefused() throws {
+    let sets = ["horn": try json("{}")]
+
+    #expect(SweepRules.loudProblems(try json(#"["horn"]"#), commandSets: sets) == [])
+    #expect(SweepRules.loudProblems(try json(#"["bell", 1]"#), commandSets: sets) == [
+      "names bell, which is no command set", "holds something that isn't a command set's name",
+    ])
+    #expect(SweepRules.loudProblems(try json(#"{"horn": true}"#), commandSets: sets) == ["isn't a list of command sets"])
+  }
+
   @Test func theSpaceDoesNotDependOnTheCatalog() throws {
     #expect(SweepRules.items(of: try space()).map(\.name) == ["standard/0x0F", "standard/0x10", "setFlags/0x0C", "setFlags/0x0D"])
   }

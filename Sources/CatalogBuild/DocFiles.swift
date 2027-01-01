@@ -5,7 +5,8 @@ extension RepositoryRoot {
   ///
   /// A doc says what the repository is now. A report, result, plan or status note goes stale, and
   /// the next contributor can take it for a rule or a fact about a device, so the docs are a
-  /// fixed list and none holds a date written as year, month and day in digits. Only files git
+  /// fixed list and none holds a date written as year, month and day in digits, or a project
+  /// objective by its number, which changes as work finishes. Only files git
   /// tracks are read, and test fixtures are left out.
   public func documentProblems() throws(GitError) -> [String] {
     var found: [String] = []
@@ -16,8 +17,13 @@ extension RepositoryRoot {
       }
       guard let data = FileManager.default.contents(atPath: url.appendingPathComponent(path).path) else { continue }
       let lines = String(decoding: data, as: UTF8.self).split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
-      for (index, line) in lines.enumerated() where line.contains(#/\b20[0-9]{2}-[01][0-9]-[0-3][0-9]\b/#) {
-        found.append("\(path):\(index + 1): holds a date; a doc says what the repository is now, not what happened when")
+      for (index, line) in lines.enumerated() {
+        if line.contains(#/\b20[0-9]{2}-[01][0-9]-[0-3][0-9]\b/#) {
+          found.append("\(path):\(index + 1): holds a date; a doc says what the repository is now, not what happened when")
+        }
+        if line.contains(#/(?i)\bobjectives? #?[0-9]/#) {
+          found.append("\(path):\(index + 1): names a project objective by its number; say what goes wrong instead")
+        }
       }
     }
     return found

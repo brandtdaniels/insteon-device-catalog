@@ -13,7 +13,12 @@ struct InstructionsCommand: ParsableCommand {
   var root: String = "."
 
   func run() throws {
-    let problems = RepositoryRoot(url: URL(fileURLWithPath: root, isDirectory: true)).instructionProblems()
+    let repository = URL(fileURLWithPath: root, isDirectory: true)
+    let problems = RepositoryRoot(url: repository).instructionProblems()
+
+    if ProcessGit(root: repository).firstAuthor() == nil {
+      print("The first commit isn't here, so no name was looked for. git fetch --unshallow gets it.")
+    }
 
     for problem in problems {
       FileHandle.standardError.write(Data((problem + "\n").utf8))

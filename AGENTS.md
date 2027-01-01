@@ -33,13 +33,18 @@ same pull request.
 
 ## Device tests
 
+Before asking a person to plug in or press anything, list every unit and press at once with
+swift-insteon's `bench-record ask`. A sweep of a device that can make a loud noise runs only once
+the owner has agreed (`testing/loud.json`).
+
 A device test covers every command the catalog lists for the device, and each result is recorded
 for the one firmware version tested, in the profile's `commandSupport`. Nothing is carried from one
 firmware version to another. `swift run catalog check` refuses a record that leaves a command out.
 
 ## How a change goes
 
-1. Say what the change adds and which source backs it.
+1. Say what the change adds and which source backs it. Agree a change to the schema or the data
+   model before building it.
 2. Write the failing test or the failing profile check first (`SwiftTests/`, `swift run catalog check`).
 3. Add the data or the schema field, then run `swift run catalog check` and
    `swift test`.
@@ -56,7 +61,8 @@ firmware version to another. `swift run catalog check` refuses a record that lea
    the Why job fails a ready pull request until "Head commit tested" names its head commit. A needed test, in a
    draft too, names its models on a "Models:" line, as the template shows.
 7. Run `/code-review` before marking ready: low for data cited from a document, medium for a rule
-   or tool, high for a schema change. Check each finding against the head before acting on it.
+   or tool, high for a schema change. Check each finding against the head before acting on it,
+   and fix what holds in the same pull request or the next one.
 
 The `catalog-change` skill (`.agents/skills`) is the checklist for each kind of change.
 

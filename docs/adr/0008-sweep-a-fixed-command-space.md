@@ -12,6 +12,7 @@ A record of command support covers what a command set lists. A value nobody has 
 
 - Adding a value to the space makes every sweep incomplete until it is sent or skipped.
 - Skipping a value is a reviewed change with a reason, not a choice made during a run.
+- A device whose command set `testing/loud.json` lists is swept only once the owner has agreed, which `--noise-agreed` states. The list holds command sets, and `catalog check` refuses a name that is none.
 - A result is what came back (acknowledged, refused by the device, silent), not what the device did.
 
 ## Sources

@@ -7,6 +7,11 @@ extension RepositoryRoot {
     "testing/sweeps/\(model)/\(category)-\(subcategory)-\(firmware).json"
   }
 
+  /// The command sets whose devices can make a loud noise, as `testing/loud.json` lists them.
+  public func loudCommandSets() throws(RepositoryError) -> JSONValue {
+    try read("testing/loud.json")
+  }
+
   /// The command space and the skip list a sweep follows, or `nil` in a tree that has no space.
   public func sweepDefinition() throws(RepositoryError) -> (space: JSONValue, skip: JSONValue)? {
     guard jsonFileNames(in: "testing").contains("command-space.json") else { return nil }
@@ -21,6 +26,7 @@ extension RepositoryRoot {
 
     var problems = SweepRules.skipProblems(skip, space: space).map { "testing/skip.json: \($0)" }
     problems += SweepRules.coverageProblems(space: space, skip: skip, commandSets: commandSets)
+    problems += SweepRules.loudProblems(try loudCommandSets(), commandSets: commandSets).map { "testing/loud.json: \($0)" }
     var found: Set<String> = []
 
     for profile in profiles {
