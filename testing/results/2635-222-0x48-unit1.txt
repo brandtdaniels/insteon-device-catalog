@@ -1,0 +1,18 @@
+2635-222  (2635-222-0x48-unit1)
+
+category: 0x02
+subcategory: 0x37
+firmware: 0x48
+engine: i2CS
+product key: none
+command set: applianceLincDualBand
+tested: over the Hub, state read back after commands; no camera; command sweep in testing/sweeps
+
+Command set entries
+  setting ledOnTransmit: worked (written, read back and restored; physical effect not observed)
+  setting smartHops: worked (turned off again after the sweep only with the extended form of Set Operating Flags 0x1C, the "on" value; the standard 0x1C and 0x1D did not change it)
+  other entries: not tried individually (settings were read)
+
+Load
+  on, off: worked (state read back)
+  beep: not tried (acknowledged; not listened for)
