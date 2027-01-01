@@ -21,7 +21,7 @@ extension RepositoryRoot {
         if line.contains(#/\b20[0-9]{2}-[01][0-9]-[0-3][0-9]\b/#) {
           found.append("\(path):\(index + 1): holds a date; a doc says what the repository is now, not what happened when")
         }
-        if line.contains(#/\bObjectives? [0-9]/#) {
+        if line.contains(#/(?i)\bobjectives? #?[0-9]/#) {
           found.append("\(path):\(index + 1): names a project objective by its number; say what goes wrong instead")
         }
       }

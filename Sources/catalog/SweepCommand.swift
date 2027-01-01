@@ -51,11 +51,15 @@ struct SweepCommand: ParsableCommand {
       throw ValidationError("\(root) has no testing/command-space.json.")
     }
 
-    guard let profile = try repository.deviceFiles().first(where: { $0.stem == model }) else {
+    let profiles = try repository.deviceFiles()
+
+    guard let profile = profiles.first(where: { $0.stem == model }) else {
       throw ValidationError("There is no devices/\(model).json.")
     }
 
-    let loud = SweepRules.loudCommandSets(profile.value, loud: try repository.loudCommandSets())
+    let loud = SweepRules.loudCommandSets(
+      profile.value, among: profiles.map(\.value), category: category, subcategory: subcategory,
+      loud: try repository.loudCommandSets())
 
     guard loud.isEmpty || noiseAgreed else {
       throw ValidationError("\(model) can make a loud noise, and a sweep may sound it. Ask the owner when, then run with --noise-agreed.")

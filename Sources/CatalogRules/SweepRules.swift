@@ -6,13 +6,36 @@ import CatalogJSON
 /// what the catalog already lists. `testing/skip.json` gives each value a sweep never sends, with
 /// why. A sweep's results are one file for each model, identity and firmware version.
 public enum SweepRules {
-  /// The command sets of a profile that `testing/loud.json` lists: devices that can make a loud
-  /// noise, which a sweep runs on only once the owner has agreed.
-  public static func loudCommandSets(_ profile: JSONValue, loud: JSONValue) -> [String] {
-    guard case .array(let listed) = loud, case .array(let uses)? = profile["commandSets"] else { return [] }
+  /// The command sets that `testing/loud.json` lists among those of the profile a sweep names, and
+  /// of every profile with the identity the device is held to, so that a wrong model name doesn't
+  /// let a sweep make noise: devices a sweep runs on only once the owner has agreed.
+  public static func loudCommandSets(
+    _ profile: JSONValue, among profiles: [JSONValue], category: String, subcategory: String, loud: JSONValue
+  ) -> [String] {
+    guard case .array(let listed) = loud else { return [] }
 
     let names = Set(listed.compactMap(\.string))
-    return uses.compactMap { $0["commandSet"]?.string }.filter(names.contains)
+    let alike = profiles.filter { other in
+      guard case .array(let identities)? = other["identities"] else { return false }
+      return identities.contains { $0["category"]?.string == category && $0["subcategory"]?.string == subcategory }
+    }
+    let used = ([profile] + alike).flatMap { each -> [String] in
+      guard case .array(let uses)? = each["commandSets"] else { return [] }
+      return uses.compactMap { $0["commandSet"]?.string }
+    }
+
+    return Set(used.filter(names.contains)).sorted()
+  }
+
+  /// What is wrong with the list of loud command sets. A list that names none that exists would
+  /// let every sweep run.
+  public static func loudProblems(_ loud: JSONValue, commandSets: [String: JSONValue]) -> [String] {
+    guard case .array(let listed) = loud else { return ["isn't a list of command sets"] }
+
+    return listed.compactMap { entry in
+      guard let name = entry.string else { return "holds something that isn't a command set's name" }
+      return commandSets[name] == nil ? "names \(name), which is no command set" : nil
+    }
   }
 
   /// Support records made before sweeps existed, as `model category subcategory firmware`.

@@ -146,6 +146,9 @@ rest to a test device through the `insteon` command and writes
 `commandSupport` record with no sweep, and a sweep with a value neither tested nor skipped.
 A result says what came back, not what the device did.
 
+A sweep may sound a device that can make a loud noise, so `catalog sweep` refuses one whose command
+set `testing/loud.json` lists until the owner has agreed and `--noise-agreed` says so.
+
 ### Lifecycle steps
 
 Write each procedure in `lifecycle` as the product's documents give it, one action per step: a
