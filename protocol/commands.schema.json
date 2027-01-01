@@ -47,7 +47,7 @@
       "type": "boolean"
     },
     "verification": {
-      "description": "How the catalog knows the value. Omitted means documented: an Insteon document gives it and none of the catalog's sources disagree.",
+      "description": "For a value that isn't simply documented. A command without it is. What hardware has shown goes in seenOn, which names the firmware.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -56,27 +56,16 @@
       ],
       "properties": {
         "status": {
-          "description": "documented: an Insteon document gives the value, as when the field is omitted, and the note says more. inferred: no document states it; it's read from an example, a similar product or the product's behavior, as the note explains. conflicting: Insteon's documents disagree, or a device didn't do what the value says; the note says what each gives, and the value is the one the catalog uses. observed: the value has been seen on a device, running the firmware versions listed; the note says what was seen.",
+          "description": "inferred: no document states all of it; the note says what it's read from. conflicting: Insteon's documents disagree; the note says what each gives, and the value is the one the file uses.",
           "enum": [
-            "documented",
             "inferred",
-            "conflicting",
-            "observed"
+            "conflicting"
           ]
         },
         "note": {
-          "description": "What the status rests on: the documents and what each says, or what was observed.",
+          "description": "What the status rests on.",
           "type": "string",
           "minLength": 1
-        },
-        "firmware": {
-          "description": "For observed values, the firmware versions the devices it was seen on were running.",
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/byte"
-          }
         }
       }
     },

@@ -35,6 +35,10 @@ public enum CommandFileRules {
       problems += stated.map { "\(command.text("name") ?? "") has variants, so each states its own \($0)" }
     }
 
+    for command in commands where command.has("command2") && command.list("variants").contains(where: { $0.has("parameter") }) {
+      problems.append("\(command.text("name") ?? "") has a fixed command2, so a variant gives no parameter")
+    }
+
     problems += duplicates(commands)
     problems += commands.flatMap(indistinctVariants)
 

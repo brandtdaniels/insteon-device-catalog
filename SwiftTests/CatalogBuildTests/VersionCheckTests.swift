@@ -19,6 +19,27 @@ struct VersionCheckTests {
     }
   }
 
+  private static func commandProblem(base old: String?, current: String, changed: [String]) -> VersionProblem? {
+    var git = FakeGit(changed: changed)
+    if let old { git.files["\(base):protocol/commands.json"] = #"{"formatVersion": "\#(old)"}"# }
+    do {
+      try VersionCheck(git: git).verifyCommandFormat(base: base, current: #"{"formatVersion": "\#(current)"}"#)
+      return nil
+    } catch {
+      return error
+    }
+  }
+
+  @Test func aChangeToTheCommandSchemaNeedsAHigherFormatVersion() {
+    let schema = ["protocol/commands.schema.json"]
+
+    #expect(Self.commandProblem(base: "0.2", current: "0.2", changed: schema) == .commandSchemaChangedWithoutBump)
+    #expect(Self.commandProblem(base: "0.2", current: "0.3", changed: schema) == nil)
+    #expect(Self.commandProblem(base: "0.2", current: "0.1", changed: ["protocol/commands.json"]) == .formatVersionWentDown)
+    #expect(Self.commandProblem(base: "0.2", current: "0.2", changed: ["protocol/commands.json"]) == nil)
+    #expect(Self.commandProblem(base: nil, current: "0.1", changed: schema) == nil)
+  }
+
   @Test func passesWhenNoSchemaChangedAndVersionIsTheSame() {
     #expect(Self.problem(base: "0.10\n", current: "0.10\n", changed: ["devices/2442.json"]) == nil)
   }

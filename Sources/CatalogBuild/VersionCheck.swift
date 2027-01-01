@@ -8,6 +8,10 @@ public enum VersionProblem: Error, Equatable, Sendable, CustomStringConvertible 
   case wentDown
   /// A schema changed and `VERSION` isn't higher than the base's.
   case schemaChangedWithoutBump
+  /// The command file's `formatVersion` is lower than the base's.
+  case formatVersionWentDown
+  /// The command file's schema changed and its `formatVersion` isn't higher than the base's.
+  case commandSchemaChangedWithoutBump
   /// git can't compare the schemas with the base.
   case cannotCompare(base: String)
   /// A file can't be read from disk.
@@ -21,6 +25,10 @@ public enum VersionProblem: Error, Equatable, Sendable, CustomStringConvertible 
       "VERSION went down."
     case .schemaChangedWithoutBump:
       "The schemas changed, so VERSION needs a higher MAJOR.MINOR."
+    case .formatVersionWentDown:
+      "The command file's formatVersion went down."
+    case .commandSchemaChangedWithoutBump:
+      "The command file's schema changed, so its formatVersion needs a higher MAJOR.MINOR."
     case .cannotCompare(let base):
       "git couldn't compare schema with \(base)"
     case .unreadable(let file):
@@ -98,6 +106,9 @@ public struct VersionCheck: Sendable {
       throw .unreadable(file: "VERSION")
     }
     try verify(base: base, current: String(decoding: data, as: UTF8.self))
+
+    let commands = (try? Data(contentsOf: root.appendingPathComponent(Self.commandFile))).map { String(decoding: $0, as: UTF8.self) }
+    try verifyCommandFormat(base: base, current: commands)
   }
 
   /// Checks the text of the current `VERSION` against the base revision and `HEAD`.
@@ -111,13 +122,38 @@ public struct VersionCheck: Sendable {
     if try schemaChanged(since: base), let old, new <= old { throw .schemaChangedWithoutBump }
   }
 
+  private static let commandFile = "protocol/commands.json"
+
+  /// Checks the command file's `formatVersion`, which isn't the catalog's `VERSION`: a change to
+  /// its schema needs a higher one than the base's.
+  public func verifyCommandFormat(base: String, current: String?) throws(VersionProblem) {
+    // A base without the file has no format to change.
+    guard let old = git.contents(of: Self.commandFile, at: base) else { return }
+    guard let current else { throw .unreadable(file: Self.commandFile) }
+
+    let before = try Self.formatVersion(in: old)
+    let now = try Self.formatVersion(in: current)
+
+    if now < before { throw .formatVersionWentDown }
+
+    if try changedPaths(since: base).contains("protocol/commands.schema.json"), now <= before { throw .commandSchemaChangedWithoutBump }
+  }
+
+  private static func formatVersion(in text: String) throws(VersionProblem) -> MajorMinor {
+    guard let match = text.firstMatch(of: #/"formatVersion"\s*:\s*"([^"]*)"/#) else { throw .unreadable(file: commandFile) }
+
+    return try MajorMinor(String(match.1))
+  }
+
   private func schemaChanged(since base: String) throws(VersionProblem) -> Bool {
-    let paths: [String]
+    try changedPaths(since: base).contains { $0 == "schema" || $0.hasPrefix("schema/") }
+  }
+
+  private func changedPaths(since base: String) throws(VersionProblem) -> [String] {
     do {
-      paths = try git.changedPaths(from: base, to: "HEAD")
+      return try git.changedPaths(from: base, to: "HEAD")
     } catch {
       throw .cannotCompare(base: base)
     }
-    return paths.contains { $0 == "schema" || $0.hasPrefix("schema/") }
   }
 }
