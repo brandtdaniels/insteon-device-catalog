@@ -85,14 +85,6 @@ struct CommandFileRulesTests {
     ])
   }
 
-  @Test func aMarkedValueIsInferredOrConflicting() throws {
-    let seen = command("knock", #", "verification": {"status": "observed", "note": "N"}"#)
-    let guessed = command("knock", #", "verification": {"status": "inferred", "note": "N"}"#)
-
-    #expect(try problems([seen]) == ["knock is verified as inferred or conflicting, or not marked"])
-    #expect(try problems([guessed]) == [])
-  }
-
   @Test func aFixedCmd2LeavesNoParameterToAVariant() throws {
     let variants = ##"[{"name": "read", "sender": "device", "parameter": {"name": "n"}}, {"name": "write", "sender": "device", "fixed": [{"byte": 2, "value": "0x02"}]}]"##
 

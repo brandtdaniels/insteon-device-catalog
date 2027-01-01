@@ -8,6 +8,8 @@ public enum VersionProblem: Error, Equatable, Sendable, CustomStringConvertible 
   case wentDown
   /// A schema changed and `VERSION` isn't higher than the base's.
   case schemaChangedWithoutBump
+  /// The command file's `formatVersion` is lower than the base's.
+  case formatVersionWentDown
   /// The command file's schema changed and its `formatVersion` isn't higher than the base's.
   case commandSchemaChangedWithoutBump
   /// git can't compare the schemas with the base.
@@ -23,6 +25,8 @@ public enum VersionProblem: Error, Equatable, Sendable, CustomStringConvertible 
       "VERSION went down."
     case .schemaChangedWithoutBump:
       "The schemas changed, so VERSION needs a higher MAJOR.MINOR."
+    case .formatVersionWentDown:
+      "The command file's formatVersion went down."
     case .commandSchemaChangedWithoutBump:
       "The command file's schema changed, so its formatVersion needs a higher MAJOR.MINOR."
     case .cannotCompare(let base):
@@ -125,10 +129,14 @@ public struct VersionCheck: Sendable {
   public func verifyCommandFormat(base: String, current: String?) throws(VersionProblem) {
     // A base without the file has no format to change.
     guard let old = git.contents(of: Self.commandFile, at: base) else { return }
-    guard try changedPaths(since: base).contains("protocol/commands.schema.json") else { return }
     guard let current else { throw .unreadable(file: Self.commandFile) }
 
-    if try Self.formatVersion(in: current) <= Self.formatVersion(in: old) { throw .commandSchemaChangedWithoutBump }
+    let before = try Self.formatVersion(in: old)
+    let now = try Self.formatVersion(in: current)
+
+    if now < before { throw .formatVersionWentDown }
+
+    if try changedPaths(since: base).contains("protocol/commands.schema.json"), now <= before { throw .commandSchemaChangedWithoutBump }
   }
 
   private static func formatVersion(in text: String) throws(VersionProblem) -> MajorMinor {

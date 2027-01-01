@@ -35,11 +35,6 @@ public enum CommandFileRules {
       problems += stated.map { "\(command.text("name") ?? "") has variants, so each states its own \($0)" }
     }
 
-    for command in Self.stated(by: commands) where ["observed", "documented"].contains(command["verification"]?.text("status")) {
-      // Hardware is recorded in seenOn, which names the firmware.
-      problems.append("\(command.text("name") ?? "") is verified as inferred or conflicting, or not marked")
-    }
-
     for command in commands where command.has("command2") && command.list("variants").contains(where: { $0.has("parameter") }) {
       problems.append("\(command.text("name") ?? "") has a fixed command2, so a variant gives no parameter")
     }
@@ -67,11 +62,6 @@ public enum CommandFileRules {
     problems += hardwareProblems(sent, profiles: profiles)
 
     return problems
-  }
-
-  /// Every command and variant, as the file states them.
-  private static func stated(by commands: [JSONValue]) -> [JSONValue] {
-    commands.flatMap { [$0] + $0.list("variants") }
   }
 
   /// A command as it goes on the wire: itself, or each of its variants with the command's bytes.

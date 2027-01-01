@@ -35,6 +35,7 @@ struct VersionCheckTests {
 
     #expect(Self.commandProblem(base: "0.2", current: "0.2", changed: schema) == .commandSchemaChangedWithoutBump)
     #expect(Self.commandProblem(base: "0.2", current: "0.3", changed: schema) == nil)
+    #expect(Self.commandProblem(base: "0.2", current: "0.1", changed: ["protocol/commands.json"]) == .formatVersionWentDown)
     #expect(Self.commandProblem(base: "0.2", current: "0.2", changed: ["protocol/commands.json"]) == nil)
     #expect(Self.commandProblem(base: nil, current: "0.1", changed: schema) == nil)
   }
