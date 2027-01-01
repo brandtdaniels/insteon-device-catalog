@@ -31,9 +31,9 @@ A command number alone doesn't name a command. cmd1 `0x45` is Flash LED for ligh
 | `effect`, `idempotent` | For a command a controller sends, as [What a command does](../API.md#what-a-command-does) describes. |
 | `supportItem` | The item of a profile's `commandSupport` that records a device's answer. |
 | `seenOn` | The identities and firmware versions on which it has been seen to do what is said. Without it, hardware hasn't proven it. |
-| `variants` | The commands this one is sent as, each with its own `name`, told apart by `sender` and `fixed`, as reading and writing the ALL-Link database are. |
+| `variants` | The commands this one is sent as, each with its own `name`, told apart by `sender` and `fixed`, as reading and writing the ALL-Link database are. A variant takes `type`, `command1`, `command2` and `fromEngine` from its command. |
 | `deprecated` | `true` when its document says not to use it. |
-| `verification` | For a value that isn't simply documented: `status`, such as `inferred` (no document states all of it) or `conflicting` (Insteon's documents disagree), and a `note` saying what it rests on. |
+| `verification` | For a value that isn't simply documented: `status`, which is `inferred` (no document states all of it) or `conflicting` (Insteon's documents disagree), and a `note` saying what it rests on. |
 | `sources` | The documents that give it, by exact title. |
 
 A product in a category a command doesn't list takes it too where the product's own documents say so.
@@ -42,7 +42,7 @@ FX Commands, cmd1 `0xF0` and above, aren't here: each maker chooses what they me
 
 ## Versions
 
-`formatVersion` is the MAJOR.MINOR that a core matches. It changes when a field's meaning changes or a field is added or removed. Adding or correcting a command doesn't change it. It is apart from the catalog's `VERSION`, which covers the published files.
+`formatVersion` is the MAJOR.MINOR that a core matches. It changes when a field's meaning changes or a field is added or removed, and `swift run catalog version-check` wants it raised when `commands.schema.json` changes. Adding or correcting a command doesn't change it. It is apart from the catalog's `VERSION`, which covers the published files.
 
 ## Checks
 
