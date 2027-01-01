@@ -8,6 +8,10 @@ extension RepositoryRoot {
   }
 
   /// The command space and the skip list a sweep follows, or `nil` in a tree that has no space.
+  public func loudCommandSets() throws(RepositoryError) -> JSONValue {
+    try read("testing/loud.json")
+  }
+
   public func sweepDefinition() throws(RepositoryError) -> (space: JSONValue, skip: JSONValue)? {
     guard jsonFileNames(in: "testing").contains("command-space.json") else { return nil }
 

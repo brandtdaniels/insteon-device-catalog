@@ -6,6 +6,15 @@ import CatalogJSON
 /// what the catalog already lists. `testing/skip.json` gives each value a sweep never sends, with
 /// why. A sweep's results are one file for each model, identity and firmware version.
 public enum SweepRules {
+  /// The command sets of a profile that `testing/loud.json` lists: devices that can make a loud
+  /// noise, which a sweep runs on only once the owner has agreed.
+  public static func loudCommandSets(_ profile: JSONValue, loud: JSONValue) -> [String] {
+    guard case .array(let listed) = loud, case .array(let uses)? = profile["commandSets"] else { return [] }
+
+    let names = Set(listed.compactMap(\.string))
+    return uses.compactMap { $0["commandSet"]?.string }.filter(names.contains)
+  }
+
   /// Support records made before sweeps existed, as `model category subcategory firmware`.
   ///
   /// The list only shrinks: a record on it that has a sweep, or is gone, is a problem.

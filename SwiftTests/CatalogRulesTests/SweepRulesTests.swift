@@ -20,6 +20,13 @@ struct SweepRulesTests {
     return SweepRules.sweepProblems(sweep, space: try space(), skip: try json(skip), profile: profile, commandSets: sets)
   }
 
+  @Test func aProfileUsingAListedCommandSetIsLoud() throws {
+    let profile = try json(#"{"commandSets": [{"commandSet": "quiet"}, {"commandSet": "horn"}]}"#)
+
+    #expect(SweepRules.loudCommandSets(profile, loud: try json(#"["horn"]"#)) == ["horn"])
+    #expect(SweepRules.loudCommandSets(profile, loud: try json(#"["bell"]"#)) == [])
+  }
+
   @Test func theSpaceDoesNotDependOnTheCatalog() throws {
     #expect(SweepRules.items(of: try space()).map(\.name) == ["standard/0x0F", "standard/0x10", "setFlags/0x0C", "setFlags/0x0D"])
   }
